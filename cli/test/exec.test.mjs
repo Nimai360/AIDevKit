@@ -1,0 +1,66 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, delimiter } from 'node:path';
+import { createRunner, resolveWindows } from '../src/lib/exec.mjs';
+
+const WIN = { skip: process.platform !== 'win32' };
+
+function tmp() { return mkdtempSync(join(tmpdir(), 'acme exec ')); }
+
+test('resolveWindows: ordem do PATHEXT', WIN, () => {
+  const d = tmp();
+  try {
+    writeFileSync(join(d, 'acme.cmd'), '');
+    writeFileSync(join(d, 'acme.exe'), '');
+    assert.equal(resolveWindows('acme', { PATH: d, PATHEXT: '.CMD;.EXE' }), join(d, 'acme.cmd'));
+    assert.equal(resolveWindows('acme', { PATH: d, PATHEXT: '.EXE;.CMD' }), join(d, 'acme.exe'));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('resolveWindows: extensão explícita, absoluto, outras extensões ignoradas, ausente', WIN, () => {
+  const d = tmp();
+  try {
+    writeFileSync(join(d, 'acme.cmd'), '');
+    writeFileSync(join(d, 'tool.ps1'), '');
+    writeFileSync(join(d, 'tool.js'), '');
+    const env = { PATH: d, PATHEXT: '.EXE;.CMD;.JS;.PS1' };
+    assert.equal(resolveWindows('acme.cmd', env), join(d, 'acme.cmd'));
+    assert.equal(resolveWindows(join(d, 'acme'), { PATH: '', PATHEXT: '.CMD' }), join(d, 'acme.cmd'));
+    assert.equal(resolveWindows('tool', env), null);
+    assert.equal(resolveWindows('tool.js', env), null);
+    assert.equal(resolveWindows('acme-nao-existe', env), null);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('.cmd: argv round-trip com caminho com espaço', WIN, async () => {
+  const d = tmp();
+  try {
+    mkdirSync(join(d, 'bin dir'));
+    const bin = join(d, 'bin dir');
+    const echo = join(bin, 'echo.mjs');
+    writeFileSync(echo, `import { appendFileSync } from 'node:fs';
+appendFileSync(new URL('./calls.log', import.meta.url), 'x');
+console.log(JSON.stringify(process.argv.slice(2)));
+`);
+    writeFileSync(join(bin, 'acme-echo.cmd'), `@echo off\r\nnode "${echo}" %*\r\n`);
+    const env = { ...process.env, PATH: bin + delimiter + process.env.PATH };
+    const runner = createRunner();
+    for (const arg of ['a b', 'a&echo x', 'q"uote', 'x^y', 'a|b', 'a=b,c;d']) {
+      const r = await runner.run('acme-echo', [arg, 'z'], { env });
+      assert.equal(r.code, 0, `${arg}: ${r.stderr}`);
+      assert.deepEqual(JSON.parse(r.stdout), [arg, 'z'], arg);
+    }
+    const log = join(bin, 'calls.log');
+    const before = readFileSync(log, 'utf8').length;
+    const bad = await runner.run('acme-echo', ['%X%'], { env });
+    assert.equal(bad.code, null);
+    assert.equal(bad.notFound, false);
+    assert.match(bad.stderr, /arg inválido/);
+    const nl = await runner.run('acme-echo', ['a\nb'], { env });
+    assert.match(nl.stderr, /arg inválido/);
+    assert.equal(readFileSync(log, 'utf8').length, before, 'não deve ter spawnado');
+    assert.ok(existsSync(log));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});

@@ -35,7 +35,7 @@ export function installCommand(tool, os) {
   return (isWin(os) ? i.win : i.unix) ?? i.any;
 }
 
-export async function checkTools(manifest, runner, { os }) {
+export async function checkTools(manifest, runner, { os = process.platform } = {}) {
   const results = [];
   for (const tool of manifest.tools) {
     const optional = tool.optional === true;
@@ -61,10 +61,11 @@ export async function checkTools(manifest, runner, { os }) {
   return results;
 }
 
+// Retorna { ok, reason? }; reason: 'declined' | 'notFound' | 'timeout' | 'exit <code>: <1a linha do stderr>'.
 export async function installTool(tool, runner, { confirm, os = process.platform } = {}) {
   const command = installCommand(tool, os);
-  if (!command) return false;
-  if (!(await confirm(tool, command))) return false;
+  if (!command) return { ok: false, reason: 'no install command' };
+  if (!(await confirm(tool, command))) return { ok: false, reason: 'declined' };
   let cmd;
   let args;
   if (command.includes('|')) {
@@ -73,5 +74,11 @@ export async function installTool(tool, runner, { confirm, os = process.platform
     [cmd, ...args] = splitCommand(command);
   }
   const r = await runner.run(cmd, args, { timeoutMs: 600000 });
-  return !r.notFound && r.code === 0;
+  if (r.notFound) return { ok: false, reason: 'notFound' };
+  if (r.timedOut) return { ok: false, reason: 'timeout' };
+  if (r.code !== 0) {
+    const first = (r.stderr || '').trim().split(/\r?\n/)[0];
+    return { ok: false, reason: `exit ${r.code}: ${first.trim()}` };
+  }
+  return { ok: true };
 }

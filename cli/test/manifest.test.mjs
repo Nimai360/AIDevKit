@@ -36,6 +36,15 @@ test('campo obrigatório ausente lança com caminho', () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('pin inválido lança com campo', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'acme-manifest-'));
+  try {
+    const t = { name: 'x', check: 'x --version', install: null, pin: 'latest' };
+    writeFileSync(join(dir, 'deviakit.manifest.json'), JSON.stringify({ kitVersion: '0.1.0', prereqs: {}, tools: [t] }));
+    assert.throws(() => loadManifest(dir), /tools\[0\]\.pin/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('arquivo ausente lança', () => {
   assert.throws(() => loadManifest(join(tmpdir(), 'acme-inexistente-dir')), /manifest/i);
 });

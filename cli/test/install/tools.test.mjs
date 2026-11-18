@@ -68,14 +68,21 @@ test('install null e pin null: informativo, não roda check', async () => {
 
 test('installTool: recusa não executa', async () => {
   const runner = fakeRunner({});
-  assert.equal(await installTool(tool(), runner, { confirm: async () => false, os: 'win' }), false);
+  assert.deepEqual(await installTool(tool(), runner, { confirm: async () => false, os: 'win' }), { ok: false, reason: 'declined' });
   assert.deepEqual(runner.calls, []);
 });
 
 test('installTool: confirma e executa cmd+args', async () => {
   const runner = fakeRunner({ 'winget install rtk-ai.rtk': { code: 0 } });
-  assert.equal(await installTool(tool(), runner, { confirm: async () => true, os: 'win' }), true);
+  assert.deepEqual(await installTool(tool(), runner, { confirm: async () => true, os: 'win' }), { ok: true });
   assert.deepEqual(runner.calls, ['winget install rtk-ai.rtk']);
+});
+
+test('installTool: reasons notFound, timeout, exit', async () => {
+  const run = (table) => installTool(tool(), fakeRunner(table), { confirm: async () => true, os: 'win' });
+  assert.deepEqual(await run({}), { ok: false, reason: 'notFound' });
+  assert.deepEqual(await run({ winget: { code: null, timedOut: true } }), { ok: false, reason: 'timeout' });
+  assert.deepEqual(await run({ winget: { code: 3, stderr: '\nboom\nmore' } }), { ok: false, reason: 'exit 3: boom' });
 });
 
 test('installTool: pipe usa shell da plataforma', async () => {
@@ -90,7 +97,8 @@ test('installTool: pipe usa shell da plataforma', async () => {
 });
 
 test('installTool: sem install para o SO => false', async () => {
-  assert.equal(await installTool(tool({ install: null }), fakeRunner({}), { confirm: async () => true, os: 'win' }), false);
+  const r = await installTool(tool({ install: null }), fakeRunner({}), { confirm: async () => true, os: 'win' });
+  assert.equal(r.ok, false);
 });
 
 test('splitCommand respeita aspas', () => {

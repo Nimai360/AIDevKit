@@ -24,6 +24,7 @@ export function loadManifest(kitRoot) {
     if (!('install' in t)) fail(`tools[${i}].install`);
     if (t.install !== null && typeof t.install !== 'object') fail(`tools[${i}].install`, 'deve ser objeto ou null');
     if (!('pin' in t)) fail(`tools[${i}].pin`);
+    if (t.pin !== null && !(typeof t.pin === 'string' && /^\d+\.\d+\.\d+/.test(t.pin))) fail(`tools[${i}].pin`, 'deve ser null ou versão x.y.z');
   });
   for (const key of ['marketplaces', 'plugins', 'retire', 'envVars', 'skillsMigrated', 'legacyHooks']) {
     if (!isArr(m[key])) fail(key);
