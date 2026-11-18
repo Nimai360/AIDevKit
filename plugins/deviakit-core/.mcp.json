@@ -1,0 +1,1 @@
+{ "mcpServers": { "llm-bridge": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp-servers/llm-bridge/server.mjs"], "env": { "GEMINI_API_KEY": "${GEMINI_API_KEY}" } } } }
