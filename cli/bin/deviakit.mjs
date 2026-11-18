@@ -6,4 +6,4 @@ if (!cmd || !COMMANDS.includes(cmd)) {
   process.exit(2);
 }
 const m = await import(`../src/${cmd}.mjs`);
-await m.main(rest);
+process.exitCode = await m.main(rest);

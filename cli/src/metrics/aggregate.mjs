@@ -14,20 +14,25 @@ function groupKey(session, usage, groupBy) {
   return session.sessionId;
 }
 
-function countGuardBlocks(hookLog) {
+function countGuardBlocks(hookLog, since) {
   if (!hookLog) return null;
   let raw;
   try { raw = fs.readFileSync(hookLog, 'utf8'); } catch { return null; }
   let n = 0;
   for (const line of raw.split('\n')) {
     if (!line.trim()) continue;
-    try { if (JSON.parse(line)?.decision === 'deny') n++; } catch { /* linha malformada */ }
+    try {
+      const o = JSON.parse(line);
+      if (o?.decision !== 'deny') continue;
+      if (since && !(new Date(o.ts) >= since)) continue;
+      n++;
+    } catch { /* linha malformada */ }
   }
   return n;
 }
 
 export function aggregate(sessions, opts) {
-  const { correctionPatterns = [], hookLog, groupBy = 'session' } = opts;
+  const { correctionPatterns = [], hookLog, groupBy = 'session', since } = opts;
   const patterns = correctionPatterns.map((p) => p.toLowerCase());
   const totals = zero();
   const groups = new Map();
@@ -75,7 +80,7 @@ export function aggregate(sessions, opts) {
     toolCalls,
     largeReadsNoOffset,
     bashBytes,
-    guardBlocks: countGuardBlocks(hookLog),
+    guardBlocks: countGuardBlocks(hookLog, since),
     rework: { corrections, promptsAfterEdit, rate: rate(corrections, promptsAfterEdit) },
     verifyRounds: null,
     groups: [...groups].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, g]) => ({ key, ...withRate(g) })),
