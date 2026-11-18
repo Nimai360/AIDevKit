@@ -11,7 +11,8 @@ const s = parseTranscript(F('transcripts/c--Acme-App/s2.jsonl'));
 const o = { correctionPatterns: ['errado', 'de novo'], groupBy: 'session' };
 const r = aggregate([s], o);
 
-test('cacheHitRate = cacheRead/(input+cacheRead)', () => assert.equal(r.totals.cacheHitRate, 3000 / 3012));
+test('cacheHitRate = cacheRead/(input+cacheRead+cacheWrite)', () => assert.equal(r.totals.cacheHitRate, 3000 / 3022));
+test('cacheHitRate por grupo inclui cacheWrite', () => assert.equal(r.groups[0].cacheHitRate, 3000 / 3022));
 test('totais', () => assert.deepEqual({ ...r.totals, cacheHitRate: 0 }, { input: 12, output: 50, cacheRead: 3000, cacheWrite: 10, cacheHitRate: 0 }));
 test('toolCalls', () => assert.deepEqual(r.toolCalls, { Read: 3, Bash: 1, Edit: 1 }));
 test('Read > 300 linhas sem offset conta 1', () => assert.equal(r.largeReadsNoOffset, 1));

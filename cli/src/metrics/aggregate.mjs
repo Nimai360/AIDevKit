@@ -6,7 +6,8 @@ const BASH_TOOLS = new Set(['Bash', 'PowerShell']);
 
 const zero = () => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });
 const rate = (num, den) => (den > 0 ? num / den : 0);
-const withRate = (t) => ({ ...t, cacheHitRate: rate(t.cacheRead, t.input + t.cacheRead) });
+// cacheWrite entra no denominador: com prompt caching input é só a cauda não cacheada; os writes são os misses reais
+const withRate = (t) => ({ ...t, cacheHitRate: rate(t.cacheRead, t.input + t.cacheRead + t.cacheWrite) });
 
 function groupKey(session, usage, groupBy) {
   if (groupBy === 'project') return session.project;
