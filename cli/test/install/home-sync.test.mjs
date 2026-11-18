@@ -102,3 +102,45 @@ test('diff curto identifica só linhas alteradas', () => {
   put(s.dest('A.md'), 'a\nX\nc\n');
   assert.equal(syncHome(s.kit, s.home).conflicts[0].diff, '- X\n+ b');
 });
+
+test('retomada após conflito: resolve manualmente → unchanged + estado; kit novo → copied', () => {
+  const s = setup();
+  put(s.dest('A.md'), 'mine\n');
+  assert.equal(syncHome(s.kit, s.home).conflicts.length, 1);
+  put(s.dest('A.md'), 'v1\n');
+  const r = syncHome(s.kit, s.home);
+  assert.deepEqual(r.unchanged.sort(), ['A.md', 'sub/B.md']);
+  assert.equal(JSON.parse(fs.readFileSync(s.state, 'utf8'))['A.md'], hashFile(s.dest('A.md')));
+  put(path.join(s.kit, 'home', 'A.md'), 'v2\n');
+  assert.deepEqual(syncHome(s.kit, s.home).copied, ['A.md']);
+  assert.equal(fs.readFileSync(s.dest('A.md'), 'utf8'), 'v2\n');
+});
+
+test('dryRun com destino == kit e sem estado não cria estado', () => {
+  const s = setup();
+  put(s.dest('A.md'), 'v1\n'); put(s.dest('sub/B.md'), 'b1\n');
+  const r = syncHome(s.kit, s.home, { dryRun: true });
+  assert.deepEqual(r.unchanged.sort(), ['A.md', 'sub/B.md']);
+  assert.equal(fs.existsSync(s.state), false);
+});
+
+test('dryRun com destino == último sync não atualiza estado nem destino', () => {
+  const s = setup();
+  syncHome(s.kit, s.home);
+  const before = fs.readFileSync(s.state, 'utf8');
+  put(path.join(s.kit, 'home', 'A.md'), 'v2\n');
+  const r = syncHome(s.kit, s.home, { dryRun: true });
+  assert.deepEqual(r.copied, ['A.md']);
+  assert.equal(fs.readFileSync(s.state, 'utf8'), before);
+  assert.equal(fs.readFileSync(s.dest('A.md'), 'utf8'), 'v1\n');
+});
+
+test('sync-state.json corrompido: trata como sem estado → conflito', () => {
+  const s = setup();
+  syncHome(s.kit, s.home);
+  put(s.state, '{not json');
+  put(path.join(s.kit, 'home', 'A.md'), 'v2\n');
+  const r = syncHome(s.kit, s.home);
+  assert.deepEqual(r.conflicts.map((c) => c.file), ['A.md']);
+  assert.equal(fs.readFileSync(s.dest('A.md'), 'utf8'), 'v1\n');
+});

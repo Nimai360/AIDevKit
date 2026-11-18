@@ -52,6 +52,7 @@ export function lineDiff(destBuf, kitBuf) {
   return kept.join('\n');
 }
 
+// Estado ausente/corrompido → {}: sem histórico, destino divergente vira conflito (fail-safe).
 function readState(file) {
   try {
     const s = JSON.parse(fs.readFileSync(file, 'utf8'));
