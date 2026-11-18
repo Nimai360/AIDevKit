@@ -11,29 +11,39 @@ test('marketplace.json lista deviakit-core com source existente', () => {
   const m = readJson('.claude-plugin', 'marketplace.json');
   assert.equal(m.name, 'deviakit');
   const p = m.plugins.find((x) => x.name === 'deviakit-core');
+  assert.ok(p, 'deviakit-core ausente no marketplace');
   assert.equal(p.source, './plugins/deviakit-core');
   assert.ok(fs.existsSync(path.join(ROOT, p.source, '.claude-plugin', 'plugin.json')));
 });
 
-test('plugin.json: nome e versão', () => {
+test('plugin.json: nome, versão, descrição, autor e licença', () => {
   const p = readJson('plugins', 'deviakit-core', '.claude-plugin', 'plugin.json');
   assert.equal(p.name, 'deviakit-core');
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
+  assert.ok(p.description && p.description.length > 0);
+  assert.deepEqual(p.author, { name: 'DevIAKit contributors' });
+  assert.equal(p.license, 'MIT');
 });
 
-test('hooks.json: matchers esperados, timeout 10, arquivos citados existem', () => {
+test('hooks.json: mapa matcher→comando exato, timeout 10, arquivos existem', () => {
   const dir = path.join(ROOT, 'plugins', 'deviakit-core', 'hooks');
   const pre = readJson('plugins', 'deviakit-core', 'hooks', 'hooks.json').hooks.PreToolUse;
-  const allowed = new Set(['Bash', 'Bash|PowerShell', 'Grep', 'Read', 'Write']);
-  assert.equal(pre.length, 5);
+  const node = (f) => 'node "${CLAUDE_PLUGIN_ROOT}/hooks/' + f + '.mjs"';
+  const actual = {};
   for (const entry of pre) {
-    assert.ok(allowed.has(entry.matcher), entry.matcher);
-    for (const h of entry.hooks) {
-      assert.equal(h.timeout, 10);
-      if (h.command === 'rtk hook claude') continue; // comando nu, sem arquivo
-      const m = h.command.match(/^node "\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/([\w-]+\.mjs)"$/);
-      assert.ok(m, h.command);
-      assert.ok(fs.existsSync(path.join(dir, m[1])), m[1]);
-    }
+    assert.equal(entry.hooks.length, 1);
+    assert.equal(entry.hooks[0].timeout, 10);
+    actual[entry.matcher] = entry.hooks[0].command;
+  }
+  assert.deepEqual(actual, {
+    Bash: 'rtk hook claude',
+    'Bash|PowerShell': node('guard-shell-grep'),
+    Grep: node('guard-grep-symbol'),
+    Read: node('guard-read'),
+    Write: node('guard-throwaway'),
+  });
+  for (const cmd of Object.values(actual)) {
+    const m = cmd.match(/hooks\/([\w-]+\.mjs)"$/);
+    if (m) assert.ok(fs.existsSync(path.join(dir, m[1])), m[1]);
   }
 });
