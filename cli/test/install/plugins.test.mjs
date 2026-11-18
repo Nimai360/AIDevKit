@@ -188,3 +188,25 @@ test('sem llm-bridge em ~/.claude.json: nenhum step mcp', async () => {
   const out = await applyPlugins(manifest, r, opts(home(), { env: { GEMINI_API_KEY: 'x' } }));
   assert.ok(!out.steps.some((s) => s.action.startsWith('mcp-')));
 });
+
+test('kitRoot com espaço: arg intacto e, pelo nome, 2ª rodada não re-adiciona', async () => {
+  const spaced = resolve('/acme/my kit');
+  const r1 = fakeRunner(base());
+  await applyPlugins(manifest, r1, { ...opts(home()), kitRoot: spaced });
+  assert.ok(r1.calls.includes(`claude plugin marketplace add ${spaced} --scope user`));
+  const seen = [];
+  const r2 = fakeRunner(base({ 'claude plugin marketplace list --json': J([{ name: 'deviakit', source: 'directory' }, { name: 'openai-codex' }]) }));
+  const orig = r2.run.bind(r2);
+  r2.run = (c, a, o) => { seen.push(a); return orig(c, a, o); };
+  const out = await applyPlugins(manifest, r2, { ...opts(home()), kitRoot: spaced });
+  assert.ok(!r2.calls.some((c) => c.includes('marketplace add')));
+  assert.deepEqual(out.marketplacesAdded, []);
+});
+
+test('falha de list vira step action list', async () => {
+  const r = fakeRunner(base({ 'claude plugin list --json': { stdout: 'x' } }));
+  const out = await applyPlugins(manifest, r, opts(home(), { profile: 'minimal' }));
+  const s = out.steps.find((x) => x.action === 'list');
+  assert.equal(s.target, 'claude plugin list');
+  assert.equal(s.ok, false);
+});

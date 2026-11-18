@@ -27,7 +27,7 @@ function parseArray(stdout) {
 }
 
 function marketplaceArg(source, kitRoot) {
-  if (source.startsWith('local:')) return resolve(source.slice(6).replace('${KIT_ROOT}', kitRoot));
+  if (source.startsWith('local:')) return resolve(source.slice(6).replace('${KIT_ROOT}', () => kitRoot));
   if (source.startsWith('github:')) return source.slice(7);
   return source;
 }
@@ -80,8 +80,8 @@ export async function applyPlugins(manifest, runner, { kitRoot, profile = 'full'
   const known = ml.code === 0 ? parseArray(ml.stdout) : null;
   const failedMarkets = new Set();
   if (!known) {
-    if (ml.code !== 0) push('marketplace-add', 'list', false, { detail: failDetail(ml) });
-    else unexpected('marketplace-add', 'list', 'claude plugin marketplace list');
+    if (ml.code !== 0) push('list', 'claude plugin marketplace list', false, { detail: failDetail(ml) });
+    else unexpected('list', 'claude plugin marketplace list', 'claude plugin marketplace list');
   } else {
     const present = new Set(known.map((m) => m?.name));
     for (const m of manifest.marketplaces) {
@@ -101,8 +101,8 @@ export async function applyPlugins(manifest, runner, { kitRoot, profile = 'full'
   const pl = await run(['plugin', 'list', '--json']);
   const list = pl.code === 0 ? parseArray(pl.stdout) : null;
   if (!list) {
-    if (pl.code !== 0) push('plugin-install', 'list', false, { detail: failDetail(pl) });
-    else unexpected('plugin-install', 'list', 'claude plugin list');
+    if (pl.code !== 0) push('list', 'claude plugin list', false, { detail: failDetail(pl) });
+    else unexpected('list', 'claude plugin list', 'claude plugin list');
   } else {
     const byId = new Map(list.map((p) => [p?.id, p]));
     const wanted = manifest.plugins.filter((p) => !p.enableWhen && (profile === 'minimal' ? MINIMAL.has(p.id) : p.default === true));
