@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { createBackup, restoreLatest } from '../../src/install/backup.mjs';
+import { createBackup, restoreLatest, restoreBackup } from '../../src/install/backup.mjs';
 import { InvalidJsonError } from '../../src/lib/fsx.mjs';
 
 const mkHome = () => fs.mkdtempSync(path.join(os.tmpdir(), 'dk-backup-'));
@@ -163,11 +163,72 @@ test('skill inexistente é ignorada; skill recriada não é sobrescrita', () => 
   const r = restoreLatest(home);
   assert.equal(fs.readFileSync(path.join(home, '.claude', 'skills', 'acme-skill', 'SKILL.md'), 'utf8'), 'recriada');
   assert.equal(r.failed.length, 1);
-  assert.match(r.failed[0].reason, /já existe/);
+  assert.match(r.failed[0].reason, /já existe e não foi sobrescrito/);
   assert.ok(fs.existsSync(path.join(dir, 'skills', 'acme-skill', 'SKILL.md')), 'cópia do backup mantida');
 });
 
 test('nome de skill com separador é rejeitado', () => {
   const home = mkHome();
   assert.throws(() => createBackup(home, { skills: ['../x'] }), /inválido/);
+});
+
+test('sequência de instalação: backup, kit, backup de novo, restoreBackup(primeiro) = original', () => {
+  const home = mkHome();
+  seed(home);
+  const original = hashTree(home);
+  const c = path.join(home, '.claude');
+  const t = new Date(2026, 0, 1, 1, 0, 0);
+  const first = createBackup(home, { skills: ['acme-skill'], now: t });
+  // kit instala
+  put(path.join(c, 'settings.json'), '{"kit":true}');
+  put(path.join(c, 'RTK.md'), 'kit');
+  put(path.join(home, '.claude.json'), '{"first":1,"mcpServers":{"kit":{}},"last":2}\n');
+  // usuário edita depois
+  fs.writeFileSync(path.join(c, 'CLAUDE.md'), 'edição pós-install');
+  // reinstala: segundo backup move outra skill
+  createBackup(home, { skills: ['other'], now: new Date(2026, 0, 1, 2, 0, 0) });
+  const res = restoreBackup(home, first);
+  assert.deepEqual(res.failed, []);
+  assert.ok(res.restored.includes('skills/other') && res.restored.includes('skills/acme-skill'));
+  const after = hashTree(home);
+  delete after['<home>/.claude.json'];
+  const exp = { ...original };
+  delete exp['<home>/.claude.json'];
+  assert.deepEqual(after, exp);
+  assert.equal(fs.readFileSync(path.join(res.preRestoreDir, 'files', 'CLAUDE.md'), 'utf8'), 'edição pós-install');
+  assert.match(path.basename(res.preRestoreDir), /^pre-restore-/);
+});
+
+test('pre-restore nunca é candidato a latest', () => {
+  const home = mkHome();
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'v1');
+  const d1 = createBackup(home, { skills: [], now: new Date(2026, 0, 1) });
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'v2');
+  const r1 = restoreLatest(home);
+  assert.ok(fs.existsSync(r1.preRestoreDir));
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'v3');
+  assert.equal(restoreLatest(home).dir, d1);
+});
+
+test('backup corrompido (arquivo faltando) -> lança e árvore intacta', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home, { skills: ['acme-skill'] });
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'mutado');
+  fs.rmSync(path.join(dir, 'files', 'settings.json'));
+  const before = hashTree(home);
+  assert.throws(() => restoreLatest(home), /corrompido/);
+  assert.deepEqual(hashTree(home), before);
+  assert.deepEqual(fs.readdirSync(path.join(home, '.claude', 'backups')), [path.basename(dir)]);
+});
+
+test('skill com origem ausente vira failed sem abortar as demais', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home, { skills: ['acme-skill', 'other'] });
+  fs.rmSync(path.join(dir, 'skills', 'acme-skill'), { recursive: true });
+  const r = restoreLatest(home);
+  assert.equal(r.failed.length, 1);
+  assert.match(r.failed[0].reason, /não existe/);
+  assert.ok(r.restored.includes('skills/other'));
 });

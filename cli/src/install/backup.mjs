@@ -4,13 +4,14 @@ import { readJsonPreserving, writeJsonPreserving, writeAtomic } from '../lib/fsx
 
 const ITEMS = ['CLAUDE.md', 'RTK.md', 'settings.json', 'output-styles', 'statusline'];
 const PREFIX = 'deviakit-';
+const PRE_PREFIX = 'pre-restore-';
 const MCP_FILE = 'claude.json.mcpServers.json';
 
 const pad = (n) => String(n).padStart(2, '0');
 const stamp = (d) =>
   `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 
-// Ordem: timestamp, depois sufixo numérico (-2, -3...; sem sufixo = 1). Comparação numérica: -10 > -9.
+// Desempate por nome: timestamp, depois sufixo numérico (-2, -3...; sem sufixo = 1). -10 > -9.
 function sortKey(name) {
   const m = /^deviakit-(\d{8}-\d{6})(?:-(\d+))?$/.exec(name);
   return m ? [m[1], Number(m[2] ?? 1)] : null;
@@ -28,9 +29,9 @@ function moveDir(src, dst) {
   }
 }
 
-function makeBackupDir(root, now) {
+function makeBackupDir(root, prefix, now) {
   fs.mkdirSync(root, { recursive: true });
-  const base = `${PREFIX}${stamp(now)}`;
+  const base = `${prefix}${stamp(now)}`;
   for (let n = 1; ; n++) {
     const dir = path.join(root, n === 1 ? base : `${base}-${n}`);
     try {
@@ -42,21 +43,12 @@ function makeBackupDir(root, now) {
   }
 }
 
-export function createBackup(home, { skills = [], now = new Date() } = {}) {
-  for (const s of skills) {
-    if (!s || s === '.' || s === '..' || /[\\/]/.test(s)) throw new Error(`nome de skill inválido: ${s}`);
-  }
+// Copia ITEMS + mcpServers para dir; devolve o manifest (já gravado, sem skills).
+function snapshot(home, dir, now, cjData) {
   const claude = path.join(home, '.claude');
-  const cj = path.join(home, '.claude.json');
-  // Lê/valida .claude.json antes de criar qualquer coisa: JSON inválido aborta sem efeito colateral.
-  const cjData = fs.existsSync(cj) ? readJsonPreserving(cj).data : undefined;
-
-  const dir = makeBackupDir(path.join(claude, 'backups'), now);
   const manifest = {
     createdAt: now.toISOString(), existed: [], missing: [], mcpServers: 'no-file', skillsMoved: [],
   };
-  const saveManifest = () => fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-
   for (const rel of ITEMS) {
     const src = path.join(claude, rel);
     if (fs.existsSync(src)) {
@@ -66,7 +58,6 @@ export function createBackup(home, { skills = [], now = new Date() } = {}) {
       manifest.missing.push(rel);
     }
   }
-
   if (cjData !== undefined) {
     if (cjData && typeof cjData === 'object' && Object.hasOwn(cjData, 'mcpServers')) {
       fs.writeFileSync(path.join(dir, MCP_FILE), JSON.stringify(cjData.mcpServers));
@@ -76,30 +67,75 @@ export function createBackup(home, { skills = [], now = new Date() } = {}) {
       manifest.mcpServers = 'absent';
     }
   }
-  saveManifest();
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  return manifest;
+}
 
+export function createBackup(home, { skills = [], now = new Date() } = {}) {
+  for (const s of skills) {
+    if (!s || s === '.' || s === '..' || /[\\/]/.test(s)) throw new Error(`nome de skill inválido: ${s}`);
+  }
+  const claude = path.join(home, '.claude');
+  const cj = path.join(home, '.claude.json');
+  // Valida .claude.json antes de criar qualquer coisa: JSON inválido aborta sem efeito colateral.
+  const cjData = fs.existsSync(cj) ? readJsonPreserving(cj).data : undefined;
+
+  const dir = makeBackupDir(path.join(claude, 'backups'), PREFIX, now);
+  const manifest = snapshot(home, dir, now, cjData);
   for (const s of skills) {
     const src = path.join(claude, 'skills', s);
     if (!fs.existsSync(src)) continue;
     moveDir(src, path.join(dir, 'skills', s));
     manifest.skillsMoved.push(s);
-    saveManifest(); // a cada move: crash no meio não perde o rastro
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n'); // crash no meio não perde o rastro
   }
   return dir;
 }
 
+// Backups do kit (nunca pre-restore-*), ordenados por createdAt ISO, desempate por nome.
+function listBackups(home) {
+  const root = path.join(home, '.claude', 'backups');
+  if (!fs.existsSync(root)) return [];
+  const out = [];
+  for (const name of fs.readdirSync(root)) {
+    if (!sortKey(name)) continue;
+    const mf = path.join(root, name, 'manifest.json');
+    if (!fs.existsSync(mf)) continue;
+    out.push({ name, dir: path.join(root, name), man: JSON.parse(fs.readFileSync(mf, 'utf8')) });
+  }
+  return out.sort((a, b) =>
+    a.man.createdAt < b.man.createdAt ? -1 : a.man.createdAt > b.man.createdAt ? 1 : cmpKey(sortKey(a.name), sortKey(b.name)));
+}
+
 export function restoreLatest(home) {
+  const all = listBackups(home);
+  return all.length ? restoreBackup(home, all.at(-1).dir) : null;
+}
+
+export function restoreBackup(home, dir) {
   const claude = path.join(home, '.claude');
-  const root = path.join(claude, 'backups');
-  if (!fs.existsSync(root)) return null;
-  const names = fs.readdirSync(root)
-    .filter((n) => sortKey(n) && fs.existsSync(path.join(root, n, 'manifest.json')))
-    .sort((a, b) => cmpKey(sortKey(a), sortKey(b)));
-  if (!names.length) return null;
-  const dir = path.join(root, names.at(-1));
+  dir = path.resolve(dir);
   const man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
 
-  // 1) validar tudo antes de tocar em qualquer coisa
+  // Skills: união de dir e backups posteriores (createdAt >=), cada uma do backup mais antigo que a guarda.
+  const skillSrc = new Map();
+  for (const b of listBackups(home)) {
+    if (b.man.createdAt < man.createdAt) continue;
+    for (const s of b.man.skillsMoved) if (!skillSrc.has(s)) skillSrc.set(s, path.join(b.dir, 'skills', s));
+  }
+  for (const s of man.skillsMoved) if (!skillSrc.has(s)) skillSrc.set(s, path.join(dir, 'skills', s));
+
+  // 1) VALIDAÇÃO: tudo antes de tocar em qualquer coisa.
+  for (const rel of man.existed) {
+    if (!fs.existsSync(path.join(dir, 'files', rel))) throw new Error(`backup corrompido: falta files/${rel} em ${dir}`);
+  }
+  let mcpValue;
+  if (man.mcpServers === 'present') {
+    const f = path.join(dir, MCP_FILE);
+    try { mcpValue = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {
+      throw new Error(`backup corrompido: ${f} ilegível: ${e.message}`);
+    }
+  }
   const cj = path.join(home, '.claude.json');
   let cjState = null;
   if (man.mcpServers !== 'no-file' && fs.existsSync(cj)) {
@@ -109,10 +145,14 @@ export function restoreLatest(home) {
     }
   }
 
+  // 2) snapshot do estado atual (rede de segurança)
+  const preRestoreDir = makeBackupDir(path.join(claude, 'backups'), PRE_PREFIX, new Date());
+  snapshot(home, preRestoreDir, new Date(), cjState ? cjState.data : undefined);
+
   const restored = [];
   const failed = [];
 
-  // 2) aplicar
+  // 3) MUTAÇÃO
   for (const rel of man.existed) {
     const dst = path.join(claude, rel);
     const src = path.join(dir, 'files', rel);
@@ -134,11 +174,10 @@ export function restoreLatest(home) {
   }
 
   if (man.mcpServers === 'present') {
-    const value = JSON.parse(fs.readFileSync(path.join(dir, MCP_FILE), 'utf8'));
     if (cjState) {
-      writeJsonPreserving(cj, withKeyAt(cjState.data, 'mcpServers', value, man.mcpServersIndex), cjState);
+      writeJsonPreserving(cj, withKeyAt(cjState.data, 'mcpServers', mcpValue, man.mcpServersIndex), cjState);
     } else {
-      writeJsonPreserving(cj, { mcpServers: value });
+      writeJsonPreserving(cj, { mcpServers: mcpValue });
     }
     restored.push('mcpServers');
   } else if (man.mcpServers === 'absent' && cjState && Object.hasOwn(cjState.data, 'mcpServers')) {
@@ -147,16 +186,23 @@ export function restoreLatest(home) {
     restored.push('mcpServers');
   }
 
-  for (const s of man.skillsMoved) {
+  for (const [s, src] of skillSrc) {
+    const item = `skills/${s}`;
     const dst = path.join(claude, 'skills', s);
-    if (fs.existsSync(dst)) {
-      failed.push({ item: `skills/${s}`, reason: `${dst} já existe; cópia mantida em ${path.join(dir, 'skills', s)}` });
-      continue;
+    try {
+      if (!fs.existsSync(src)) {
+        failed.push({ item, reason: `origem ${src} não existe; nada restaurado` });
+      } else if (fs.existsSync(dst)) {
+        failed.push({ item, reason: `${dst} já existe e não foi sobrescrito; o backup permanece em ${src}` });
+      } else {
+        moveDir(src, dst);
+        restored.push(item);
+      }
+    } catch (e) {
+      failed.push({ item, reason: `falha ao mover ${src} para ${dst}: ${e.message}` });
     }
-    moveDir(path.join(dir, 'skills', s), dst);
-    restored.push(`skills/${s}`);
   }
-  return { dir, restored, failed };
+  return { dir, restored, failed, preRestoreDir };
 }
 
 // Define key na posição original (idx), movendo-a se já existir noutra posição.
