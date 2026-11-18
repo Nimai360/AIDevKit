@@ -1,0 +1,173 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createBackup, restoreLatest } from '../../src/install/backup.mjs';
+import { InvalidJsonError } from '../../src/lib/fsx.mjs';
+
+const mkHome = () => fs.mkdtempSync(path.join(os.tmpdir(), 'dk-backup-'));
+const put = (f, c) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); };
+const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+
+function seed(home) {
+  const c = path.join(home, '.claude');
+  put(path.join(c, 'CLAUDE.md'), '# Acme\r\nlinha\r\n');
+  put(path.join(c, 'settings.json'), '{\n  "a": 1\n}\n');
+  put(path.join(c, 'output-styles', 'x.md'), 'style');
+  put(path.join(c, 'statusline', 'sl.sh'), Buffer.from([0, 1, 2, 255, 254]));
+  put(path.join(c, 'skills', 'acme-skill', 'SKILL.md'), 'skill body');
+  put(path.join(c, 'skills', 'acme-skill', 'sub', 'b.bin'), Buffer.from([9, 8, 7]));
+  put(path.join(c, 'skills', 'other', 'SKILL.md'), 'stays');
+  put(path.join(home, '.claude.json'),
+    '{\r\n    "first": 1,\r\n    "mcpServers": {"acme": {"command": "x"}},\r\n    "last": 2\r\n}\r\n');
+}
+
+function hashTree(home) {
+  const out = {};
+  const walk = (dir, rel) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (rel === '' && (e.name === 'backups' || e.name === 'deviakit')) continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, r);
+      else out[r] = sha(p);
+    }
+  };
+  walk(path.join(home, '.claude'), '');
+  const cj = path.join(home, '.claude.json');
+  if (fs.existsSync(cj)) out['<home>/.claude.json'] = sha(cj);
+  return out;
+}
+
+test('backup -> mutação -> restore = bytes idênticos (menos outras chaves do .claude.json)', () => {
+  const home = mkHome();
+  seed(home);
+  const before = hashTree(home);
+  const dir = createBackup(home, { skills: ['acme-skill'], now: new Date(2026, 0, 2, 3, 4, 5) });
+  assert.equal(path.basename(dir), 'deviakit-20260102-030405');
+  assert.equal(fs.existsSync(path.join(home, '.claude', 'skills', 'acme-skill')), false);
+
+  const c = path.join(home, '.claude');
+  fs.appendFileSync(path.join(c, 'CLAUDE.md'), 'mutado');
+  put(path.join(c, 'RTK.md'), 'novo');
+  put(path.join(c, 'settings.json'), '{"b":2}');
+  put(path.join(c, 'output-styles', 'extra.md'), 'extra');
+  fs.writeFileSync(path.join(home, '.claude.json'),
+    '{\r\n    "first": 99,\r\n    "mcpServers": {"mudou": {}},\r\n    "last": 2\r\n}\r\n');
+
+  const res = restoreLatest(home);
+  assert.equal(res.dir, dir);
+  assert.ok(res.restored.includes('skills/acme-skill'));
+  assert.ok(fs.existsSync(dir), 'backup preservado');
+  const after = hashTree(home);
+  const expected = { ...before };
+  delete expected['<home>/.claude.json'];
+  delete after['<home>/.claude.json'];
+  assert.deepEqual(after, expected);
+  const txt = fs.readFileSync(path.join(home, '.claude.json'), 'utf8');
+  assert.equal(txt, '{\r\n    "first": 99,\r\n    "mcpServers": {\r\n        "acme": {\r\n            "command": "x"\r\n        }\r\n    },\r\n    "last": 2\r\n}\r\n');
+});
+
+test('.claude.json byte-idêntico quando só mcpServers mudou', () => {
+  const home = mkHome();
+  seed(home);
+  const cj = path.join(home, '.claude.json');
+  fs.writeFileSync(cj, JSON.stringify({ first: 1, mcpServers: { acme: { command: 'x' } }, last: 2 }, null, 2) + '\n');
+  const before = hashTree(home);
+  createBackup(home, { skills: [] });
+  fs.writeFileSync(cj, JSON.stringify({ first: 1, last: 2, mcpServers: { z: 1 } }, null, 2) + '\n');
+  restoreLatest(home);
+  assert.deepEqual(hashTree(home), before);
+});
+
+test('arquivo inexistente antes é removido; mcpServers ausente é removido', () => {
+  const home = mkHome();
+  put(path.join(home, '.claude', 'settings.json'), '{}');
+  put(path.join(home, '.claude.json'), '{"x":1}\n');
+  createBackup(home, { skills: [] });
+  put(path.join(home, '.claude', 'RTK.md'), 'novo');
+  put(path.join(home, '.claude', 'statusline', 'n.sh'), 'n');
+  put(path.join(home, '.claude.json'), '{"x":1,"mcpServers":{"a":1}}\n');
+  restoreLatest(home);
+  assert.equal(fs.existsSync(path.join(home, '.claude', 'RTK.md')), false);
+  assert.equal(fs.existsSync(path.join(home, '.claude', 'statusline')), false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(home, '.claude.json'), 'utf8')), { x: 1 });
+});
+
+test('.claude.json inexistente no backup não é criado no restore', () => {
+  const home = mkHome();
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'a');
+  createBackup(home, { skills: [] });
+  restoreLatest(home);
+  assert.equal(fs.existsSync(path.join(home, '.claude.json')), false);
+});
+
+test('sem backup -> null e nada muda', () => {
+  const home = mkHome();
+  seed(home);
+  const before = hashTree(home);
+  assert.equal(restoreLatest(home), null);
+  assert.deepEqual(hashTree(home), before);
+});
+
+test('dois backups -> restaura o mais recente; mesmo segundo não colide', () => {
+  const home = mkHome();
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'v1');
+  const t = new Date(2026, 5, 1, 10, 0, 0);
+  const d1 = createBackup(home, { skills: [], now: t });
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'v2');
+  const d2 = createBackup(home, { skills: [], now: t });
+  assert.notEqual(d1, d2);
+  assert.match(path.basename(d2), /-2$/);
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'v3');
+  const r = restoreLatest(home);
+  assert.equal(r.dir, d2);
+  assert.equal(fs.readFileSync(path.join(home, '.claude', 'CLAUDE.md'), 'utf8'), 'v2');
+  const later = createBackup(home, { skills: [], now: new Date(2026, 5, 1, 10, 0, 1) });
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'v4');
+  assert.equal(restoreLatest(home).dir, later);
+});
+
+test('sufixo numérico: -10 é mais recente que -9', () => {
+  const home = mkHome();
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'x');
+  const t = new Date(2026, 5, 1, 10, 0, 0);
+  let last;
+  for (let i = 0; i < 10; i++) last = createBackup(home, { skills: [], now: t });
+  assert.match(path.basename(last), /-10$/);
+  assert.equal(restoreLatest(home).dir, last);
+});
+
+test('.claude.json inválido no restore -> InvalidJsonError e nada é restaurado', () => {
+  const home = mkHome();
+  seed(home);
+  createBackup(home, { skills: ['acme-skill'] });
+  put(path.join(home, '.claude', 'CLAUDE.md'), 'mutado');
+  put(path.join(home, '.claude.json'), '{ quebrado');
+  assert.throws(() => restoreLatest(home), InvalidJsonError);
+  assert.equal(fs.readFileSync(path.join(home, '.claude', 'CLAUDE.md'), 'utf8'), 'mutado');
+  assert.equal(fs.existsSync(path.join(home, '.claude', 'skills', 'acme-skill')), false);
+});
+
+test('skill inexistente é ignorada; skill recriada não é sobrescrita', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home, { skills: ['acme-skill', 'nao-existe'] });
+  const man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  assert.deepEqual(man.skillsMoved, ['acme-skill']);
+  assert.equal(man.mcpServers, 'present');
+  assert.ok(man.createdAt && Array.isArray(man.existed) && Array.isArray(man.missing));
+  put(path.join(home, '.claude', 'skills', 'acme-skill', 'SKILL.md'), 'recriada');
+  const r = restoreLatest(home);
+  assert.equal(fs.readFileSync(path.join(home, '.claude', 'skills', 'acme-skill', 'SKILL.md'), 'utf8'), 'recriada');
+  assert.equal(r.failed.length, 1);
+  assert.match(r.failed[0].reason, /já existe/);
+  assert.ok(fs.existsSync(path.join(dir, 'skills', 'acme-skill', 'SKILL.md')), 'cópia do backup mantida');
+});
+
+test('nome de skill com separador é rejeitado', () => {
+  const home = mkHome();
+  assert.throws(() => createBackup(home, { skills: ['../x'] }), /inválido/);
+});
