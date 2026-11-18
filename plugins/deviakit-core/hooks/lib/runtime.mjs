@@ -41,6 +41,11 @@ export async function runHook(name, handler, { timeoutMs = 8000 } = {}) {
   const log = (decision, reason) => appendLog(home, {
     ts: new Date().toISOString(), hook: name, event, decision, ...(reason ? { reason } : {}),
   });
+  // Watchdog cobre o corpo inteiro (stdin, config, handler): fail-open se algo travar.
+  const watchdog = setTimeout(() => {
+    log('error', `timeout após ${timeoutMs}ms (watchdog)`);
+    process.exit(0);
+  }, timeoutMs);
   try {
     let payload;
     try { payload = JSON.parse(await readStdin()); } catch (e) { throw new Error(`stdin JSON inválido: ${e.message}`); }
@@ -62,6 +67,7 @@ export async function runHook(name, handler, { timeoutMs = 8000 } = {}) {
   } catch (e) {
     log('error', String(e?.message ?? e));
   } finally {
+    clearTimeout(watchdog);
     process.exit(0);
   }
 }

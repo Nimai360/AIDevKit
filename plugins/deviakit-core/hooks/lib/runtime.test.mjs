@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'hook-fixture.mjs');
@@ -41,10 +41,28 @@ test('handler lança → allow + log error', () => {
   assert.equal(r.log[0].decision, 'error'); assert.match(r.log[0].reason, /boom/);
 });
 
-test('handler excede timeoutMs → allow', () => {
-  const r = run('sleep', payload, { env: { FIXTURE_TIMEOUT_MS: '50' } });
+test('handler excede timeoutMs (segurando o event loop) → allow rápido', () => {
+  const t0 = Date.now();
+  const r = run('hang', payload, { env: { FIXTURE_TIMEOUT_MS: '300' } });
+  assert.ok(Date.now() - t0 < 2000);
   assert.equal(r.status, 0); assert.equal(r.stdout, '');
   assert.equal(r.log[0].decision, 'error'); assert.match(r.log[0].reason, /timeout/);
+});
+
+test('stdin nunca fecha → watchdog: exit 0, stdout vazio, < 2 s', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-rt-'));
+  const t0 = Date.now();
+  const child = spawn(process.execPath, [FIXTURE], {
+    stdio: ['pipe', 'pipe', 'pipe'],
+    env: { ...process.env, DEVIAKIT_HOME: home, FIXTURE_MODE: 'allow', FIXTURE_TIMEOUT_MS: '300' },
+  });
+  let out = '';
+  child.stdout.on('data', (d) => { out += d; });
+  const code = await new Promise((res) => child.on('close', res));
+  assert.equal(code, 0); assert.equal(out, '');
+  assert.ok(Date.now() - t0 < 2000);
+  const log = fs.readFileSync(path.join(home, '.claude', 'deviakit', 'logs', 'hooks.log'), 'utf8');
+  assert.match(log, /watchdog/);
 });
 
 test('deny → permissionDecision deny com reason; log sem tool_input', () => {
