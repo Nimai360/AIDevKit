@@ -205,3 +205,127 @@ test('tool ausente com --skip-deps vira aviso; flag invalida -> exit 2', async (
   const b = await run(install, ['--bogus'], home);
   assert.equal(b.code, 2);
 });
+
+test('uninstall sem estado mas com backups -> exit 1, nada muda, lista backups', async () => {
+  const home = mkHome();
+  await run(install, [], home);
+  fs.rmSync(path.join(home, '.claude', 'deviakit', 'install-state.json'));
+  const before = hashTree(home);
+  const r = await run(uninstall, [], home);
+  assert.equal(r.code, 1);
+  assert.match(r.c.all(), /deviakit-\d{8}-\d{6}/);
+  assert.equal(hashTree(home), before);
+});
+
+test('uninstall --backup explicito restaura; fora de backups -> exit 2', async () => {
+  const home = mkHome();
+  const original = hashTree(home);
+  await run(install, [], home);
+  const root = path.join(home, '.claude', 'backups');
+  const dir = path.join(root, fs.readdirSync(root)[0]);
+  fs.rmSync(path.join(home, '.claude', 'deviakit', 'install-state.json'));
+  const bad = await run(uninstall, ['--backup', os.tmpdir()], home);
+  assert.equal(bad.code, 2);
+  const ok = await run(uninstall, ['--backup', dir], home);
+  assert.equal(ok.code, 0, ok.c.all());
+  assert.equal(hashTree(home), original);
+});
+
+test('uninstall ignora backupDir fora de backups/', async () => {
+  const home = mkHome();
+  await run(install, [], home);
+  const sf = path.join(home, '.claude', 'deviakit', 'install-state.json');
+  const st = JSON.parse(fs.readFileSync(sf, 'utf8'));
+  st.backupDir = os.tmpdir();
+  fs.writeFileSync(sf, JSON.stringify(st));
+  const before = hashTree(home);
+  const r = await run(uninstall, [], home);
+  assert.equal(r.code, 1);
+  assert.equal(hashTree(home), before);
+});
+
+test('runner lanca apos backup -> state.backupDir gravado', async () => {
+  const home = mkHome();
+  const r = runner();
+  const orig = r.run.bind(r);
+  let n = 0;
+  r.run = (cmd, args, o) => (cmd === 'rtk' ? Promise.reject(new Error('boom')) : (n++, orig(cmd, args, o)));
+  const a = await run(install, [], home, r);
+  assert.equal(a.code, 1);
+  const st = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'deviakit', 'install-state.json'), 'utf8'));
+  assert.ok(st.backupDir);
+});
+
+test('uninstall com restore.failed mantem install-state.json', async () => {
+  const home = mkHome();
+  await run(install, [], home);
+  // skill recriada no destino: restore não sobrescreve -> failed
+  fs.mkdirSync(path.join(home, '.claude', 'skills', 'codex-collaboration'), { recursive: true });
+  const r = await run(uninstall, [], home);
+  assert.equal(r.code, 1);
+  assert.ok(fs.existsSync(path.join(home, '.claude', 'deviakit', 'install-state.json')));
+});
+
+test('dry-run com conflito -> exit 0', async () => {
+  const home = mkHome();
+  fs.writeFileSync(path.join(home, '.claude', 'CLAUDE.md'), '# meu\n');
+  const r = await run(install, ['--dry-run'], home);
+  assert.equal(r.code, 0, r.c.all());
+  assert.match(r.c.all(), /⚠ conflict CLAUDE.md/);
+  const d = await run(install, ['--dry-run'], home, runner({ claude: false }));
+  assert.equal(d.code, 0);
+  assert.match(d.c.all(), /✗ check-claude/);
+});
+
+test('sync sem install-state -> exit 1 e nada escrito', async () => {
+  const home = mkHome();
+  const before = hashTree(home);
+  const r = await run(sync, [], home);
+  assert.equal(r.code, 1);
+  assert.match(r.c.all(), /deviakit install/);
+  assert.equal(hashTree(home), before);
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'backups')));
+});
+
+test('stderr do claude com segredo nunca aparece na saida', async () => {
+  const home = mkHome();
+  const r = runner();
+  const orig = r.run.bind(r);
+  r.run = (cmd, args, o) => (cmd === 'claude' && args[0] === 'plugin' && args[1] === 'install'
+    ? Promise.resolve({ code: 1, stdout: '', stderr: 'auth falhou token sekret-123', notFound: false })
+    : orig(cmd, args, o));
+  const a = await run(install, [], home, r, { GEMINI_API_KEY: 'sekret-123' });
+  assert.equal(a.code, 1);
+  assert.match(a.c.all(), /✗ plugin-install/);
+  assert.ok(!a.c.all().includes('sekret-123'));
+});
+
+test('install com GEMINI_API_KEY (mcp remove) -> uninstall -> .claude.json byte-identico', async () => {
+  const home = mkHome();
+  const before = hashTree(home);
+  const cj = path.join(home, '.claude.json');
+  const original = fs.readFileSync(cj);
+  const r = runner();
+  const orig = r.run.bind(r);
+  r.run = (cmd, args, o) => {
+    if (cmd === 'claude' && args[0] === 'mcp' && args[1] === 'remove') {
+      fs.writeFileSync(cj, JSON.stringify({ numStartups: 3, other: 1 }, null, 2) + '\n');
+    }
+    return orig(cmd, args, o);
+  };
+  const a = await run(install, [], home, r, { GEMINI_API_KEY: 'sekret-123' });
+  assert.equal(a.code, 0, a.c.all());
+  assert.ok(!fs.readFileSync(cj).equals(original));
+  const u = await run(uninstall, [], home);
+  assert.equal(u.code, 0, u.c.all());
+  assert.ok(fs.readFileSync(cj).equals(original));
+  assert.equal(hashTree(home), before);
+});
+
+test('.claude.json invalido -> exit 1 sem backup', async () => {
+  const home = mkHome();
+  fs.writeFileSync(path.join(home, '.claude.json'), '{ nope');
+  const r = await run(install, [], home);
+  assert.equal(r.code, 1);
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'backups')));
+});

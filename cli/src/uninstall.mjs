@@ -1,28 +1,51 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { runCommand, AbortError } from './install.mjs';
-import { restoreBackup, restoreLatest } from './install/backup.mjs';
+import { runCommand, AbortError, UsageError } from './install.mjs';
+import { restoreBackup } from './install/backup.mjs';
 import { readState, removeStateFiles, statePath } from './install/state.mjs';
 
 const TIMEOUT_MS = 120000;
 
+const isUnder = (root, dir) => {
+  const rel = path.relative(path.resolve(root), path.resolve(dir));
+  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+};
+
+function listBackups(root) {
+  if (!fs.existsSync(root)) return [];
+  return fs.readdirSync(root).filter((n) => n.startsWith('deviakit-')).sort().map((n) => path.join(root, n));
+}
+
 export function main(argv, ioIn) {
   return runCommand('uninstall', argv, ioIn, {
-    usage: '[--home <dir>]',
-    spec: { bool: [], value: ['home'] },
+    usage: '[--home <dir>] [--backup <dir>]',
+    spec: { bool: [], value: ['home', 'backup'] },
     async run({ io, flags, rep }) {
       const { home } = flags;
+      const root = path.join(home, '.claude', 'backups');
       const state = readState(home);
-      if (!state && !fs.existsSync(path.join(home, '.claude', 'backups'))) {
-        throw new AbortError(`sem ${statePath(home)} e sem backup; nada a desfazer`);
+
+      // Decide o backup ANTES de tocar em qualquer coisa.
+      let target;
+      if (flags.backup) {
+        if (!isUnder(root, flags.backup)) throw new UsageError(`--backup deve estar dentro de ${root}`);
+        target = path.resolve(flags.backup);
+        if (!fs.existsSync(path.join(target, 'manifest.json'))) throw new AbortError(`backup inválido: ${target}`);
+      } else if (state?.backupDir && isUnder(root, state.backupDir) && fs.existsSync(path.join(state.backupDir, 'manifest.json'))) {
+        target = path.resolve(state.backupDir);
+      } else {
+        const all = listBackups(root);
+        if (!state && all.length === 0) throw new AbortError(`sem ${statePath(home)} e sem backup; nada a desfazer`);
+        const list = all.length ? `\nbackups disponíveis:\n${all.map((b) => `  ${b}`).join('\n')}\nuse --backup <dir>` : '';
+        throw new AbortError(`backup do install não identificado (estado ausente ou backupDir inválido); nada alterado${list}`);
       }
 
-      const cli = async (action, target, args) => {
+      const cli = async (action, name, args) => {
         const r = await io.runner.run('claude', args, { timeoutMs: TIMEOUT_MS });
-        if (!r.notFound && r.code === 0) return rep.ok(action, target);
-        const why = r.notFound ? 'claude não encontrado' : r.timedOut ? 'timeout'
-          : `código ${r.code}: ${String(r.stderr).trim().split(/\r?\n/)[0].slice(0, 200)}`;
-        return rep.fail(action, target, why);
+        if (!r.notFound && r.code === 0) return rep.ok(action, name);
+        const first = String(r.stderr).trim().split(/\r?\n/)[0].slice(0, 200);
+        const why = r.notFound ? 'claude não encontrado' : r.timedOut ? 'timeout' : `código ${r.code}: ${first}`;
+        return rep.fail(action, name, why);
       };
       for (const id of state?.pluginsInstalled ?? []) await cli('plugin-uninstall', id, ['plugin', 'uninstall', id, '--scope', 'user']);
       for (const n of state?.marketplacesAdded ?? []) await cli('marketplace-remove', n, ['plugin', 'marketplace', 'remove', n]);
@@ -30,16 +53,19 @@ export function main(argv, ioIn) {
 
       let res;
       try {
-        res = state?.backupDir && fs.existsSync(state.backupDir) ? restoreBackup(home, state.backupDir) : restoreLatest(home);
+        res = restoreBackup(home, target);
       } catch (e) {
-        rep.fail('restore', state?.backupDir ?? 'backup', e.message);
+        rep.fail('restore', target, e.message);
         return;
       }
-      if (!res) { rep.fail('restore', 'backup', 'nenhum backup encontrado'); return; }
       rep.ok('restore', res.dir, `${res.restored.length} item(ns)`);
       for (const f of res.failed) rep.fail('restore', f.item, f.reason);
-      removeStateFiles(home);
-      rep.ok('state', 'install-state.json, sync-state.json', 'removidos');
+      if (res.failed.length === 0) {
+        removeStateFiles(home);
+        rep.ok('state', 'install-state.json, sync-state.json', 'removidos');
+      } else {
+        rep.warn('state', 'install-state.json', 'mantido: restore incompleto');
+      }
       io.out(`${rep.state.failed ? '✗' : '✓'} uninstall concluído — ${rep.state.failed} falha(s)`);
     },
   });

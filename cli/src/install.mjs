@@ -55,17 +55,30 @@ export function parseFlags(argv, spec) {
   return o;
 }
 
-export function makeReporter(io) {
+const SECRET_NAME = /KEY|TOKEN|SECRET|PASS|CRED/i;
+
+export function makeReporter(io, extraNames = []) {
   const state = { failed: 0 };
-  const line = (mark, action, target, detail) => io.out(`${mark} ${action} ${target}${detail ? ` — ${detail}` : ''}`);
+  // Valores de env sensíveis (por nome) ou declarados no manifest nunca saem na saída.
+  const names = new Set(extraNames);
+  const clean = (text) => {
+    let t = String(text ?? '');
+    for (const [k, v] of Object.entries(io.env)) {
+      if (typeof v === 'string' && v.length >= 3 && (SECRET_NAME.test(k) || names.has(k))) t = t.split(v).join('***');
+    }
+    return t;
+  };
+  const line = (mark, action, target, detail) => io.out(clean(`${mark} ${action} ${target}${detail ? ` — ${detail}` : ''}`));
   return {
     state,
+    clean,
+    addNames: (n) => n.forEach((x) => names.add(x)),
     ok: (a, t, d) => line('✓', a, t, d),
     warn: (a, t, d) => line('⚠', a, t, d),
     fail: (a, t, d) => { state.failed++; line('✗', a, t, d); },
     // step de applyPlugins: ok null = dry-run
     step(s, dryRun) {
-      if (s.ok === null || dryRun) return line('⚠', s.action, s.target, 'dry-run');
+      if (s.ok === null || (dryRun && s.ok)) return line('⚠', s.action, s.target, 'dry-run');
       if (s.ok && s.warn) return line('⚠', s.action, s.target, s.detail);
       if (s.ok) return line('✓', s.action, s.target, s.detail);
       state.failed++;
@@ -100,6 +113,7 @@ export async function validate(io, flags, rep) {
   } catch (e) {
     throw new AbortError(e.message);
   }
+  rep.addNames(manifest.envVars.map((v) => v.name));
   const prereqs = manifest.prereqs ?? {};
   for (const [name, spec] of [['node', prereqs.node], ['git', prereqs.git]]) {
     const r = await checkPrereq(io.runner, name, spec);
@@ -132,7 +146,7 @@ export function applyHome(ctx) {
   for (const rel of r.copied) flags.dryRun ? rep.warn('copy', rel, 'dry-run') : rep.ok('copy', rel);
   if (r.unchanged.length) rep.ok('home', `${r.unchanged.length} arquivo(s)`, 'inalterado(s)');
   for (const c of r.conflicts) {
-    rep.fail('conflict', c.file, 'difere do kit; arquivo mantido');
+    (flags.dryRun ? rep.warn : rep.fail)('conflict', c.file, 'difere do kit; arquivo mantido');
     io.out(c.diff.split('\n').map((l) => `    ${l}`).join('\n'));
   }
   return r;
@@ -188,8 +202,9 @@ function makeConfirm(io, flags) {
   if (flags.yes) return () => true;
   if (!io.stdin?.isTTY) return () => false;
   return (tool, command) => new Promise((resolve) => {
-    const rl = readline.createInterface({ input: io.stdin, output: process.stdout });
-    rl.question(`Instalar ${tool.name} (${command})? [y/N] `, (a) => { rl.close(); resolve(/^y(es)?$/i.test(a.trim())); });
+    io.out(`Instalar ${tool.name} (${command})? [y/N]`);
+    const rl = readline.createInterface({ input: io.stdin });
+    rl.question('', (a) => { rl.close(); resolve(/^y(es)?$/i.test(a.trim())); });
   });
 }
 
@@ -238,10 +253,11 @@ export async function runCommand(name, argv, ioIn, body) {
   try {
     await body.run({ io, flags, rep });
   } catch (e) {
-    io.err(`${name} abortado: ${e.message}`);
+    if (e instanceof UsageError) { io.err(`${rep.clean(e.message)}\nuso: deviakit ${name} ${body.usage}`); return 2; }
+    io.err(rep.clean(`${name} abortado: ${e.message}`));
     return 1;
   }
-  return rep.state.failed > 0 ? 1 : 0;
+  return rep.state.failed > 0 && !flags.dryRun ? 1 : 0;
 }
 
 export function main(argv, ioIn) {
@@ -252,15 +268,19 @@ export function main(argv, ioIn) {
       const v = await validate(io, flags, rep);
       const ctx = { io, flags, rep, ...v };
       let backup;
+      let plugins;
       if (flags.dryRun) rep.warn('backup', 'não criado', 'dry-run');
       else backup = makeBackup(ctx);
-      await applyTools(ctx);
-      applyHome(ctx);
-      applySettings(ctx);
-      const plugins = await applyPluginsStep(ctx);
-      reportEnvVars(ctx);
-      await runPostInstall(ctx);
-      if (!flags.dryRun) persistState(ctx, { backup, plugins });
+      try {
+        await applyTools(ctx);
+        applyHome(ctx);
+        applySettings(ctx);
+        plugins = await applyPluginsStep(ctx);
+        reportEnvVars(ctx);
+        await runPostInstall(ctx);
+      } finally {
+        if (!flags.dryRun) persistState(ctx, { backup, plugins });
+      }
       io.out(`${rep.state.failed ? '✗' : '✓'} install ${flags.dryRun ? '(dry-run) ' : ''}concluído — ${rep.state.failed} falha(s)`);
     },
   });
