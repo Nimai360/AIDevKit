@@ -1,0 +1,22 @@
+{
+  "deny": [
+    { "pattern": "class AuditService", "glob": "*.ts" },
+    { "pattern": "AuditService" },
+    { "pattern": "\\bgetUserById\\s*\\(", "type": "ts" },
+    { "pattern": "IFaceRepository|FaceRepository", "glob": "**/*.{cs,ts}" },
+    { "pattern": "skip_audited", "path": "src/app/audit.component.ts" },
+    { "pattern": "this\\.auditService" },
+    { "pattern": "^export function loadPage" },
+    { "pattern": "Dashboard<" }
+  ],
+  "allow": [
+    { "pattern": "AuditService", "glob": "*.json" },
+    { "pattern": "ConnectionStrings", "path": "appsettings.json" },
+    { "pattern": "PackageReference", "glob": "*.csproj" },
+    { "pattern": "Falha ao carregar transações" },
+    { "pattern": "timeout", "glob": "*.ts" },
+    { "pattern": "TODO: remover", "type": "ts" },
+    { "pattern": "console\\.log\\(.*erro ao" },
+    { "pattern": "\\d{3}-\\d{2}", "glob": "*.ts" }
+  ]
+}
