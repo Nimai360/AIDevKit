@@ -150,3 +150,31 @@ test('writeAtomic: sem tmp residual; falha no rename remove tmp e relança', () 
   assert.throws(() => writeAtomic(dirTarget, Buffer.from('y')));
   assert.deepEqual(fs.readdirSync(d).sort(), ['a.json', 'dir']);
 });
+
+test('$home minúsculo NÃO é normalizado; %USERPROFILE% é case-insensitive', () => {
+  assert.notEqual(normalizeCommand('node $home/a'), 'node ~/a');
+  assert.equal(normalizeCommand('node %UserProfile%/a'), 'node ~/a');
+});
+
+test('mergeSettings rejeita fragment com hooks/_deviakit e kitVersion inválida', () => {
+  const base = { legacyHooks: [], kitVersion: '1.0.0' };
+  assert.throws(() => mergeSettings({}, { ...base, fragment: { hooks: {} } }));
+  assert.throws(() => mergeSettings({}, { ...base, fragment: { _deviakit: {} } }));
+  assert.throws(() => mergeSettings({}, { ...base, fragment: {}, kitVersion: '' }));
+  assert.throws(() => mergeSettings({}, { ...base, fragment: {}, kitVersion: undefined }));
+  assert.throws(() => mergeSettings({}, { ...base, fragment: {}, kitVersion: 1 }));
+});
+
+test('writeAtomic escreve através de symlink e mantém o link', (t) => {
+  const d = tmp();
+  const real = path.join(d, 'real.json');
+  const link = path.join(d, 'link.json');
+  fs.writeFileSync(real, 'old');
+  try { fs.symlinkSync(real, link); } catch (e) {
+    if (e.code === 'EPERM' || e.code === 'EACCES') return t.skip('symlink não permitido');
+    throw e;
+  }
+  writeAtomic(link, Buffer.from('new'));
+  assert.ok(fs.lstatSync(link).isSymbolicLink());
+  assert.equal(fs.readFileSync(real, 'utf8'), 'new');
+});

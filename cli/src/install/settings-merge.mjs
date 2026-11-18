@@ -1,13 +1,15 @@
 // Merge estruturado de settings.json (spec §5.4). Puro: não toca em disco.
-export { readJsonPreserving, writeJsonPreserving, writeAtomic, InvalidJsonError } from '../lib/fsx.mjs';
 
-const HOME_RE = /\$\{HOME\}|\$HOME(?![A-Za-z0-9_])|%USERPROFILE%/gi;
+// $HOME/${HOME} são case-sensitive (shell); %USERPROFILE% não.
+const HOME_RE = /\$\{HOME\}|\$HOME(?![A-Za-z0-9_])/g;
+const USERPROFILE_RE = /%USERPROFILE%/gi;
 
 // Colapsa espaços, tira aspas, unifica HOME -> ~ e \ -> /.
 export function normalizeCommand(cmd) {
   return String(cmd)
     .replace(/["']/g, '')
     .replace(HOME_RE, '~')
+    .replace(USERPROFILE_RE, '~')
     .replace(/[\\]/g, '/')
     .replace(/\s+/g, ' ')
     .trim();
@@ -17,6 +19,10 @@ const clone = (v) => structuredClone(v);
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export function mergeSettings(current, { fragment = {}, legacyHooks = [], kitVersion } = {}) {
+  if (typeof kitVersion !== 'string' || kitVersion === '') throw new Error('kitVersion deve ser string não vazia');
+  for (const reserved of ['hooks', '_deviakit']) {
+    if (Object.hasOwn(fragment, reserved)) throw new Error(`fragment não pode conter "${reserved}"`);
+  }
   const next = clone(current);
   const removedHooks = [];
 

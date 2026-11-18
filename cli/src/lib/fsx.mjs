@@ -42,6 +42,11 @@ export function writeJsonPreserving(file, data, fmt = {}) {
 
 // tmp no mesmo diretório + rename: nunca deixa o destino meio escrito.
 export function writeAtomic(file, bytes) {
+  try {
+    if (fs.lstatSync(file).isSymbolicLink()) file = fs.realpathSync.native(file);
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+  }
   const dir = path.dirname(file);
   const tmp = path.join(dir, `.${path.basename(file)}.deviakit-tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`);
   const fd = fs.openSync(tmp, 'w');
