@@ -1,0 +1,88 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'hook-fixture.mjs');
+
+function run(mode, stdin, { home, env = {} } = {}) {
+  home ??= fs.mkdtempSync(path.join(os.tmpdir(), 'dk-rt-'));
+  const r = spawnSync(process.execPath, [FIXTURE], {
+    input: stdin, encoding: 'utf8',
+    env: { ...process.env, DEVIAKIT_HOME: home, FIXTURE_MODE: mode, ...env },
+  });
+  const logFile = path.join(home, '.claude', 'deviakit', 'logs', 'hooks.log');
+  const log = fs.existsSync(logFile)
+    ? fs.readFileSync(logFile, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l))
+    : [];
+  return { ...r, home, log, logFile };
+}
+const payload = JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { file_path: 'secret-token-123' }, cwd: os.tmpdir(), session_id: 's1' });
+
+test('allow → stdout vazio, exit 0, sem log', () => {
+  const r = run('allow', payload);
+  assert.equal(r.status, 0); assert.equal(r.stdout, ''); assert.deepEqual(r.log, []);
+});
+
+test('JSON inválido → allow (stdout vazio) + log error', () => {
+  const r = run('allow', '{nope');
+  assert.equal(r.status, 0); assert.equal(r.stdout, '');
+  assert.equal(r.log.length, 1);
+  assert.equal(r.log[0].decision, 'error'); assert.equal(r.log[0].hook, 'fixture-hook');
+  assert.ok(r.log[0].ts);
+});
+
+test('handler lança → allow + log error', () => {
+  const r = run('throw', payload);
+  assert.equal(r.status, 0); assert.equal(r.stdout, '');
+  assert.equal(r.log[0].decision, 'error'); assert.match(r.log[0].reason, /boom/);
+});
+
+test('handler excede timeoutMs → allow', () => {
+  const r = run('sleep', payload, { env: { FIXTURE_TIMEOUT_MS: '50' } });
+  assert.equal(r.status, 0); assert.equal(r.stdout, '');
+  assert.equal(r.log[0].decision, 'error'); assert.match(r.log[0].reason, /timeout/);
+});
+
+test('deny → permissionDecision deny com reason; log sem tool_input', () => {
+  const r = run('deny', payload);
+  assert.equal(r.status, 0);
+  assert.deepEqual(JSON.parse(r.stdout), { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'bloqueado por teste' } });
+  assert.equal(r.log[0].decision, 'deny'); assert.equal(r.log[0].event, 'PreToolUse');
+  assert.equal(r.log[0].reason, 'bloqueado por teste');
+  assert.ok(!fs.readFileSync(r.logFile, 'utf8').includes('secret-token-123'));
+});
+
+test('ask → permissionDecision ask', () => {
+  assert.equal(JSON.parse(run('ask', payload).stdout).hookSpecificOutput.permissionDecision, 'ask');
+});
+
+test('context → additionalContext com hookEventName do payload; ctx.config disponível', () => {
+  const p = JSON.stringify({ hook_event_name: 'UserPromptSubmit', cwd: os.tmpdir() });
+  const r = run('context', p);
+  assert.deepEqual(JSON.parse(r.stdout), { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: 'ctx 300' } });
+  assert.equal(r.log[0].decision, 'context');
+});
+
+test('log > 1 MB rotaciona', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-rt-'));
+  const dir = path.join(home, '.claude', 'deviakit', 'logs');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'hooks.log'), 'x'.repeat(1048577));
+  const r = run('deny', payload, { home });
+  assert.equal(r.status, 0);
+  assert.equal(fs.statSync(path.join(dir, 'hooks.log.1')).size, 1048577);
+  assert.equal(r.log.length, 1);
+});
+
+test('falha de log não quebra o hook (fail-open)', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-rt-'));
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.claude', 'deviakit'), 'arquivo, não diretório');
+  const r = run('deny', payload, { home });
+  assert.equal(r.status, 0);
+  assert.equal(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision, 'deny');
+});

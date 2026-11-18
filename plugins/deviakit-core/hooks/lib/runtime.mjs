@@ -1,0 +1,67 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { loadConfig } from './config.mjs';
+import { kitHome } from './paths.mjs';
+
+const MAX_LOG_BYTES = 1048576;
+
+function appendLog(home, entry) {
+  try {
+    const dir = path.join(kitHome(home), 'logs');
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, 'hooks.log');
+    try {
+      if (fs.statSync(file).size > MAX_LOG_BYTES) fs.renameSync(file, file + '.1');
+    } catch { /* sem log ainda */ }
+    fs.appendFileSync(file, JSON.stringify(entry) + '\n');
+  } catch { /* fail-open: log nunca quebra o hook */ }
+}
+
+async function readStdin() {
+  let s = '';
+  process.stdin.setEncoding('utf8');
+  for await (const chunk of process.stdin) s += chunk;
+  return s;
+}
+
+function withTimeout(promise, ms) {
+  let timer;
+  const t = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`timeout após ${ms}ms`)), ms); });
+  return Promise.race([promise, t]).finally(() => clearTimeout(timer));
+}
+
+function write(s) {
+  return new Promise((res) => process.stdout.write(s, () => res()));
+}
+
+export async function runHook(name, handler, { timeoutMs = 8000 } = {}) {
+  const home = process.env.DEVIAKIT_HOME || os.homedir();
+  let event;
+  const log = (decision, reason) => appendLog(home, {
+    ts: new Date().toISOString(), hook: name, event, decision, ...(reason ? { reason } : {}),
+  });
+  try {
+    let payload;
+    try { payload = JSON.parse(await readStdin()); } catch (e) { throw new Error(`stdin JSON inválido: ${e.message}`); }
+    event = payload?.hook_event_name;
+    const cwd = payload?.cwd;
+    const { config, errors } = loadConfig({ cwd, home });
+    if (errors.length) log('error', `config: ${errors.join('; ')}`);
+    const d = await withTimeout(Promise.resolve().then(() => handler(payload, { config, home, cwd })), timeoutMs);
+    if (!d || d.decision === 'allow') return;
+    if (d.decision === 'deny' || d.decision === 'ask') {
+      log(d.decision, d.reason);
+      await write(JSON.stringify({ hookSpecificOutput: { hookEventName: event ?? 'PreToolUse', permissionDecision: d.decision, permissionDecisionReason: d.reason } }));
+    } else if (d.decision === 'context') {
+      log('context');
+      await write(JSON.stringify({ hookSpecificOutput: { hookEventName: event ?? 'PreToolUse', additionalContext: d.text } }));
+    } else {
+      throw new Error(`decision desconhecida: ${d.decision}`);
+    }
+  } catch (e) {
+    log('error', String(e?.message ?? e));
+  } finally {
+    process.exit(0);
+  }
+}

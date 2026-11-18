@@ -1,0 +1,79 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DEFAULTS, loadConfig } from './config.mjs';
+import { normPath, kitHome } from './paths.mjs';
+
+function tmp() { return fs.mkdtempSync(path.join(os.tmpdir(), 'dk-cfg-')); }
+function write(file, obj) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, typeof obj === 'string' ? obj : JSON.stringify(obj));
+}
+
+test('sem arquivos → defaults', () => {
+  const { config, errors } = loadConfig({ cwd: tmp(), home: tmp() });
+  assert.deepEqual(config, DEFAULTS);
+  assert.deepEqual(errors, []);
+});
+
+test('projeto sobrescreve global; global sobrescreve default', () => {
+  const home = tmp(); const cwd = tmp();
+  write(path.join(kitHome(home), 'config.json'), { guards: { readLargeCodeLines: 100, maxReadBytes: 5 }, sessionBrief: { maxLines: 10 } });
+  write(path.join(cwd, '.deviakit', 'config.json'), { guards: { readLargeCodeLines: 50 } });
+  const { config, errors } = loadConfig({ cwd, home });
+  assert.equal(config.guards.readLargeCodeLines, 50);
+  assert.equal(config.guards.maxReadBytes, 5);
+  assert.equal(config.sessionBrief.maxLines, 10);
+  assert.equal(config.verifyGate.timeoutSec, 180);
+  assert.deepEqual(errors, []);
+});
+
+test('arrays substituem', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { guards: { binaryExtensions: ['.x'] } });
+  assert.deepEqual(loadConfig({ cwd, home: tmp() }).config.guards.binaryExtensions, ['.x']);
+});
+
+test('readLargeCodeLines:"x" → default 300 + 1 erro', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { guards: { readLargeCodeLines: 'x' } });
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.equal(config.guards.readLargeCodeLines, 300);
+  assert.equal(errors.length, 1);
+});
+
+test('JSON inválido → defaults + erro', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), '{nope');
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.deepEqual(config, DEFAULTS);
+  assert.equal(errors.length, 1);
+});
+
+test('defaults obrigatórios', () => {
+  assert.equal(DEFAULTS.guards.maxReadBytes, 262144);
+  assert.deepEqual(DEFAULTS.guards.syncedPaths, []);
+  assert.equal(DEFAULTS.impactBrief.mode, 'additionalContext');
+  assert.deepEqual(DEFAULTS.lessonNudge.correctionPatterns, ['não é isso', 'errado', 'de novo', 'não funcionou', 'wrong', 'broke']);
+});
+
+test('chaves do schema == chaves de DEFAULTS', () => {
+  const schemaPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../../cli/schema/config.schema.json');
+  const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+  assert.equal(schema.$schema, 'http://json-schema.org/draft-07/schema#');
+  assert.deepEqual(Object.keys(schema.properties).sort(), Object.keys(DEFAULTS).sort());
+  for (const k of Object.keys(DEFAULTS)) {
+    assert.deepEqual(Object.keys(schema.properties[k].properties).sort(), Object.keys(DEFAULTS[k]).sort(), k);
+  }
+});
+
+test('normPath("C:\\Users\\Acme User\\x\\") === "c:/Users/Acme User/x"', () => {
+  assert.equal(normPath('C:\\Users\\Acme User\\x\\'), 'c:/Users/Acme User/x');
+});
+
+test('kitHome', () => {
+  assert.equal(normPath(kitHome('/h')), '/h/.claude/deviakit');
+});

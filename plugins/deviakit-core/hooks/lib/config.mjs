@@ -1,0 +1,67 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { kitHome } from './paths.mjs';
+
+export const DEFAULTS = {
+  guards: {
+    readLargeCodeLines: 300,
+    maxReadBytes: 262144,
+    binaryExtensions: ['.bin', '.docx', '.xlsx', '.pdf', '.zip', '.exe', '.dll'],
+    syncedPaths: [],
+  },
+  impactBrief: { enabled: true, mode: 'additionalContext', minCallers: 1 },
+  verifyGate: { enabled: true, timeoutSec: 180, maxRounds: 2 },
+  lessonNudge: {
+    enabled: true,
+    correctionPatterns: ['não é isso', 'errado', 'de novo', 'não funcionou', 'wrong', 'broke'],
+  },
+  sessionBrief: { maxLines: 40 },
+  boundaries: {
+    dotnet: { messagePatterns: [{ publish: 'IReceivedFileSink.Notify*', topicFrom: 'typeName' }] },
+    ts: { httpClients: ['fetch', 'axios', 'api.*'] },
+  },
+};
+
+const kind = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
+const isObj = (v) => kind(v) === 'object';
+
+// Merge profundo de `layer` sobre `base`. Arrays substituem; tipo errado é descartado com erro.
+function merge(base, layer, where, errors) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(layer)) {
+    const at = `${where}${k}`;
+    if (!(k in base)) { out[k] = v; continue; }
+    if (kind(v) !== kind(base[k])) {
+      errors.push(`${at}: esperado ${kind(base[k])}, recebido ${kind(v)}`);
+      continue;
+    }
+    out[k] = isObj(v) ? merge(base[k], v, `${at}.`, errors) : v;
+  }
+  return out;
+}
+
+function readLayer(file, errors) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return null; }
+  try {
+    const o = JSON.parse(text.replace(/^﻿/, ''));
+    if (!isObj(o)) { errors.push(`${file}: raiz deve ser objeto`); return null; }
+    return o;
+  } catch (e) {
+    errors.push(`${file}: JSON inválido (${e.message})`);
+    return null;
+  }
+}
+
+// Precedência: projeto > global > defaults.
+export function loadConfig({ cwd, home } = {}) {
+  const errors = [];
+  let config = structuredClone(DEFAULTS);
+  const files = [path.join(kitHome(home), 'config.json')];
+  if (cwd) files.push(path.join(cwd, '.deviakit', 'config.json'));
+  for (const f of files) {
+    const layer = readLayer(f, errors);
+    if (layer) config = merge(config, layer, '', errors);
+  }
+  return { config, errors };
+}
