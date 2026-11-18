@@ -20,3 +20,20 @@ test('plugin.json: nome e versão', () => {
   assert.equal(p.name, 'deviakit-core');
   assert.match(p.version, /^\d+\.\d+\.\d+$/);
 });
+
+test('hooks.json: matchers esperados, timeout 10, arquivos citados existem', () => {
+  const dir = path.join(ROOT, 'plugins', 'deviakit-core', 'hooks');
+  const pre = readJson('plugins', 'deviakit-core', 'hooks', 'hooks.json').hooks.PreToolUse;
+  const allowed = new Set(['Bash', 'Bash|PowerShell', 'Grep', 'Read', 'Write']);
+  assert.equal(pre.length, 5);
+  for (const entry of pre) {
+    assert.ok(allowed.has(entry.matcher), entry.matcher);
+    for (const h of entry.hooks) {
+      assert.equal(h.timeout, 10);
+      if (h.command === 'rtk hook claude') continue; // comando nu, sem arquivo
+      const m = h.command.match(/^node "\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/([\w-]+\.mjs)"$/);
+      assert.ok(m, h.command);
+      assert.ok(fs.existsSync(path.join(dir, m[1])), m[1]);
+    }
+  }
+});

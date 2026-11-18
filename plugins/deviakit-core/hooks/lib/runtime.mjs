@@ -35,10 +35,6 @@ function write(s) {
   return new Promise((res) => process.stdout.write(s, () => res()));
 }
 
-export function logEvent(name, event, decision, reason, home = process.env.DEVIAKIT_HOME || os.homedir()) {
-  appendLog(home, { ts: new Date().toISOString(), hook: name, event, decision, ...(reason ? { reason } : {}) });
-}
-
 export async function runHook(name, handler, { timeoutMs = 8000 } = {}) {
   const home = process.env.DEVIAKIT_HOME || os.homedir();
   let event;
