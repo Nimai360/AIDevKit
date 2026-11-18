@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+const COMMANDS = ['metrics'];
+const [cmd, ...rest] = process.argv.slice(2);
+if (!cmd || !COMMANDS.includes(cmd)) {
+  console.error(`Comando desconhecido${cmd ? `: ${cmd}` : ''}. Disponíveis: ${COMMANDS.join(', ')}`);
+  process.exit(2);
+}
+const m = await import(`../src/${cmd}.mjs`);
+await m.main(rest);
