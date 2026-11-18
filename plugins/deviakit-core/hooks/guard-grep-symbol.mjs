@@ -4,12 +4,12 @@
 //
 // Porque existe: lembrete nao muda o caminho mais curto. A diretriz do CLAUDE.md
 // e proibicao, entao aqui e deny, nao aviso. O par deste guard para grep/rg pelo
-// shell e o guard-shell-grep-serena.js.
+// shell e o guard-shell-grep.mjs.
 //
 // Nao bloqueia: alvo que a Serena nao indexa (json, yaml, csproj, md, log...) e
 // busca por texto literal (frase, mensagem de erro, palavra minuscula solta).
 //
-// Serena fora do ar: crie ~/.claude/hooks/.serena-off para liberar; apague quando
+// Serena fora do ar: crie ~/.claude/deviakit/serena-off (o legado ~/.claude/hooks/.serena-off continua aceito) para liberar; apague quando
 // ela voltar.
 //
 // Node em vez de sed: o pattern e uma regex cheia de aspas e barras escapadas

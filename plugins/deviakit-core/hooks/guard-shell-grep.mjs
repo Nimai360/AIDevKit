@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Bloqueia grep/rg/git grep/Select-String pelo shell (Bash e PowerShell) quando a
-// busca e por SIMBOLO em codigo. Par do guard-grep-serena.js, que cobre a tool Grep:
+// busca e por SIMBOLO em codigo. Par do guard-grep-symbol.mjs, que cobre a tool Grep:
 // sem este, o bloqueio de la se contorna com `grep -rn` no shell.
 //
 // Substitui o remind-serena.sh, que so lembrava e casava contra o payload bruto.

@@ -1,5 +1,5 @@
-// Partes comuns aos guards de PreToolUse (guard-grep-serena, guard-shell-grep-serena,
-// guard-read-large-code).
+// Partes comuns aos guards de PreToolUse (guard-grep-symbol, guard-shell-grep,
+// guard-read).
 import fs from 'node:fs';
 import path from 'node:path';
 import { kitHome } from './paths.mjs';
