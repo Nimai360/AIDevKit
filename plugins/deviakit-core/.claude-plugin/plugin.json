@@ -1,0 +1,7 @@
+{
+  "name": "deviakit-core",
+  "version": "0.1.0",
+  "description": "Hooks de economia de tokens e guardas de qualidade para Claude Code (rtk, Serena, graphify).",
+  "author": { "name": "DevIAKit contributors" },
+  "license": "MIT"
+}

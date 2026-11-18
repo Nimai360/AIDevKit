@@ -61,8 +61,8 @@ await runHook('guard-read', (payload, { config, cwd: payloadCwd }) => {
     return deny(
       `Read bloqueado: ${name} e um arquivo binario (${ext}) e o texto cru nao e legivel. ` +
       (ext === '.pdf'
-        ? 'Passe o parametro pages (ex.: "1-5") ou converta para Markdown (deviakit docs-ingest, Fase 6).'
-        : 'Converta para Markdown (deviakit docs-ingest, Fase 6) ou peca ao usuario o conteudo em texto.')
+        ? 'Passe o parametro pages (ex.: "1-5") ou converta para Markdown (ex.: markitdown).'
+        : 'Converta para Markdown (ex.: markitdown) ou peca o conteudo em texto ao usuario.')
     );
   }
   if (IMAGE_EXT.has(ext)) {

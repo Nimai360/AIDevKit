@@ -115,7 +115,7 @@ test('.docx sem pages → deny citando o motivo', () => {
   const { decision, out } = run({ file_path: f('a.docx') });
   assert.equal(decision, 'deny');
   assert.match(out, /binario/);
-  assert.match(out, /docs-ingest/);
+  assert.match(out, /markitdown/);
 });
 test('.pdf com pages → allow; sem pages → deny', () => {
   fs.writeFileSync(f('a.pdf'), 'x');

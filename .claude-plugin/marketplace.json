@@ -1,0 +1,8 @@
+{
+  "name": "deviakit",
+  "description": "Kit de economia de tokens e guardas para Claude Code.",
+  "owner": { "name": "DevIAKit contributors" },
+  "plugins": [
+    { "name": "deviakit-core", "source": "./plugins/deviakit-core", "description": "Hooks de economia de tokens e guardas de qualidade para Claude Code." }
+  ]
+}
