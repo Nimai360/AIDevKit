@@ -1,0 +1,84 @@
+import fs from 'node:fs';
+
+const READ_LARGE_CODE_LINES = 300; // DEFAULTS.readLargeCodeLines; loader de config chega na Task 6
+const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
+const BASH_TOOLS = new Set(['Bash', 'PowerShell']);
+
+const zero = () => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });
+const rate = (num, den) => (den > 0 ? num / den : 0);
+const withRate = (t) => ({ ...t, cacheHitRate: rate(t.cacheRead, t.input + t.cacheRead) });
+
+function groupKey(session, usage, groupBy) {
+  if (groupBy === 'project') return session.project;
+  if (groupBy === 'day') return String(usage.ts ?? '').slice(0, 10) || 'unknown';
+  return session.sessionId;
+}
+
+function countGuardBlocks(hookLog) {
+  if (!hookLog) return null;
+  let raw;
+  try { raw = fs.readFileSync(hookLog, 'utf8'); } catch { return null; }
+  let n = 0;
+  for (const line of raw.split('\n')) {
+    if (!line.trim()) continue;
+    try { if (JSON.parse(line)?.decision === 'deny') n++; } catch { /* linha malformada */ }
+  }
+  return n;
+}
+
+export function aggregate(sessions, opts) {
+  const { correctionPatterns = [], hookLog, groupBy = 'session' } = opts;
+  const patterns = correctionPatterns.map((p) => p.toLowerCase());
+  const totals = zero();
+  const groups = new Map();
+  const toolCalls = {};
+  let largeReadsNoOffset = 0;
+  let bashBytes = 0;
+  let skippedLines = 0;
+  let promptsAfterEdit = 0;
+  let corrections = 0;
+
+  for (const s of sessions) {
+    skippedLines += s.skippedLines || 0;
+    for (const u of s.usage) {
+      const key = groupKey(s, u, groupBy);
+      const g = groups.get(key) ?? zero();
+      groups.set(key, g);
+      for (const k of Object.keys(totals)) { totals[k] += u[k]; g[k] += u[k]; }
+    }
+
+    const uses = new Map();
+    let edited = false;
+    for (const e of s.events) {
+      if (e.kind === 'tool_use') {
+        uses.set(e.toolUseId, e);
+        toolCalls[e.toolName] = (toolCalls[e.toolName] || 0) + 1;
+        if (EDIT_TOOLS.has(e.toolName)) edited = true;
+      } else if (e.kind === 'tool_result') {
+        const use = uses.get(e.toolUseId);
+        if (!use) continue;
+        if (BASH_TOOLS.has(use.toolName)) bashBytes += e.bytes || 0;
+        else if (use.toolName === 'Read') {
+          const inp = use.input || {};
+          if (inp.offset === undefined && inp.limit === undefined && (e.lines || 0) > READ_LARGE_CODE_LINES) largeReadsNoOffset++;
+        }
+      } else if (e.kind === 'prompt' && edited) {
+        promptsAfterEdit++;
+        const text = String(e.text ?? '').toLowerCase();
+        if (patterns.some((p) => text.includes(p))) corrections++;
+      }
+    }
+  }
+
+  return {
+    totals: withRate(totals),
+    toolCalls,
+    largeReadsNoOffset,
+    bashBytes,
+    guardBlocks: countGuardBlocks(hookLog),
+    rework: { corrections, promptsAfterEdit, rate: rate(corrections, promptsAfterEdit) },
+    verifyRounds: null,
+    groups: [...groups].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, g]) => ({ key, ...withRate(g) })),
+    skippedLines,
+  };
+}

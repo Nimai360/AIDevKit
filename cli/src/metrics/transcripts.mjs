@@ -90,7 +90,7 @@ export function parseTranscript(file) {
         for (const b of c) {
           if (b && b.type === 'tool_result') {
             const text = resultText(b.content);
-            session.events.push({ kind: 'tool_result', ts, toolUseId: b.tool_use_id, bytes: Buffer.byteLength(text) });
+            session.events.push({ kind: 'tool_result', ts, toolUseId: b.tool_use_id, bytes: Buffer.byteLength(text), lines: text ? text.split("\n").length : 0 });
           }
         }
       } else if (o.isMeta !== true && (typeof c === 'string' || Array.isArray(c))) {

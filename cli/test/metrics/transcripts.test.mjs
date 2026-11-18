@@ -14,7 +14,7 @@ test('dedupe por message.id+requestId', () => {
   assert.deepEqual(sum(s.usage), { input: 12, output: 70, cacheRead: 3000, cacheWrite: 100 });
 });
 test('linha truncada é ignorada e contada', () => assert.equal(parseTranscript(F('c--Acme-App/s1.jsonl')).skippedLines, 1));
-test('lista inclui subagentes', () => assert.equal(listTranscripts(ROOT).length, 2));
+test('lista inclui subagentes', () => assert.equal(listTranscripts(ROOT).length, 3));
 test('prompt vs tool_result', () => {
   const k = parseTranscript(F('c--Acme-App/s1.jsonl')).events.map((e) => e.kind);
   assert.ok(k.includes('prompt') && k.includes('tool_result'));
@@ -35,9 +35,10 @@ test('eventos: prompts (string e array), meta ignorado, tool_use e bytes', () =>
   const tr = ev.filter((e) => e.kind === 'tool_result');
   assert.deepEqual(tr.map((e) => e.bytes), [11, 8]);
   assert.equal(tr[0].toolUseId, 'toolu_1');
+  assert.deepEqual(tr.map((e) => e.lines), [1, 1]);
 });
 test('filtros since e project', () => {
   assert.equal(listTranscripts(ROOT, { since: new Date('2999-01-01') }).length, 0);
-  assert.equal(listTranscripts(ROOT, { project: 'acme-app' }).length, 2);
+  assert.equal(listTranscripts(ROOT, { project: 'acme-app' }).length, 3);
   assert.equal(listTranscripts(ROOT, { project: 'zzz' }).length, 0);
 });
