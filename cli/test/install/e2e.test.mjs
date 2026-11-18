@@ -1,0 +1,207 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { fakeRunner } from '../helpers/fake-runner.mjs';
+import { main as install } from '../../src/install.mjs';
+import { main as sync } from '../../src/sync.mjs';
+import { main as uninstall } from '../../src/uninstall.mjs';
+
+const KIT = fileURLToPath(new URL('../../../', import.meta.url));
+const FIXTURE = fileURLToPath(new URL('../fixtures/settings/settings.crlf.json', import.meta.url));
+const TOOLS = { rtk: '0.42.3', uv: '0.11.21', serena: '1.6.2.dev0', graphify: '0.9.63', codex: '0.149.1' };
+
+function mkHome({ settings = true, skill = true, claudeMd = true, claudeJson = true } = {}) {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dk e2e '));
+  const claude = path.join(home, '.claude');
+  fs.mkdirSync(claude, { recursive: true });
+  if (settings) fs.copyFileSync(FIXTURE, path.join(claude, 'settings.json'));
+  if (claudeMd) fs.copyFileSync(path.join(KIT, 'home', 'CLAUDE.md'), path.join(claude, 'CLAUDE.md'));
+  if (skill) {
+    fs.mkdirSync(path.join(claude, 'skills', 'codex-collaboration'), { recursive: true });
+    fs.writeFileSync(path.join(claude, 'skills', 'codex-collaboration', 'SKILL.md'), '# Acme skill\n');
+  }
+  if (claudeJson) {
+    fs.writeFileSync(path.join(home, '.claude.json'),
+      JSON.stringify({ numStartups: 3, mcpServers: { 'llm-bridge': { command: 'node' } }, other: 1 }, null, 2) + '\n');
+  }
+  return home;
+}
+
+function runner({ claude = true } = {}) {
+  const installed = new Set();
+  const table = {
+    node: { stdout: 'v22.13.0' },
+    git: { stdout: 'git version 2.45.0' },
+    python: { stdout: 'Python 3.12.0' },
+    ...Object.fromEntries(Object.entries(TOOLS).map(([k, v]) => [k, { stdout: `${k} ${v}` }])),
+  };
+  if (claude) {
+    table.claude = (args) => {
+      const k = args.join(' ');
+      if (k === '--version') return { stdout: '2.1.300 (Claude Code)' };
+      if (k === 'plugin marketplace list --json') return { stdout: '[]' };
+      if (k === 'plugin list --json') return { stdout: JSON.stringify([...installed].map((id) => ({ id, enabled: true }))) };
+      if (args[0] === 'plugin' && args[1] === 'install') installed.add(args[2]);
+      return {};
+    };
+  }
+  return fakeRunner(table);
+}
+
+function collect() {
+  const out = []; const err = [];
+  return { out, err, io: (r, env = {}) => ({ out: (l) => out.push(l), err: (l) => err.push(l), runner: r, env, now: () => new Date() }), all: () => [...out, ...err].join('\n') };
+}
+
+function hashTree(home) {
+  const claude = path.join(home, '.claude');
+  const h = crypto.createHash('sha256');
+  const walk = (dir, rel) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (!rel && (e.name === 'backups' || e.name === 'deviakit')) continue;
+      if (e.isDirectory()) { h.update(`D:${r}\n`); walk(path.join(dir, e.name), r); }
+      else h.update(`F:${r}\n`).update(fs.readFileSync(path.join(dir, e.name)));
+    }
+  };
+  walk(claude, '');
+  const cj = path.join(home, '.claude.json');
+  if (fs.existsSync(cj)) h.update(fs.readFileSync(cj));
+  return h.digest('hex');
+}
+
+const run = async (fn, args, home, r = runner(), env = {}) => {
+  const c = collect();
+  const code = await fn([...args, '--home', home], c.io(r, env));
+  return { code, c };
+};
+
+test('install 2x -> settings.json byte-identico entre execucoes', async () => {
+  const home = mkHome();
+  const sf = path.join(home, '.claude', 'settings.json');
+  const a = await run(install, [], home);
+  assert.equal(a.code, 0, a.c.all());
+  const b1 = fs.readFileSync(sf);
+  const b = await run(install, [], home);
+  assert.equal(b.code, 0, b.c.all());
+  assert.ok(b1.equals(fs.readFileSync(sf)));
+  assert.ok(b1.includes('\r\n'), 'preserva CRLF');
+  assert.ok(!b1.includes('guard-grep-serena.js'), 'hooks legados removidos');
+  const st = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'deviakit', 'install-state.json'), 'utf8'));
+  assert.equal(st.backups.length, 2);
+  assert.equal(st.backupDir, st.backups[0]);
+  assert.ok(st.pluginsInstalled.includes('deviakit-core@deviakit'));
+});
+
+test('install -> install -> uninstall -> arvore identica a original', async () => {
+  const home = mkHome();
+  const before = hashTree(home);
+  await run(install, [], home);
+  assert.notEqual(hashTree(home), before);
+  await run(install, [], home);
+  const u = await run(uninstall, [], home);
+  assert.equal(u.code, 0, u.c.all());
+  assert.equal(hashTree(home), before);
+  assert.ok(fs.existsSync(path.join(home, '.claude', 'skills', 'codex-collaboration', 'SKILL.md')));
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'deviakit', 'install-state.json')));
+});
+
+test('uninstall chama claude para o que o kit instalou', async () => {
+  const home = mkHome();
+  await run(install, [], home);
+  const r = runner();
+  await run(uninstall, [], home, r);
+  assert.ok(r.calls.includes('claude plugin uninstall deviakit-core@deviakit --scope user'));
+  assert.ok(r.calls.includes('claude plugin marketplace remove deviakit'));
+});
+
+test('--dry-run nao altera byte nem cria backups', async () => {
+  const home = mkHome();
+  const before = hashTree(home);
+  const r = await run(install, ['--dry-run'], home);
+  assert.equal(r.code, 0, r.c.all());
+  assert.equal(hashTree(home), before);
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'backups')));
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'deviakit')));
+});
+
+test('settings.json invalido -> exit 1 e nenhum backup', async () => {
+  const home = mkHome({ settings: false });
+  fs.writeFileSync(path.join(home, '.claude', 'settings.json'), '{ nope');
+  const r = await run(install, [], home);
+  assert.equal(r.code, 1);
+  assert.match(r.c.all(), /inválido/);
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'backups')));
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'RTK.md')));
+});
+
+test('uninstall sem estado -> exit 1, nada muda', async () => {
+  const home = mkHome();
+  const before = hashTree(home);
+  const r = await run(uninstall, [], home);
+  assert.equal(r.code, 1);
+  assert.equal(hashTree(home), before);
+});
+
+test('claude ausente -> home e settings aplicados, exit 1, relatorio cita claude', async () => {
+  const home = mkHome();
+  const r = await run(install, [], home, runner({ claude: false }));
+  assert.equal(r.code, 1);
+  assert.match(r.c.all(), /✗ check-claude claude/);
+  assert.ok(fs.existsSync(path.join(home, '.claude', 'RTK.md')));
+  assert.match(fs.readFileSync(path.join(home, '.claude', 'settings.json'), 'utf8'), /_deviakit/);
+});
+
+test('CLAUDE.md divergente -> conflito, arquivo intacto, exit 1', async () => {
+  const home = mkHome();
+  const f = path.join(home, '.claude', 'CLAUDE.md');
+  fs.writeFileSync(f, '# meu claude\n');
+  const r = await run(install, [], home);
+  assert.equal(r.code, 1);
+  assert.match(r.c.all(), /✗ conflict CLAUDE.md/);
+  assert.equal(fs.readFileSync(f, 'utf8'), '# meu claude\n');
+});
+
+test('saida nunca contem valor de env var', async () => {
+  const home = mkHome();
+  const env = { GEMINI_API_KEY: 'sekret-123' };
+  const a = await run(install, [], home, runner(), env);
+  const b = await run(sync, [], home, runner(), env);
+  const c = await run(uninstall, [], home, runner(), env);
+  for (const x of [a, b, c]) assert.ok(!x.c.all().includes('sekret-123'));
+  const d = await run(install, [], mkHome(), runner(), {});
+  assert.match(d.c.all(), /GEMINI_API_KEY/);
+  assert.match(d.c.all(), /setx|export/);
+});
+
+test('sync: sem mudanca nao cria backup novo; com mudanca cria', async () => {
+  const home = mkHome();
+  await run(install, [], home);
+  const n = () => fs.readdirSync(path.join(home, '.claude', 'backups')).length;
+  const before = n();
+  const s1 = await run(sync, [], home);
+  assert.equal(s1.code, 0, s1.c.all());
+  assert.equal(n(), before);
+  fs.rmSync(path.join(home, '.claude', 'RTK.md'));
+  fs.rmSync(path.join(home, '.claude', 'deviakit', 'sync-state.json'));
+  const s2 = await run(sync, [], home);
+  assert.equal(s2.code, 0, s2.c.all());
+  assert.equal(n(), before + 1);
+  assert.ok(fs.existsSync(path.join(home, '.claude', 'RTK.md')));
+});
+
+test('tool ausente com --skip-deps vira aviso; flag invalida -> exit 2', async () => {
+  const home = mkHome();
+  const r = runner();
+  const orig = r.run.bind(r);
+  r.run = (cmd, args, o) => (cmd === 'rtk' ? Promise.resolve({ code: null, stdout: '', stderr: '', notFound: true }) : orig(cmd, args, o));
+  const a = await run(install, ['--skip-deps'], home, r);
+  assert.equal(a.code, 0, a.c.all());
+  assert.match(a.c.all(), /⚠ tool rtk/);
+  const b = await run(install, ['--bogus'], home);
+  assert.equal(b.code, 2);
+});
