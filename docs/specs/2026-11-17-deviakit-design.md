@@ -117,7 +117,7 @@ Levantado na máquina de origem em 2026-11-17.
 | `guard-read-large-code.js` (+test) | idem | idem | Migrar + ampliar (§7.1 H4) |
 | `guard-throwaway-script.sh` | idem | idem | Migrar; portar para `.mjs` (portabilidade) |
 | `guard-common.js` | idem | `deviakit-core/hooks/lib/` | Migrar |
-| `remind-serena.sh` | idem (não referenciado no settings) | — | Verificar uso; remover se morto |
+| `remind-serena.sh` | idem (não referenciado no settings) | — | Morto (Q7): substituído por `guard-shell-grep-serena.js`. Não migra |
 | Hooks `curl localhost:<porta>` (vários eventos) | settings.json | **fora do kit** | Específico da máquina (app local). Preservar no merge, não versionar |
 | SessionStart `sh $HOME/.git-hooks/_launch` | settings.json | **fora do kit** | Idem: preservar |
 | Skills `codex-collaboration`, `codex-review-gate`, `parallel-worktrees`, `pentest-protection` | `~/.claude/skills/` | `deviakit-core/skills/` | Migrar |
@@ -645,9 +645,9 @@ Cada fase termina com `deviakit metrics` comparado ao baseline. Componente sem g
 | Q2 | PreToolUse aceita `additionalContext`? (define o modo do H8) | 5 |
 | Q3 | ~~Graphify aceita arestas externas?~~ **Resolvido:** injeção numa cópia do graph.json com relations conhecidas; `merge-graphs` não serve (§8.1) | 5 |
 | Q4 | Mecanismo suportado para desligar MCP por projeto | 6 |
-| Q5 | Instalação de plugin via CLI (`claude plugin install`) vs escrita de `enabledPlugins`: qual é estável para script | 1 |
+| Q5 | ~~CLI vs escrita de `enabledPlugins`~~ **Resolvido (2026-11-17, Claude Code 2.1.278):** usar o CLI. Existem `claude plugin marketplace add <path\|owner/repo> --scope user`, `marketplace list --json`, `marketplace update`, `marketplace remove`, `claude plugin install <id> --scope user --json`, `list --json` (campos `id, version, scope, enabled, installPath`), `enable`, `disable`, `uninstall`, `update`, `validate <path>`. O CLI grava `enabledPlugins`/`extraKnownMarketplaces` e `~/.claude/plugins/{installed_plugins,known_marketplaces}.json`; escrever só `settings.json` deixaria esses dois dessincronizados. Não passar `-y` por padrão (aceita comando declarado pelo marketplace sem mostrar) | 1 |
 | Q6 | ~~SDD~~ **Resolvido:** GitHub Spec Kit integrado (S9, §8 passo 4a). Pendente: fixar versão do `specify` e conferir os nomes dos comandos | 2 |
-| Q7 | `remind-serena.sh` ainda é usado? | 1 |
+| Q7 | ~~`remind-serena.sh` ainda é usado?~~ **Resolvido: morto.** Não é referenciado em `settings.json` nem em `~/.claude.json`; o cabeçalho de `guard-shell-grep-serena.js` diz que o substitui. Não migra | 1 |
 | Q8 | Dossiês versionados no git do projeto ou locais? | 4 |
 | Q9 | ~~Público ou privado?~~ **Resolvido: público** → gitleaks + teste de dado pessoal no CI (§10) | 1 |
-| Q10 | Licença do repo | 1 |
+| Q10 | ~~Licença do repo~~ **Resolvido: MIT** | 1 |
