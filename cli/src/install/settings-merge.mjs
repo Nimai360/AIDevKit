@@ -1,0 +1,58 @@
+// Merge estruturado de settings.json (spec §5.4). Puro: não toca em disco.
+export { readJsonPreserving, writeJsonPreserving, writeAtomic, InvalidJsonError } from '../lib/fsx.mjs';
+
+const HOME_RE = /\$\{HOME\}|\$HOME(?![A-Za-z0-9_])|%USERPROFILE%/gi;
+
+// Colapsa espaços, tira aspas, unifica HOME -> ~ e \ -> /.
+export function normalizeCommand(cmd) {
+  return String(cmd)
+    .replace(/["']/g, '')
+    .replace(HOME_RE, '~')
+    .replace(/[\\]/g, '/')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const clone = (v) => structuredClone(v);
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+export function mergeSettings(current, { fragment = {}, legacyHooks = [], kitVersion } = {}) {
+  const next = clone(current);
+  const removedHooks = [];
+
+  const legacyByKey = new Map();
+  for (const l of legacyHooks) {
+    legacyByKey.set(`${l.event}\u0000${l.matcher ?? ''}\u0000${normalizeCommand(l.command)}`, l);
+  }
+
+  if (next.hooks && typeof next.hooks === 'object') {
+    for (const event of Object.keys(next.hooks)) {
+      const groups = next.hooks[event];
+      if (!Array.isArray(groups)) continue;
+      let touched = false;
+      const kept = [];
+      for (const group of groups) {
+        if (!group || !Array.isArray(group.hooks)) { kept.push(group); continue; }
+        const before = group.hooks.length;
+        const keptHooks = group.hooks.filter((h) => {
+          if (!h || typeof h.command !== 'string') return true;
+          const hit = legacyByKey.get(`${event}\u0000${group.matcher ?? ''}\u0000${normalizeCommand(h.command)}`);
+          if (!hit) return true;
+          removedHooks.push({ id: hit.id, event, matcher: group.matcher });
+          return false;
+        });
+        if (keptHooks.length === before) { kept.push(group); continue; }
+        touched = true;
+        if (keptHooks.length > 0) kept.push({ ...group, hooks: keptHooks });
+      }
+      if (!touched) continue;
+      if (kept.length > 0) next.hooks[event] = kept;
+      else delete next.hooks[event];
+    }
+  }
+
+  for (const [k, v] of Object.entries(fragment)) next[k] = clone(v);
+  next._deviakit = { version: kitVersion, owned: Object.keys(fragment) };
+
+  return { next, removedHooks, changed: !sameJson(current, next) };
+}
