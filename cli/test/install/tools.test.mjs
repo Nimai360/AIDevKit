@@ -1,0 +1,117 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { checkTools, installTool, splitCommand, compareVersions } from '../../src/install/tools.mjs';
+import { createRunner } from '../../src/lib/exec.mjs';
+import { fakeRunner } from '../helpers/fake-runner.mjs';
+
+const tool = (over = {}) => ({
+  name: 'rtk', check: 'rtk --version', pin: '0.42.3', optional: false,
+  install: { win: 'winget install rtk-ai.rtk', unix: 'cargo install rtk' }, ...over,
+});
+const man = (...tools) => ({ tools });
+const ok = (stdout) => ({ code: 0, stdout });
+
+test('check ok extrai versão', async () => {
+  const [r] = await checkTools(man(tool()), fakeRunner({ 'rtk --version': ok('rtk 0.42.3\n') }), { os: 'win' });
+  assert.equal(r.ok, true);
+  assert.equal(r.version, '0.42.3');
+});
+
+test('versão acima do pin ok; pre-release ignorado', async () => {
+  const [a] = await checkTools(man(tool({ pin: '1.6.2.dev0', name: 'serena', check: 'serena --version' })),
+    fakeRunner({ 'serena --version': ok('Serena 1.6.2.dev0') }), { os: 'unix' });
+  assert.equal(a.ok, true);
+  const [b] = await checkTools(man(tool()), fakeRunner({ 'rtk --version': ok('rtk 0.43.0') }), { os: 'unix' });
+  assert.equal(b.ok, true);
+});
+
+test('notFound: ok false com installCmd do SO', async () => {
+  const w = (await checkTools(man(tool()), fakeRunner({}), { os: 'win' }))[0];
+  assert.equal(w.ok, false);
+  assert.equal(w.installCmd, 'winget install rtk-ai.rtk');
+  const u = (await checkTools(man(tool()), fakeRunner({}), { os: 'unix' }))[0];
+  assert.equal(u.installCmd, 'cargo install rtk');
+});
+
+test('install any serve a qualquer SO', async () => {
+  const t = tool({ install: { any: 'uv tool install x' } });
+  const [r] = await checkTools(man(t), fakeRunner({}), { os: 'win' });
+  assert.equal(r.installCmd, 'uv tool install x');
+});
+
+test('opcional ausente', async () => {
+  const [r] = await checkTools(man(tool({ optional: true })), fakeRunner({}), { os: 'win' });
+  assert.equal(r.ok, false);
+  assert.equal(r.optional, true);
+});
+
+test('versão abaixo do pin: ok false com expected', async () => {
+  const [r] = await checkTools(man(tool()), fakeRunner({ 'rtk --version': ok('rtk 0.41.9') }), { os: 'win' });
+  assert.equal(r.ok, false);
+  assert.equal(r.version, '0.41.9');
+  assert.equal(r.expected, '0.42.3');
+});
+
+test('código de saída != 0 => não ok', async () => {
+  const [r] = await checkTools(man(tool()), fakeRunner({ 'rtk --version': { code: 1, stderr: 'boom' } }), { os: 'win' });
+  assert.equal(r.ok, false);
+});
+
+test('install null e pin null: informativo, não roda check', async () => {
+  const runner = fakeRunner({});
+  const t = { name: 'ccusage', check: 'npx -y ccusage@1 --version', install: null, pin: null, pinPending: 'x' };
+  const [r] = await checkTools(man(t), runner, { os: 'win' });
+  assert.equal(r.ok, true);
+  assert.equal(r.skipped, true);
+  assert.deepEqual(runner.calls, []);
+});
+
+test('installTool: recusa não executa', async () => {
+  const runner = fakeRunner({});
+  assert.equal(await installTool(tool(), runner, { confirm: async () => false, os: 'win' }), false);
+  assert.deepEqual(runner.calls, []);
+});
+
+test('installTool: confirma e executa cmd+args', async () => {
+  const runner = fakeRunner({ 'winget install rtk-ai.rtk': { code: 0 } });
+  assert.equal(await installTool(tool(), runner, { confirm: async () => true, os: 'win' }), true);
+  assert.deepEqual(runner.calls, ['winget install rtk-ai.rtk']);
+});
+
+test('installTool: pipe usa shell da plataforma', async () => {
+  const t = tool({ install: { unix: 'curl -LsSf https://x.test/i.sh | sh' } });
+  const runner = fakeRunner({ sh: { code: 0 } });
+  await installTool(t, runner, { confirm: async () => true, os: 'unix' });
+  assert.deepEqual(runner.calls, ['sh -c curl -LsSf https://x.test/i.sh | sh']);
+  const w = tool({ install: { win: 'a | b' } });
+  const r2 = fakeRunner({ pwsh: { code: 0 } });
+  await installTool(w, r2, { confirm: async () => true, os: 'win' });
+  assert.deepEqual(r2.calls, ['pwsh -Command a | b']);
+});
+
+test('installTool: sem install para o SO => false', async () => {
+  assert.equal(await installTool(tool({ install: null }), fakeRunner({}), { confirm: async () => true, os: 'win' }), false);
+});
+
+test('splitCommand respeita aspas', () => {
+  assert.deepEqual(splitCommand(`a "b c" d'e f' g`), ['a', 'b c', 'de f', 'g']);
+});
+
+test('compareVersions numérico', () => {
+  assert.ok(compareVersions('0.10.0', '0.9.9') > 0);
+  assert.equal(compareVersions('1.6.2.dev0', '1.6.2'), 0);
+  assert.ok(compareVersions('0.42.3', '0.42.4') < 0);
+});
+
+test('runner real: node --version', async () => {
+  const r = await createRunner().run('node', ['--version']);
+  assert.equal(r.code, 0);
+  assert.equal(r.notFound, false);
+  assert.match(r.stdout, /^v\d+\./);
+});
+
+test('runner real: inexistente => notFound', async () => {
+  const r = await createRunner().run('acme-nao-existe-xyz', []);
+  assert.equal(r.notFound, true);
+  assert.equal(r.code, null);
+});
