@@ -374,7 +374,7 @@ invariantes/lições: "path sempre absoluto (lesson 2026-11-12)"
 
 Lê `~/.claude/projects/**/*.jsonl` (transcripts locais; nada sai da máquina) e reporta por sessão/projeto/dia:
 - tokens de entrada/saída/cache-read/cache-write (o mesmo que o ccusage; o ccusage serve de referência cruzada);
-- **taxa de cache hit** = cache_read / (input + cache_read);
+- **taxa de cache hit** = cache_read / (input + cache_read + cache_write) — o write é o miss real; sem ele a taxa fica ~100% sempre (medido na Fase 0);
 - contagem de tool calls por tipo; `Read` sem offset em arquivo > 300 linhas; bytes devolvidos por `Bash`;
 - bloqueios dos guards (do `hooks.log`);
 - **taxa de retrabalho** = prompts com sinal de correção (mesma lista do H11) após edição ÷ prompts após edição;
