@@ -71,7 +71,13 @@ async function postJson(url, headers, body, timeoutMs = 180000) {
   }
 }
 
+// The model id is interpolated into the request URL: only plain id characters.
+const MODEL_ID = /^[\w.-]+$/;
+
 async function askGemini({ prompt, context, model }) {
+  if (model && (typeof model !== "string" || !MODEL_ID.test(model))) {
+    throw new Error(`Invalid model id: ${JSON.stringify(model).slice(0, 80)} (allowed: letters, digits, _ . -)`);
+  }
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set in the environment.");
 
