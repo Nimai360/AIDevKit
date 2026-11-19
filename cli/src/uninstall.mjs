@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { runCommand, AbortError, UsageError } from './install.mjs';
 import { restoreBackup } from './install/backup.mjs';
-import { readState, removeStateFiles, statePath } from './install/state.mjs';
+import { readState, removeStateFiles, statePath, writeState } from './install/state.mjs';
 
 const TIMEOUT_MS = 120000;
 
@@ -40,31 +40,46 @@ export function main(argv, ioIn) {
         throw new AbortError(`backup do install não identificado (estado ausente ou backupDir inválido); nada alterado${list}`);
       }
 
-      const cli = async (action, name, args) => {
+      // Passo do claude que falhar fica pendente no estado; o rerun repete só os pendentes.
+      const pending = { pluginsInstalled: [], marketplacesAdded: [], retired: [] };
+      const cli = async (key, action, name, args) => {
         const r = await io.runner.run('claude', args, { timeoutMs: TIMEOUT_MS });
         if (!r.notFound && r.code === 0) return rep.ok(action, name);
+        pending[key].push(name);
         const first = String(r.stderr).trim().split(/\r?\n/)[0].slice(0, 200);
         const why = r.notFound ? 'claude não encontrado' : r.timedOut ? 'timeout' : `código ${r.code}: ${first}`;
         return rep.fail(action, name, why);
       };
-      for (const id of state?.pluginsInstalled ?? []) await cli('plugin-uninstall', id, ['plugin', 'uninstall', id, '--scope', 'user']);
-      for (const n of state?.marketplacesAdded ?? []) await cli('marketplace-remove', n, ['plugin', 'marketplace', 'remove', n]);
-      for (const id of state?.retired ?? []) await cli('plugin-enable', id, ['plugin', 'enable', id]);
+      for (const id of state?.pluginsInstalled ?? []) await cli('pluginsInstalled', 'plugin-uninstall', id, ['plugin', 'uninstall', id, '--scope', 'user']);
+      for (const n of state?.marketplacesAdded ?? []) await cli('marketplacesAdded', 'marketplace-remove', n, ['plugin', 'marketplace', 'remove', n]);
+      for (const id of state?.retired ?? []) await cli('retired', 'plugin-enable', id, ['plugin', 'enable', id]);
+      const cliPending = Object.values(pending).reduce((n, a) => n + a.length, 0);
 
-      let res;
-      try {
-        res = restoreBackup(home, target);
-      } catch (e) {
-        rep.fail('restore', target, e.message);
-        return;
+      // Restore já concluído num uninstall anterior que parou nos passos do claude: não refaz.
+      let res = null;
+      if (state?.restored && !flags.backup) {
+        res = { dir: state.restored.dir, failed: [] };
+        rep.ok('restore', res.dir, `já feito em ${state.restored.at}; pulado`);
+      } else {
+        try {
+          res = restoreBackup(home, target);
+          rep.ok('restore', res.dir, `${res.restored.length} item(ns)`);
+          for (const f of res.failed) rep.fail('restore', f.item, f.reason);
+        } catch (e) {
+          rep.fail('restore', target, e.message);
+        }
       }
-      rep.ok('restore', res.dir, `${res.restored.length} item(ns)`);
-      for (const f of res.failed) rep.fail('restore', f.item, f.reason);
-      if (res.failed.length === 0) {
+      const restoreDone = res !== null && res.failed.length === 0;
+      if (restoreDone && cliPending === 0) {
         removeStateFiles(home);
         rep.ok('state', 'install-state.json, sync-state.json', 'removidos');
       } else {
-        rep.warn('state', 'install-state.json', 'mantido: restore incompleto');
+        if (state) {
+          const restored = restoreDone ? state.restored ?? { dir: res.dir, at: io.now().toISOString() } : undefined;
+          writeState(home, { ...state, ...pending, restored });
+        }
+        const why = [restoreDone ? null : 'restore incompleto', cliPending ? `${cliPending} passo(s) do claude pendente(s)` : null];
+        rep.warn('state', 'install-state.json', `mantido: ${why.filter(Boolean).join('; ')}; rode deviakit uninstall de novo`);
       }
       io.out(`${rep.state.failed ? '✗' : '✓'} uninstall concluído — ${rep.state.failed} falha(s)`);
     },

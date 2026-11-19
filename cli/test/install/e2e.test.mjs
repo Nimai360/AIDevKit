@@ -376,3 +376,39 @@ test('settings.json symlink fora de ~/.claude -> install -> uninstall: link mant
   assert.ok(fs.lstatSync(link).isSymbolicLink(), 'link preservado');
   assert.ok(fs.readFileSync(real).equals(original), 'alvo byte-idêntico ao original');
 });
+
+test('uninstall com claude falhando -> exit 1, estado mantido; rerun conclui e remove estado', async () => {
+  const home = mkHome();
+  const original = hashTree(home);
+  await run(install, [], home);
+  const sf = path.join(home, '.claude', 'deviakit', 'install-state.json');
+  const bad = await run(uninstall, [], home, runner({ claude: false }));
+  assert.equal(bad.code, 1, bad.c.all());
+  assert.ok(fs.existsSync(sf), 'estado mantido para o rerun');
+  assert.equal(hashTree(home), original, 'arquivos restaurados mesmo com claude falhando');
+  const r = runner();
+  const ok = await run(uninstall, [], home, r);
+  assert.equal(ok.code, 0, ok.c.all());
+  assert.ok(r.calls.includes('claude plugin uninstall deviakit-core@deviakit --scope user'));
+  assert.ok(r.calls.includes('claude plugin marketplace remove deviakit'));
+  assert.ok(!fs.existsSync(sf));
+  assert.equal(hashTree(home), original, 'rerun não refaz restore destrutivamente');
+});
+
+test('uninstall parcial: rerun só repete os passos do claude que falharam', async () => {
+  const home = mkHome();
+  await run(install, [], home);
+  const r1 = runner();
+  const orig = r1.run.bind(r1);
+  r1.run = (cmd, args, o) => (cmd === 'claude' && args[1] === 'marketplace' && args[2] === 'remove'
+    ? Promise.resolve({ code: 1, stdout: '', stderr: 'falhou', notFound: false })
+    : orig(cmd, args, o));
+  const a = await run(uninstall, [], home, r1);
+  assert.equal(a.code, 1, a.c.all());
+  const r2 = runner();
+  const b = await run(uninstall, [], home, r2);
+  assert.equal(b.code, 0, b.c.all());
+  assert.ok(!r2.calls.some((c) => c.startsWith('claude plugin uninstall')), r2.calls.join('\n'));
+  assert.ok(r2.calls.includes('claude plugin marketplace remove deviakit'));
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'deviakit', 'install-state.json')));
+});
