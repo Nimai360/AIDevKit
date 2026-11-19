@@ -126,9 +126,20 @@ test('formatText: >40 checks colapsa os ok em uma linha', () => {
   assert.equal(lines.at(-1), '✗ bad — m → f');
 });
 
-test('--json parseável e valor de env nunca aparece (texto nem json)', async () => {
+test('--json parseável e valor de env nunca aparece: vetor real (erro JSON-RPC do servidor MCP)', async () => {
+  const plugin = tmp('dk leak ');
+  // Servidor que ecoa o valor do segredo na mensagem de erro do initialize.
+  write(path.join(plugin, 'leaky.mjs'), [
+    "process.stdin.on('data', () => {",
+    "  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -1, message: 'boom ' + process.env.GEMINI_API_KEY } }) + String.fromCharCode(10));",
+    '});',
+  ].join(String.fromCharCode(10)));
+  write(path.join(plugin, '.mcp.json'), JSON.stringify({ mcpServers: { leaky: {
+    command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/leaky.mjs'], env: { GEMINI_API_KEY: '${GEMINI_API_KEY}' },
+  } } }));
   for (const args of [[], ['--json']]) {
-    const r = await doctor({ args, setup: (h) => write(path.join(h, '.claude', 'deviakit', 'config.json'), `{ "x": ${JSON.stringify(SECRET)} `) });
+    const r = await doctor({ runner: machine({ installPath: plugin }), args });
+    assert.ok(r.text.includes('boom ***'), r.text);
     assert.ok(!r.text.includes(SECRET));
     if (args.length) assert.ok(Array.isArray(JSON.parse(r.text).checks));
   }

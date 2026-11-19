@@ -331,3 +331,21 @@ test('.claude.json invalido -> exit 1 sem backup', async () => {
   assert.equal(r.code, 1);
   assert.ok(!fs.existsSync(path.join(home, '.claude', 'backups')));
 });
+
+test('falha do doctor pós-install -> bloco "doctor:" impresso e exit 1', async () => {
+  const home = mkHome();
+  const r = runner();
+  const orig = r.run.bind(r);
+  // core "instalado" num caminho sem .mcp.json: só o doctor percebe.
+  r.run = async (cmd, args, o) => {
+    const res = await orig(cmd, args, o);
+    if (cmd === 'claude' && args.join(' ') === 'plugin list --json') {
+      res.stdout = JSON.stringify(JSON.parse(res.stdout).map((p) => ({ ...p, installPath: path.join(home, 'inexistente') })));
+    }
+    return res;
+  };
+  const a = await run(install, [], home, r);
+  assert.equal(a.code, 1, a.c.all());
+  assert.ok(a.c.out.includes('doctor:'));
+  assert.ok(a.c.out.some((l) => /^\s+✗ mcp:core/.test(l)), a.c.all());
+});
