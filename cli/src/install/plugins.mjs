@@ -48,7 +48,8 @@ export async function applyPlugins(manifest, runner, { kitRoot, profile = 'full'
   const marketplacesAdded = [];
   const retired = [];
   const mcpRemoved = [];
-  const result = () => ({ steps, installed, marketplacesAdded, retired, mcpRemoved });
+  let coreActive = false; // core instalado e habilitado ao fim (dry-run: seria)
+  const result = () => ({ steps, installed, marketplacesAdded, retired, mcpRemoved, coreActive });
   const run = (args) => runner.run('claude', args, { timeoutMs: TIMEOUT_MS });
   const push = (action, target, ok, extra = {}) => steps.push({ action, target, ok, ...extra });
   // Executa um comando de escrita; dryRun => ok:null sem rodar. Retorna true/false/null.
@@ -107,14 +108,16 @@ export async function applyPlugins(manifest, runner, { kitRoot, profile = 'full'
     const byId = new Map(list.map((p) => [p?.id, p]));
     const wanted = manifest.plugins.filter((p) => !p.enableWhen && (profile === 'minimal' ? MINIMAL.has(p.id) : p.default === true));
     let coreAvailable = byId.has(CORE);
+    coreActive = coreAvailable && byId.get(CORE)?.enabled !== false;
     for (const p of wanted) {
       const cur = byId.get(p.id);
       if (!cur) {
         const ok = await write('plugin-install', p.id, ['plugin', 'install', p.id, '--scope', 'user', '--json']);
         if (ok) installed.push(p.id);
-        if (p.id === CORE && ok !== false) coreAvailable = true;
+        if (p.id === CORE && ok !== false) coreAvailable = coreActive = true;
       } else if (cur.enabled === false) {
-        await write('plugin-enable', p.id, ['plugin', 'enable', p.id]);
+        const ok = await write('plugin-enable', p.id, ['plugin', 'enable', p.id]);
+        if (p.id === CORE && ok !== false) coreActive = true;
       }
     }
     if (coreAvailable && wanted.some((p) => p.id === CORE)) {

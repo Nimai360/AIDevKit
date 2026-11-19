@@ -169,6 +169,10 @@ export async function applyPluginsStep(ctx) {
     kitRoot: io.kitRoot, profile: flags.profile, env: io.env, dryRun: flags.dryRun, home: flags.home,
   });
   for (const s of r.steps) rep.step(s, flags.dryRun);
+  // Hooks legados e skills migradas já saíram (spec §5.3): sem o core, nada os substitui.
+  if (!flags.dryRun && !r.coreActive) {
+    rep.warn('core', 'deviakit-core@deviakit', 'não ativo: guards e skills do kit ficam inativos até rodar o install de novo');
+  }
   return r;
 }
 

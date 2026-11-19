@@ -447,3 +447,20 @@ test('uninstall imprime onde ficaram as edições pós-install (pre-restore)', a
   assert.ok(m, u.c.all());
   assert.match(fs.readFileSync(path.join(m[1], 'files', 'RTK.md'), 'utf8'), /edição pós-install/);
 });
+
+test('deviakit-core não instalado -> aviso explícito de guards/skills inativos', async () => {
+  const CORE_WARN = /⚠ core deviakit-core@deviakit — .*inativ/;
+  const a = await run(install, [], mkHome(), runner({ claude: false }));
+  assert.equal(a.code, 1);
+  assert.match(a.c.all(), CORE_WARN);
+  const r = runner();
+  const orig = r.run.bind(r);
+  r.run = (cmd, args, o) => (cmd === 'claude' && args[1] === 'install' && args[2] === 'deviakit-core@deviakit'
+    ? Promise.resolve({ code: 1, stdout: '', stderr: 'falhou', notFound: false })
+    : orig(cmd, args, o));
+  const b = await run(install, [], mkHome(), r);
+  assert.match(b.c.all(), CORE_WARN);
+  const ok = await run(install, [], mkHome());
+  assert.equal(ok.code, 0, ok.c.all());
+  assert.doesNotMatch(ok.c.all(), CORE_WARN);
+});
