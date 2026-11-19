@@ -65,6 +65,7 @@ export function main(argv, ioIn) {
           res = restoreBackup(home, target);
           rep.ok('restore', res.dir, `${res.restored.length} item(ns)`);
           for (const f of res.failed) rep.fail('restore', f.item, f.reason);
+          for (const c of res.corrupt) rep.warn('backup', c.file, 'manifest ilegível; backup ignorado');
         } catch (e) {
           rep.fail('restore', target, e.message);
         }

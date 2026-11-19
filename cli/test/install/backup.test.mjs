@@ -254,3 +254,24 @@ test('output-styles como symlink de diretório: backup guarda conteúdo, restore
   assert.deepEqual(fs.readdirSync(outside), ['x.md']);
   assert.equal(fs.readFileSync(path.join(outside, 'x.md'), 'utf8'), 'style original');
 });
+
+test('manifest corrompido em outro backup é ignorado e reportado com o caminho', () => {
+  const home = mkHome();
+  seed(home);
+  const first = createBackup(home, { skills: [], now: new Date(2026, 0, 2, 3, 4, 5) });
+  const later = createBackup(home, { skills: [], now: new Date(2026, 0, 3, 3, 4, 5) });
+  const bad = path.join(later, 'manifest.json');
+  fs.writeFileSync(bad, '{ corrompido');
+  const res = restoreBackup(home, first);
+  assert.equal(res.dir, first);
+  assert.deepEqual(res.corrupt.map((c) => c.file), [bad]);
+});
+
+test('manifest corrompido no backup restaurado -> erro cita o arquivo', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home, { skills: [] });
+  const bad = path.join(dir, 'manifest.json');
+  fs.writeFileSync(bad, '{ corrompido');
+  assert.throws(() => restoreBackup(home, dir), (e) => e.message.includes(bad));
+});

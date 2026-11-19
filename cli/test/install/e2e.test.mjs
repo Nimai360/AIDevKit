@@ -422,3 +422,17 @@ test('diff de conflito do CLAUDE.md nunca contem valor de env var', async () => 
   assert.match(r.c.all(), /chave: \*\*\*/, 'diff impresso, com o valor mascarado');
   assert.ok(!r.c.all().includes('sekret-123'));
 });
+
+test('uninstall com manifest corrompido em backup posterior -> restaura e cita o arquivo', async () => {
+  const home = mkHome();
+  const original = hashTree(home);
+  await run(install, [], home);
+  await run(install, [], home);
+  const st = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'deviakit', 'install-state.json'), 'utf8'));
+  const bad = path.join(st.backups[1], 'manifest.json');
+  fs.writeFileSync(bad, '{ corrompido');
+  const u = await run(uninstall, [], home);
+  assert.equal(u.code, 0, u.c.all());
+  assert.ok(u.c.all().includes(bad), u.c.all());
+  assert.equal(hashTree(home), original);
+});

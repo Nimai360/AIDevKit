@@ -93,8 +93,17 @@ export function createBackup(home, { skills = [], now = new Date() } = {}) {
   return dir;
 }
 
+function readManifest(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {
+    throw new Error(`manifest ilegível: ${file}: ${e.message}`);
+  }
+}
+
 // Backups do kit (nunca pre-restore-*), ordenados por createdAt ISO, desempate por nome.
-function listBackups(home) {
+// Manifest ilegível: backup pulado e anotado em corrupt ({ file, reason }).
+function listBackups(home, corrupt = []) {
   const root = path.join(home, '.claude', 'backups');
   if (!fs.existsSync(root)) return [];
   const out = [];
@@ -102,7 +111,11 @@ function listBackups(home) {
     if (!sortKey(name)) continue;
     const mf = path.join(root, name, 'manifest.json');
     if (!fs.existsSync(mf)) continue;
-    out.push({ name, dir: path.join(root, name), man: JSON.parse(fs.readFileSync(mf, 'utf8')) });
+    try {
+      out.push({ name, dir: path.join(root, name), man: readManifest(mf) });
+    } catch (e) {
+      corrupt.push({ file: mf, reason: e.message });
+    }
   }
   return out.sort((a, b) =>
     a.man.createdAt < b.man.createdAt ? -1 : a.man.createdAt > b.man.createdAt ? 1 : cmpKey(sortKey(a.name), sortKey(b.name)));
@@ -116,11 +129,12 @@ export function restoreLatest(home) {
 export function restoreBackup(home, dir) {
   const claude = path.join(home, '.claude');
   dir = path.resolve(dir);
-  const man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  const man = readManifest(path.join(dir, 'manifest.json'));
 
   // Skills: união de dir e backups posteriores (createdAt >=), cada uma do backup mais antigo que a guarda.
   const skillSrc = new Map();
-  for (const b of listBackups(home)) {
+  const corrupt = [];
+  for (const b of listBackups(home, corrupt)) {
     if (b.man.createdAt < man.createdAt) continue;
     for (const s of b.man.skillsMoved) if (!skillSrc.has(s)) skillSrc.set(s, path.join(b.dir, 'skills', s));
   }
@@ -195,7 +209,7 @@ export function restoreBackup(home, dir) {
       failed.push({ item, reason: `falha ao mover ${src} para ${dst}: ${e.message}` });
     }
   }
-  return { dir, restored, failed, preRestoreDir };
+  return { dir, restored, failed, preRestoreDir, corrupt };
 }
 
 // Symlink do usuário é preservado: arquivo é regravado através do link (writeAtomic segue o link,
