@@ -575,7 +575,7 @@ Precedência: `.deviakit/config.json` (projeto) > `~/.claude/deviakit/config.jso
 - **Instalador:** `-DryRun` em CI produz o plano esperado; teste de merge de settings.json (idempotência, preservação de hooks alheios, uninstall byte-idêntico) com HOME temporário.
 - **Pester** (PowerShell) para `install.ps1`; **bats** para `install.sh`, ou testes Node que invocam os dois.
 - **CI:** GitHub Actions, matriz `windows-latest` + `ubuntu-latest`: lint (eslint mínimo), testes, `install --dry-run`, validação de schemas, tamanho do CLAUDE.md ≤ orçamento.
-- **Repo público (Q9):** CI roda **gitleaks** em todo push/PR e bloqueia; teste de "sem dado pessoal" que falha se o repo contiver caminhos absolutos de usuário (`C:\Users\`, `/home/`), e-mails ou nomes de projeto listados num denylist **local** (fora do repo); exemplos usam nomes genéricos (`Acme.*`). Instalação por `/plugin marketplace add <owner>/DevIAKit` ou `git clone` + `install`. Licença a definir (MIT sugerido). `README` com aviso de que hooks executam código local.
+- **Repo público (Q9):** CI roda **gitleaks** em todo push/PR e bloqueia; teste de "sem dado pessoal" que falha se o repo contiver caminhos absolutos de usuário (perfil de usuário Windows, `/home/`), e-mails ou nomes de projeto listados num denylist **local** (fora do repo); exemplos usam nomes genéricos (`Acme.*`). Instalação por `/plugin marketplace add <owner>/DevIAKit` ou `git clone` + `install`. Licença a definir (MIT sugerido). `README` com aviso de que hooks executam código local.
 - **Supply chain:** versões fixadas no manifest; `npx -y pkg@versão` sempre com versão; binário baixado com checksum; marketplace de terceiros fixado por commit/tag quando suportado.
 
 ---

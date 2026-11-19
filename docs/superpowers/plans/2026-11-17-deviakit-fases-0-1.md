@@ -22,7 +22,7 @@
 - `install` 2× → `settings.json` byte-idêntico; `uninstall` → original byte-idêntico.
 - Kit grava em `settings.json` só chaves de `settings.fragment.json` + marcador `"_deviakit": { "version", "owned" }`. Nunca toca hooks alheios (curl localhost, `_launch`).
 - Nenhum valor de segredo em manifest, config, log ou saída de `doctor` (só presença).
-- Repo público: exemplos com `Acme.*`; sem caminho absoluto de usuário (`C:\Users\`, `/home/`) nem e-mail.
+- Repo público: exemplos com `Acme.*`; sem caminho absoluto de usuário (perfil de usuário Windows, `/home/`) nem e-mail.
 - Versões fixadas (verificadas nesta máquina em 2026-11-17): rtk `0.42.3`, uv `0.11.21`, graphifyy `0.9.63`, serena-agent `1.6.2.dev0`, codex-cli `0.149.1`, Claude Code `>=2.1.278`, Node local `22.13.0`.
 - `doctor`: ≤ 40 linhas; `--json`. `metrics`: transcripts locais, nada sai da máquina.
 
@@ -404,7 +404,7 @@ test('saída nunca contém valor de env var', ...);                         // d
 **Interfaces:**
 - Produces: CI em matriz `windows-latest` + `ubuntu-latest`, Node 20 e 22: `node --test`, `node cli/bin/deviakit.mjs install --dry-run --home $RUNNER_TEMP/h` com `fakeRunner` via `DEVIAKIT_FAKE_CLAUDE=1`; job `gitleaks` (`gitleaks/gitleaks-action` fixado por SHA) em push e PR, bloqueante.
 
-- [ ] **Step 1: Teste de higiene:** nenhum arquivo versionado (`git ls-files`) contém `C:\Users\`, `C:/Users/`, `/home/<algo>/`, regex de e-mail (exceto `noreply@`), nem os termos de `~/.claude/deviakit/denylist.txt` se o arquivo existir (local, nunca versionado; teste pula essa parte sem ele). Fixtures usam `Acme`.
+- [ ] **Step 1: Teste de higiene:** nenhum arquivo versionado (`git ls-files`) contém caminho de perfil de usuário Windows (unidade C, pasta Users), `/home/<algo>/`, regex de e-mail (exceto `noreply@`), nem os termos de `~/.claude/deviakit/denylist.txt` se o arquivo existir (local, nunca versionado; teste pula essa parte sem ele). Fixtures usam `Acme`.
 - [ ] **Step 2:** FAIL se houver vazamento; corrija o arquivo apontado. **Step 3:** PASS.
 - [ ] **Step 4:** `LICENSE` MIT (Q10 resolvido: MIT), titular `DevIAKit contributors`. README: instalação em 3 comandos (`git clone`, `pwsh ./install.ps1` ou `./install.sh`, `claude login`), aviso de que hooks executam código local, como definir `GEMINI_API_KEY`, `deviakit doctor`/`uninstall`, troubleshooting de `serena-off`.
 - [ ] **Step 5:** push em branch e CI verde nas duas plataformas. **Step 6:** commit `ci: matriz, gitleaks e higiene de repo público`.
