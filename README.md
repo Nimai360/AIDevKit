@@ -11,7 +11,7 @@ claude login
 ```
 
 Opções do instalador: `--dry-run`, `--profile minimal|full`, `--skip-deps`, `--yes`.
-Antes de qualquer escrita o install faz backup em `~/.claude/deviakit/backups`. Rodar duas vezes não muda nada.
+Antes de qualquer escrita o install faz backup em `~/.claude/backups/deviakit-<timestamp>/`. Rodar duas vezes não muda nada.
 
 ## Aviso de segurança
 
@@ -35,7 +35,7 @@ export GEMINI_API_KEY=...                 # bash/zsh (coloque no perfil do shell
 setx GEMINI_API_KEY "..."                 # Windows (vale para novos terminais)
 ```
 
-Atenção: se você colocar a chave inline em `mcpServers.<nome>.env` de `~/.claude.json`, ela entra nos backups feitos pelo install (`~/.claude/deviakit/backups`). Prefira a variável de ambiente.
+Atenção: se você colocar a chave inline em `mcpServers.<nome>.env` de `~/.claude.json`, ela entra nos backups feitos pelo install (`~/.claude/backups/deviakit-<timestamp>/`). Prefira a variável de ambiente.
 
 ## Troubleshooting
 
