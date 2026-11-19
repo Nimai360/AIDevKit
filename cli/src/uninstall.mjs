@@ -64,6 +64,7 @@ export function main(argv, ioIn) {
         try {
           res = restoreBackup(home, target);
           rep.ok('restore', res.dir, `${res.restored.length} item(ns)`);
+          rep.ok('pre-restore', res.preRestoreDir, 'estado anterior ao restore, com edições feitas após o install');
           for (const f of res.failed) rep.fail('restore', f.item, f.reason);
           for (const c of res.corrupt) rep.warn('backup', c.file, 'manifest ilegível; backup ignorado');
         } catch (e) {

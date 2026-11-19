@@ -436,3 +436,14 @@ test('uninstall com manifest corrompido em backup posterior -> restaura e cita o
   assert.ok(u.c.all().includes(bad), u.c.all());
   assert.equal(hashTree(home), original);
 });
+
+test('uninstall imprime onde ficaram as edições pós-install (pre-restore)', async () => {
+  const home = mkHome();
+  await run(install, [], home);
+  fs.appendFileSync(path.join(home, '.claude', 'RTK.md'), '\nedição pós-install\n');
+  const u = await run(uninstall, [], home);
+  assert.equal(u.code, 0, u.c.all());
+  const m = /pre-restore (.+pre-restore-\d{8}-\d{6}(?:-\d+)?)/.exec(u.c.all());
+  assert.ok(m, u.c.all());
+  assert.match(fs.readFileSync(path.join(m[1], 'files', 'RTK.md'), 'utf8'), /edição pós-install/);
+});

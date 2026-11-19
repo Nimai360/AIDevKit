@@ -144,7 +144,7 @@ install.ps1 [-DryRun] [-Profile minimal|full] [-SkipDeps] [-Yes]
 install.sh  [--dry-run] [--profile minimal|full] [--skip-deps] [--yes]
 deviakit doctor            # diagnóstico, sem alterar nada
 deviakit sync              # reaplica home/ e plugins após git pull
-deviakit uninstall         # restaura o backup mais recente
+deviakit uninstall         # restaura o primeiro backup (estado antes do 1º install)
 deviakit init [--stack auto|dotnet|ts|...]   # dentro de um projeto (§8)
 ```
 
