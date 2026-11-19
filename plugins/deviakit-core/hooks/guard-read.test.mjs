@@ -162,3 +162,32 @@ test('arquivo inexistente → allow (o Read reporta o erro)', () => {
   assert.equal(run({ file_path: f('nope.docx') }).decision, 'allow');
   assert.equal(run({ file_path: f('nope.png') }).decision, 'allow');
 });
+
+// Com offset > 1 o hook libera sem ler o arquivo. Proxy real (sem mock de fs): um .cs de
+// 256 MB; contar as linhas dele custa segundos, decidir sem ler custa o mesmo que num arquivo
+// pequeno. Mínimo de 3 execuções para tirar o ruído de spawn.
+test('offset > 1 em codigo gigante: allow sem ler o arquivo', (t) => {
+  const huge = f('huge.cs');
+  fs.writeFileSync(huge, '');
+  try {
+    fs.truncateSync(huge, 256 * 1024 ** 2);
+  } catch (e) {
+    return t.skip(`não foi possível criar arquivo de 256 MB: ${e.code}`);
+  }
+  try {
+    const minMs = (file) => {
+      let best = Infinity;
+      for (let i = 0; i < 3; i++) {
+        const s = process.hrtime.bigint();
+        assert.equal(run({ file_path: file, offset: 2 }).decision, 'allow');
+        best = Math.min(best, Number(process.hrtime.bigint() - s) / 1e6);
+      }
+      return best;
+    };
+    const base = minMs(f('big.cs'));
+    const big = minMs(huge);
+    assert.ok(big < base + Math.max(300, base), `huge ${big.toFixed(0)} ms vs base ${base.toFixed(0)} ms`);
+  } finally {
+    fs.rmSync(huge, { force: true });
+  }
+});

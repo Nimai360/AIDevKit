@@ -81,7 +81,9 @@ await runHook('guard-read', (payload, { config, cwd: payloadCwd }) => {
     );
   }
 
-  // (a) codigo grande
+  // (a) codigo grande. offset > 1 nunca e leitura inteira: libera antes de ler o arquivo.
+  const offset = Number(input.offset) || 1;
+  if (offset > 1) return ALLOW;
   if (!isCodeFile(file)) return ALLOW;
   let total;
   try {
@@ -91,10 +93,9 @@ await runHook('guard-read', (payload, { config, cwd: payloadCwd }) => {
   }
   if (total <= readLargeCodeLines) return ALLOW;
 
-  // Janela pedida: offset/limit so livram se nao forem o arquivo inteiro disfarcado.
-  const offset = Number(input.offset) || 1;
+  // Janela pedida: limit so livra se nao for o arquivo inteiro disfarcado.
   const limit = Number(input.limit) || 0;
-  if (offset > 1 || (limit > 0 && limit < total)) return ALLOW;
+  if (limit > 0 && limit < total) return ALLOW;
 
   let reason =
     `Read bloqueado: ${name} tem ${total} linhas (limite ${readLargeCodeLines} para ler codigo por inteiro). ` +
