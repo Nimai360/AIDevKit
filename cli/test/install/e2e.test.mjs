@@ -349,3 +349,30 @@ test('falha do doctor pós-install -> bloco "doctor:" impresso e exit 1', async 
   assert.ok(a.c.out.includes('doctor:'));
   assert.ok(a.c.out.some((l) => /^\s+✗ mcp:core/.test(l)), a.c.all());
 });
+
+function symlinkOrSkip(t, target, link, type) {
+  try {
+    fs.symlinkSync(target, link, type);
+    return true;
+  } catch (e) {
+    if (e.code === 'EPERM' || e.code === 'EACCES') { t.skip('symlink não permitido'); return false; }
+    throw e;
+  }
+}
+
+test('settings.json symlink fora de ~/.claude -> install -> uninstall: link mantido e alvo byte-identico', async (t) => {
+  const home = mkHome({ settings: false });
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'dk e2e link '));
+  const real = path.join(outside, 'settings.json');
+  fs.copyFileSync(FIXTURE, real);
+  const original = fs.readFileSync(real);
+  const link = path.join(home, '.claude', 'settings.json');
+  if (!symlinkOrSkip(t, real, link, 'file')) return;
+  const a = await run(install, [], home);
+  assert.equal(a.code, 0, a.c.all());
+  assert.ok(!fs.readFileSync(real).equals(original), 'install escreve através do link');
+  const u = await run(uninstall, [], home);
+  assert.equal(u.code, 0, u.c.all());
+  assert.ok(fs.lstatSync(link).isSymbolicLink(), 'link preservado');
+  assert.ok(fs.readFileSync(real).equals(original), 'alvo byte-idêntico ao original');
+});

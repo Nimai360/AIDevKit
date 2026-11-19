@@ -232,3 +232,25 @@ test('skill com origem ausente vira failed sem abortar as demais', () => {
   assert.match(r.failed[0].reason, /não existe/);
   assert.ok(r.restored.includes('skills/other'));
 });
+
+test('output-styles como symlink de diretório: backup guarda conteúdo, restore mantém o link e o conteúdo', (t) => {
+  const home = mkHome();
+  seed(home);
+  const c = path.join(home, '.claude');
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-backup-styles-'));
+  put(path.join(outside, 'x.md'), 'style original');
+  const link = path.join(c, 'output-styles');
+  fs.rmSync(link, { recursive: true, force: true });
+  try { fs.symlinkSync(outside, link, 'junction'); } catch (e) {
+    if (e.code === 'EPERM' || e.code === 'EACCES') return t.skip('symlink não permitido');
+    throw e;
+  }
+  const dir = createBackup(home, { skills: [] });
+  assert.ok(!fs.lstatSync(path.join(dir, 'files', 'output-styles')).isSymbolicLink(), 'backup guarda conteúdo, não o link');
+  put(path.join(link, 'x.md'), 'mutado');
+  put(path.join(link, 'extra.md'), 'extra');
+  restoreLatest(home);
+  assert.ok(fs.lstatSync(link).isSymbolicLink(), 'link preservado');
+  assert.deepEqual(fs.readdirSync(outside), ['x.md']);
+  assert.equal(fs.readFileSync(path.join(outside, 'x.md'), 'utf8'), 'style original');
+});

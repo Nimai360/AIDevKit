@@ -52,7 +52,8 @@ function snapshot(home, dir, now, cjData) {
   for (const rel of ITEMS) {
     const src = path.join(claude, rel);
     if (fs.existsSync(src)) {
-      fs.cpSync(src, path.join(dir, 'files', rel), { recursive: true });
+      // dereference: item que é symlink entra no backup pelo conteúdo, não pelo link.
+      fs.cpSync(src, path.join(dir, 'files', rel), { recursive: true, dereference: true });
       manifest.existed.push(rel);
     } else {
       manifest.missing.push(rel);
@@ -154,15 +155,7 @@ export function restoreBackup(home, dir) {
 
   // 3) MUTAÇÃO
   for (const rel of man.existed) {
-    const dst = path.join(claude, rel);
-    const src = path.join(dir, 'files', rel);
-    fs.rmSync(dst, { recursive: true, force: true });
-    if (fs.statSync(src).isDirectory()) {
-      fs.cpSync(src, dst, { recursive: true });
-    } else {
-      fs.mkdirSync(path.dirname(dst), { recursive: true });
-      writeAtomic(dst, fs.readFileSync(src));
-    }
+    restoreItem(path.join(dir, 'files', rel), path.join(claude, rel));
     restored.push(rel);
   }
   for (const rel of man.missing) {
@@ -203,6 +196,35 @@ export function restoreBackup(home, dir) {
     }
   }
   return { dir, restored, failed, preRestoreDir };
+}
+
+// Symlink do usuário é preservado: arquivo é regravado através do link (writeAtomic segue o link,
+// e o destino nunca fica ausente se a escrita falhar); diretório-link tem o conteúdo do ALVO
+// trocado pelo do backup. Fora isso, destino de tipo diferente do backup é substituído.
+function restoreItem(src, dst) {
+  let lst = null;
+  try { lst = fs.lstatSync(dst); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  let target = dst;
+  if (lst?.isSymbolicLink()) {
+    try { target = fs.realpathSync.native(dst); } catch { target = null; } // link quebrado
+  }
+  const tst = target ? fs.statSync(target, { throwIfNoEntry: false }) : null;
+  if (fs.statSync(src).isDirectory()) {
+    if (tst?.isDirectory() && target !== dst) {
+      for (const e of fs.readdirSync(target)) fs.rmSync(path.join(target, e), { recursive: true, force: true });
+      fs.cpSync(src, target, { recursive: true });
+      return;
+    }
+    fs.rmSync(dst, { recursive: true, force: true });
+    fs.cpSync(src, dst, { recursive: true });
+    return;
+  }
+  if (!target || tst?.isDirectory()) {
+    fs.rmSync(dst, { recursive: true, force: true });
+    target = dst;
+  }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  writeAtomic(target, fs.readFileSync(src));
 }
 
 // Define key na posição original (idx), movendo-a se já existir noutra posição.
