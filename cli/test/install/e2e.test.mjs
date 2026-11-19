@@ -412,3 +412,13 @@ test('uninstall parcial: rerun só repete os passos do claude que falharam', asy
   assert.ok(r2.calls.includes('claude plugin marketplace remove deviakit'));
   assert.ok(!fs.existsSync(path.join(home, '.claude', 'deviakit', 'install-state.json')));
 });
+
+test('diff de conflito do CLAUDE.md nunca contem valor de env var', async () => {
+  const home = mkHome();
+  fs.writeFileSync(path.join(home, '.claude', 'CLAUDE.md'), '# meu claude\nchave: sekret-123\n');
+  const r = await run(install, [], home, runner(), { GEMINI_API_KEY: 'sekret-123' });
+  assert.equal(r.code, 1);
+  assert.match(r.c.all(), /✗ conflict CLAUDE.md/);
+  assert.match(r.c.all(), /chave: \*\*\*/, 'diff impresso, com o valor mascarado');
+  assert.ok(!r.c.all().includes('sekret-123'));
+});

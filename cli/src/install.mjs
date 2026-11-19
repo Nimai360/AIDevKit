@@ -138,7 +138,7 @@ export function applyHome(ctx) {
   if (r.unchanged.length) rep.ok('home', `${r.unchanged.length} arquivo(s)`, 'inalterado(s)');
   for (const c of r.conflicts) {
     (flags.dryRun ? rep.warn : rep.fail)('conflict', c.file, 'difere do kit; arquivo mantido');
-    io.out(c.diff.split('\n').map((l) => `    ${l}`).join('\n'));
+    io.out(rep.clean(c.diff.split('\n').map((l) => `    ${l}`).join('\n')));
   }
   return r;
 }
