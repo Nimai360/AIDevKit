@@ -4,6 +4,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { createRunner } from './lib/exec.mjs';
+import { makeSanitizer } from './lib/sanitize.mjs';
 import { loadManifest } from './lib/manifest.mjs';
 import { readJsonPreserving, writeJsonPreserving, InvalidJsonError } from './lib/fsx.mjs';
 import { checkTools, installTool, compareVersions } from './install/tools.mjs';
@@ -55,24 +56,14 @@ export function parseFlags(argv, spec) {
   return o;
 }
 
-const SECRET_NAME = /KEY|TOKEN|SECRET|PASS|CRED/i;
-
 export function makeReporter(io, extraNames = []) {
   const state = { failed: 0 };
-  // Valores de env sensíveis (por nome) ou declarados no manifest nunca saem na saída.
-  const names = new Set(extraNames);
-  const clean = (text) => {
-    let t = String(text ?? '');
-    for (const [k, v] of Object.entries(io.env)) {
-      if (typeof v === 'string' && v.length >= 3 && (SECRET_NAME.test(k) || names.has(k))) t = t.split(v).join('***');
-    }
-    return t;
-  };
+  const { clean, addNames } = makeSanitizer(io.env, extraNames);
   const line = (mark, action, target, detail) => io.out(clean(`${mark} ${action} ${target}${detail ? ` — ${detail}` : ''}`));
   return {
     state,
     clean,
-    addNames: (n) => n.forEach((x) => names.add(x)),
+    addNames,
     ok: (a, t, d) => line('✓', a, t, d),
     warn: (a, t, d) => line('⚠', a, t, d),
     fail: (a, t, d) => { state.failed++; line('✗', a, t, d); },
@@ -237,8 +228,18 @@ function reportEnvVars(ctx) {
   }
 }
 
-// Ponto de extensão da Task 17 (doctor). No-op por enquanto.
-export async function runPostInstall(ctx) { void ctx; }
+// Doctor pós-install (somente leitura); falhas contam como ✗ do install. Dry-run: pula.
+export async function runPostInstall(ctx) {
+  const { io, flags, rep, manifest } = ctx;
+  if (flags.dryRun) return;
+  const { collect, formatText, hasFail } = await import('./doctor.mjs');
+  // --skip-deps: ferramenta ausente já foi reportada como ⚠ pelo install; não vira ✗ de novo.
+  const checks = (await collect(io, flags.home, manifest)).map((c) => (
+    flags.skipDeps && c.status === 'fail' && c.id.startsWith('tool:') ? { ...c, status: 'warn' } : c));
+  io.out('doctor:');
+  formatText(checks).forEach((l) => io.out(`  ${l}`));
+  if (hasFail(checks)) rep.state.failed += checks.filter((c) => c.status === 'fail').length;
+}
 
 export async function runCommand(name, argv, ioIn, body) {
   const io = makeIo(ioIn);

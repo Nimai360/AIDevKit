@@ -1,0 +1,172 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fakeRunner } from './helpers/fake-runner.mjs';
+import { main, formatText } from '../src/doctor.mjs';
+import { mcpHandshake } from '../src/lib/mcp-handshake.mjs';
+import { loadManifest } from '../src/lib/manifest.mjs';
+
+const KIT = fileURLToPath(new URL('../../', import.meta.url));
+const CORE_DIR = path.join(KIT, 'plugins', 'deviakit-core');
+const SECRET = 'sk-acme-secret-value-123';
+const TOOLS = { rtk: '0.42.3', uv: '0.11.21', serena: '1.6.2.dev0', graphify: '0.9.63', codex: '0.149.1' };
+const manifest = loadManifest(KIT);
+const SILENT = "process.stdin.on('data', () => {}); setInterval(() => {}, 1000);\n";
+
+const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
+const write = (f, c) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); };
+const core = (installPath = CORE_DIR, enabled = true) => ({ id: 'deviakit-core@deviakit', enabled, installPath });
+
+// Máquina "pós-install": tudo presente. mod ajusta { plugins, markets, tools, claude, installPath }.
+function machine(mod = {}) {
+  const tools = { ...TOOLS, ...(mod.tools ?? {}) };
+  const base = manifest.plugins.filter((p) => p.default && !p.enableWhen)
+    .map((p) => (p.id.startsWith('deviakit-core') ? core(mod.installPath) : { id: p.id, enabled: true }));
+  const plugins = mod.edit ? mod.edit(base) : base;
+  const markets = mod.markets ?? ['openai-codex', 'deviakit'];
+  const table = {
+    ...Object.fromEntries(Object.entries(tools).filter(([, v]) => v).map(([k, v]) => [k, { stdout: `${k} ${v}` }])),
+    claude: (args) => {
+      const k = args.join(' ');
+      if (k === '--version') return mod.claude ?? { stdout: '2.1.300 (Claude Code)' };
+      if (k === 'plugin marketplace list --json') return { stdout: JSON.stringify(markets.map((name) => ({ name }))) };
+      if (k === 'plugin list --json') return { stdout: JSON.stringify(plugins) };
+      return {};
+    },
+  };
+  return fakeRunner(table);
+}
+
+async function doctor({ runner = machine(), env = { GEMINI_API_KEY: SECRET }, setup, args = [] } = {}) {
+  const home = tmp('dk doctor ');
+  setup?.(home);
+  const out = []; const err = [];
+  const code = await main([...args, '--home', home], { out: (l) => out.push(l), err: (l) => err.push(l), runner, env, os: 'linux', cwd: home });
+  return { code, out, err, home, text: out.join('\n') };
+}
+
+test('máquina limpa pós-install: só ok/warn, exit 0, nada escrito', async () => {
+  const home = tmp('dk doctor ');
+  const before = fs.readdirSync(home);
+  const out = [];
+  const code = await main(['--json', '--home', home], { out: (l) => out.push(l), err() {}, runner: machine(), env: { GEMINI_API_KEY: SECRET }, os: 'linux', cwd: home });
+  const j = JSON.parse(out.join('\n'));
+  assert.equal(code, 0, JSON.stringify(j.checks.filter((c) => c.status === 'fail')));
+  assert.ok(j.checks.every((c) => c.status !== 'fail'));
+  assert.equal(j.checks.find((c) => c.id === 'mcp:core').status, 'ok');
+  assert.deepEqual(fs.readdirSync(home), before);
+});
+
+const legacySettings = (h) => write(path.join(h, '.claude', 'settings.json'), JSON.stringify({
+  hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'rtk hook claude' }] }] },
+}));
+
+const cases = [
+  ['tool ausente', { runner: () => machine({ tools: { rtk: null } }) }, 'tool:rtk', 'fail', 'winget|cargo|rtk'],
+  ['claude antigo', { runner: () => machine({ claude: { stdout: '2.0.1 (Claude Code)' } }) }, 'claude', 'fail', 'update'],
+  ['marketplace faltando', { runner: () => machine({ markets: ['deviakit'] }) }, 'marketplace:openai-codex', 'fail', 'deviakit install'],
+  ['plugin ausente', { runner: () => machine({ edit: (l) => l.filter((p) => !p.id.startsWith('superpowers')) }) }, 'plugin:superpowers@claude-plugins-official', 'fail', 'deviakit install'],
+  ['plugin desabilitado', { runner: () => machine({ edit: (l) => l.map((p) => (p.id === 'codex@openai-codex' ? { ...p, enabled: false } : p)) }) }, 'plugin:codex@openai-codex', 'fail', 'plugin enable'],
+  ['retire habilitado', { runner: () => machine({ edit: (l) => [...l, { id: 'prompt-caching@ercan-ermis', enabled: true }] }) }, 'retire:prompt-caching@ercan-ermis', 'fail', 'plugin disable'],
+  ['core não instalado', { runner: () => machine({ edit: (l) => l.filter((p) => !p.id.startsWith('deviakit-core')) }) }, 'mcp:core', 'fail', 'deviakit install'],
+  ['env ausente', { env: {} }, 'env:GEMINI_API_KEY', 'warn', 'export GEMINI_API_KEY'],
+  ['hook legado duplicado', { setup: legacySettings }, 'dup-hook:H1', 'fail', 'deviakit install'],
+  ['llm-bridge duplicado', { setup: (h) => write(path.join(h, '.claude.json'), JSON.stringify({ mcpServers: { 'llm-bridge': { command: 'node' } } })) }, 'dup-mcp:llm-bridge', 'warn', 'GEMINI_API_KEY'],
+  ['skill duplicada', { setup: (h) => write(path.join(h, '.claude', 'skills', 'codex-review-gate', 'SKILL.md'), '# Acme\n') }, 'dup-skill:codex-review-gate', 'fail', 'deviakit sync'],
+  ['CLAUDE.md > 120 linhas', { setup: (h) => write(path.join(h, '.claude', 'CLAUDE.md'), 'x\n'.repeat(121)) }, 'claude-md', 'warn', 'enxugue'],
+  ['CLAUDE.md > 6144 bytes', { setup: (h) => write(path.join(h, '.claude', 'CLAUDE.md'), 'x'.repeat(6145)) }, 'claude-md', 'warn', 'enxugue'],
+  ['config inválida', { setup: (h) => write(path.join(h, '.claude', 'deviakit', 'config.json'), '{ nope') }, 'config', 'fail', 'config.json'],
+];
+for (const [name, opts, id, status, fixRe] of cases) {
+  test(`isolado: ${name} -> ${id} ${status}`, async () => {
+    const { runner, ...rest } = opts;
+    const r = await doctor({ ...rest, ...(runner && { runner: runner() }), args: ['--json'] });
+    const j = JSON.parse(r.text);
+    const c = j.checks.find((x) => x.id === id);
+    assert.equal(c.status, status);
+    assert.match(c.fix, new RegExp(fixRe));
+    const others = j.checks.filter((x) => x.id !== id && x.status === 'fail');
+    // sem o core instalado, o próprio check de plugin do core também falha
+    assert.deepEqual(others.filter((x) => !(id === 'mcp:core' && x.id === 'plugin:deviakit-core@deviakit')), []);
+    assert.equal(r.code, status === 'fail' ? 1 : 0);
+  });
+}
+
+test('hook legado com plugin core desabilitado não é duplicata', async () => {
+  const r = await doctor({ runner: machine({ edit: (l) => l.map((p) => (p.id.startsWith('deviakit-core') ? core(CORE_DIR, false) : p)) }), setup: legacySettings, args: ['--json'] });
+  const c = JSON.parse(r.text).checks.find((x) => x.id === 'dup-hook:H1');
+  assert.equal(c.status, 'ok');
+});
+
+test('tudo falhando: texto ≤ 40 linhas, ✗ presente, exit 1', async () => {
+  const r = await doctor({
+    runner: fakeRunner({}), env: {},
+    setup: (h) => {
+      write(path.join(h, '.claude', 'settings.json'), JSON.stringify({
+        hooks: { PreToolUse: manifest.legacyHooks.map((l) => ({ matcher: l.matcher, hooks: [{ type: 'command', command: l.command }] })) },
+      }));
+      write(path.join(h, '.claude', 'CLAUDE.md'), 'x\n'.repeat(500));
+    },
+  });
+  assert.equal(r.code, 1);
+  assert.ok(r.out.length <= 40, `${r.out.length} linhas`);
+  assert.ok(r.out.every((l) => /^[✓⚠✗] /.test(l)));
+  assert.ok(r.out.some((l) => l.startsWith('✗')));
+});
+
+test('formatText: >40 checks colapsa os ok em uma linha', () => {
+  const checks = Array.from({ length: 45 }, (_, i) => ({ id: `c${i}`, status: 'ok', message: 'm' }));
+  checks.push({ id: 'bad', status: 'fail', message: 'm', fix: 'f' });
+  const lines = formatText(checks);
+  assert.ok(lines.length <= 40);
+  assert.equal(lines[0], '✓ 45 checks ok');
+  assert.equal(lines.at(-1), '✗ bad — m → f');
+});
+
+test('--json parseável e valor de env nunca aparece (texto nem json)', async () => {
+  for (const args of [[], ['--json']]) {
+    const r = await doctor({ args, setup: (h) => write(path.join(h, '.claude', 'deviakit', 'config.json'), `{ "x": ${JSON.stringify(SECRET)} `) });
+    assert.ok(!r.text.includes(SECRET));
+    if (args.length) assert.ok(Array.isArray(JSON.parse(r.text).checks));
+  }
+});
+
+test('flag desconhecida -> exit 2', async () => {
+  const r = await doctor({ args: ['--bogus'] });
+  assert.equal(r.code, 2);
+});
+
+test('handshake no server.mjs real do llm-bridge -> ok', async () => {
+  const r = await mcpHandshake('node', [path.join(CORE_DIR, 'mcp-servers', 'llm-bridge', 'server.mjs')], {});
+  assert.deepEqual(r, { ok: true, serverName: 'llm-bridge' });
+});
+
+test('doctor: mcp:core ok via installPath e CLAUDE_PLUGIN_ROOT', async () => {
+  const r = await doctor({ args: ['--json'] });
+  const c = JSON.parse(r.text).checks.find((x) => x.id === 'mcp:core');
+  assert.equal(c.status, 'ok');
+  assert.match(c.message, /llm-bridge/);
+});
+
+test('servidor que não responde -> fail em ≤ 6 s', async () => {
+  const script = path.join(tmp('dk silent '), 'silent.mjs');
+  write(script, SILENT);
+  const t0 = Date.now();
+  const r = await mcpHandshake('node', [script], {});
+  assert.equal(r.ok, false);
+  assert.ok(Date.now() - t0 <= 6000);
+});
+
+test('doctor com core cujo server não responde -> mcp:core fail em ≤ 6,5 s', async () => {
+  const plugin = tmp('dk plug ');
+  write(path.join(plugin, 'silent.mjs'), SILENT);
+  write(path.join(plugin, '.mcp.json'), JSON.stringify({ mcpServers: { quiet: { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/silent.mjs'] } } }));
+  const t0 = Date.now();
+  const r = await doctor({ runner: machine({ installPath: plugin }), args: ['--json'] });
+  assert.ok(Date.now() - t0 <= 6500);
+  assert.equal(JSON.parse(r.text).checks.find((x) => x.id === 'mcp:core').status, 'fail');
+  assert.equal(r.code, 1);
+});

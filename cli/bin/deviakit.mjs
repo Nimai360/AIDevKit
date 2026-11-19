@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const COMMANDS = ['metrics', 'install', 'sync', 'uninstall'];
+const COMMANDS = ['metrics', 'install', 'sync', 'uninstall', 'doctor'];
 const [cmd, ...rest] = process.argv.slice(2);
 if (!cmd || !COMMANDS.includes(cmd)) {
   console.error(`Comando desconhecido${cmd ? `: ${cmd}` : ''}. Disponíveis: ${COMMANDS.join(', ')}`);

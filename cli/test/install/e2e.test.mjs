@@ -33,6 +33,7 @@ function mkHome({ settings = true, skill = true, claudeMd = true, claudeJson = t
 
 function runner({ claude = true } = {}) {
   const installed = new Set();
+  const markets = [];
   const table = {
     node: { stdout: 'v22.13.0' },
     git: { stdout: 'git version 2.45.0' },
@@ -43,8 +44,9 @@ function runner({ claude = true } = {}) {
     table.claude = (args) => {
       const k = args.join(' ');
       if (k === '--version') return { stdout: '2.1.300 (Claude Code)' };
-      if (k === 'plugin marketplace list --json') return { stdout: '[]' };
-      if (k === 'plugin list --json') return { stdout: JSON.stringify([...installed].map((id) => ({ id, enabled: true }))) };
+      if (k === 'plugin marketplace list --json') return { stdout: JSON.stringify(markets.map((name) => ({ name }))) };
+      if (args[1] === 'marketplace' && args[2] === 'add') markets.push(args[3].includes('codex') ? 'openai-codex' : 'deviakit');
+      if (k === 'plugin list --json') return { stdout: JSON.stringify([...installed].map((id) => ({ id, enabled: true, installPath: path.join(KIT, 'plugins', 'deviakit-core') }))) };
       if (args[0] === 'plugin' && args[1] === 'install') installed.add(args[2]);
       return {};
     };
