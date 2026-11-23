@@ -295,7 +295,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
   - **ACCEPT**: `repo-hygiene.test.mjs` verde (sem caminho de usuário nos números medidos); `hooks.md` tem 3 linhas novas com valores numéricos de p95; `verify-gate.md` ≤ 80 linhas
   - **VALIDATE**: `node --test cli/test/repo-hygiene.test.mjs`
 
-- [ ] T019 Verificação final da fase
+- [x] T019 Verificação final da fase
   - **FILES**: nenhum (só corrigir regressões nos arquivos das tarefas acima, dentro dos FILES delas)
   - **ACCEPT**: `npm test` verde em Windows (local) com `DEVIAKIT_SKIP_DOTNET` não definido (dotnet presente: o teste .NET roda; sem rede: registrar e rodar com `DEVIAKIT_SKIP_DOTNET=1`); `claude plugin validate plugins/deviakit-core` → `Validation passed` (warnings listados no relatório); `git diff --stat` só toca arquivos listados nas tarefas
   - **VALIDATE**: `npm test` e `claude plugin validate plugins/deviakit-core`
