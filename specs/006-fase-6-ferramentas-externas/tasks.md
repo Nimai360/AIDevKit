@@ -126,7 +126,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 3: Passos do `init` (US2)
 
-- [ ] T008 [P] Spec Kit no init (passo 4a)
+- [x] T008 [P] Spec Kit no init (passo 4a)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: Fase 4 T001 (runner com `cwd`)
   - **FILES**: criar `cli/src/init/spec-kit.mjs`, `cli/test/init/spec-kit.test.mjs`
