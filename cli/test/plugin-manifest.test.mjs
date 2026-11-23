@@ -29,20 +29,23 @@ test('hooks.json: mapa matcher→comando exato, timeout 10, arquivos existem', (
   const dir = path.join(ROOT, 'plugins', 'deviakit-core', 'hooks');
   const pre = readJson('plugins', 'deviakit-core', 'hooks', 'hooks.json').hooks.PreToolUse;
   const node = (f) => 'node "${CLAUDE_PLUGIN_ROOT}/hooks/' + f + '.mjs"';
-  const actual = {};
+  const actual = [];
   for (const entry of pre) {
     assert.equal(entry.hooks.length, 1);
-    assert.equal(entry.hooks[0].timeout, 10);
-    actual[entry.matcher] = entry.hooks[0].command;
+    const h = entry.hooks[0].command.includes('guard-dotnet-gdrive');
+    if (h) assert.ok(entry.hooks[0].timeout < 10, 'H12 com timeout < 10');
+    else assert.equal(entry.hooks[0].timeout, 10);
+    actual.push([entry.matcher, entry.hooks[0].command]);
   }
-  assert.deepEqual(actual, {
-    Bash: 'rtk hook claude',
-    'Bash|PowerShell': node('guard-shell-grep'),
-    Grep: node('guard-grep-symbol'),
-    Read: node('guard-read'),
-    Write: node('guard-throwaway'),
-  });
-  for (const cmd of Object.values(actual)) {
+  assert.deepEqual(actual, [
+    ['Bash', 'rtk hook claude'],
+    ['Bash|PowerShell', node('guard-dotnet-gdrive')],
+    ['Bash|PowerShell', node('guard-shell-grep')],
+    ['Grep', node('guard-grep-symbol')],
+    ['Read', node('guard-read')],
+    ['Write', node('guard-throwaway')],
+  ]);
+  for (const [, cmd] of actual) {
     const m = cmd.match(/hooks\/([\w-]+\.mjs)"$/);
     if (m) assert.ok(fs.existsSync(path.join(dir, m[1])), m[1]);
   }
