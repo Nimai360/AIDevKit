@@ -409,3 +409,16 @@ for (const [field, value] of [['existed', '../acme-out.txt'], ['missing', '../ac
     assert.ok(!fs.readdirSync(path.join(home, '.claude', 'backups')).some((n) => n.startsWith('pre-restore-')), 'sem pre-restore');
   });
 }
+
+// Hipótese: "src ausente + dst presente" só prova restore anterior se este restore deixou a marca.
+// Contra-exemplo: backup da skill perdido e o usuário criou outra skill com o mesmo nome -> não é restauração.
+test('restore: src ausente sem marca de restore anterior + dst do usuário continua em failed', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home, { skills: ['acme-skill'] });
+  fs.rmSync(path.join(dir, 'skills', 'acme-skill'), { recursive: true });
+  put(path.join(home, '.claude', 'skills', 'acme-skill', 'SKILL.md'), 'outra skill do usuário');
+  const r = restoreBackup(home, dir);
+  assert.deepEqual(r.failed.map((f) => f.item), ['skills/acme-skill']);
+  assert.ok(!r.restored.includes('skills/acme-skill'));
+});

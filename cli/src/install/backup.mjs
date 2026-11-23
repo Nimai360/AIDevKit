@@ -238,8 +238,10 @@ export function restoreBackup(home, dir, opts = {}) {
   for (const [s, src] of skillSrc) {
     const item = `skills/${s}`;
     const dst = path.join(claude, 'skills', s);
+    // Marca gravada no backup após mover a skill de volta: só ela prova que dst veio deste backup.
+    const mark = path.join(path.dirname(path.dirname(src)), 'restored-skills', s);
     try {
-      if (!fs.existsSync(src) && fs.existsSync(dst)) {
+      if (!fs.existsSync(src) && fs.existsSync(dst) && fs.existsSync(mark)) {
         restored.push(item); // já movida de volta por um restore anterior
       } else if (!fs.existsSync(src)) {
         failed.push({ item, reason: `origem ${src} não existe; nada restaurado` });
@@ -247,6 +249,8 @@ export function restoreBackup(home, dir, opts = {}) {
         failed.push({ item, reason: `${dst} já existe e não foi sobrescrito; o backup permanece em ${src}` });
       } else {
         moveDir(src, dst, opts);
+        fs.mkdirSync(path.dirname(mark), { recursive: true });
+        fs.writeFileSync(mark, `${dst}\n`);
         restored.push(item);
       }
     } catch (e) {
