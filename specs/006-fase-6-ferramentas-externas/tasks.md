@@ -40,7 +40,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `schema fase 6`: `config.schema.json` tem `properties.docsIngest.properties.maxLines.minimum === 20` e `properties.mcpHygiene.properties.deny.items.type === 'string'`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/config.test.mjs`
 
-- [ ] T003 [P] Helper de fixture `.docx` sem binário versionado
+- [x] T003 [P] Helper de fixture `.docx` sem binário versionado
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `cli/test/helpers/make-docx.mjs`, `cli/test/helpers/make-docx.test.mjs`
   - **Contrato**: `makeDocx(sections) -> Buffer`, `sections = [{ heading: string, paragraphs: string[] }]`; `writeDocx(file, sections)`. Zip com 5 entradas (`[Content_Types].xml`, `_rels/.rels`, `word/_rels/document.xml.rels`, `word/styles.xml`, `word/document.xml`), deflate via `node:zlib`, CRC32 próprio (tabela; Node 20 não tem `zlib.crc32`), campos de data do zip zerados (determinístico). `styles.xml` define `w:styleId="Heading1"` com `<w:name w:val="heading 1"/>` (sem isso o MarkItDown não emite `#`). Texto ASCII.
@@ -52,7 +52,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `markitdown real` (`t.skip('markitdown ausente')` se `spawnSync('markitdown',['--version'])` falhar): `writeDocx(tmp/'acme.docx', [Visao geral, Requisitos, Riscos])` e `markitdown tmp/acme.docx` → stdout casa `/^# Visao geral$/m`, `/^# Requisitos$/m`, `/^# Riscos$/m`
   - **VALIDATE**: `node --test cli/test/helpers/make-docx.test.mjs`
 
-- [ ] T004 [P] Divisão de Markdown por heading (puro)
+- [x] T004 [P] Divisão de Markdown por heading (puro)
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `cli/src/docs-ingest/split.mjs`, `cli/test/docs-ingest/split.test.mjs`
   - **Exporta** (ver `contracts/docs-ingest.md`): `slugify(s)`, `splitMarkdown(md, { maxLines, fallbackTitle })`, `summarize(lines)`. `splitMarkdown → [{ title, body, lines }]`; `lines` = nº de linhas de `body`; algoritmo de `research.md` D11 (menor nível presente → desce um nível se > maxLines → corta por parágrafo; heading em cerca ``` ignorado; texto antes do 1º heading = parte `Preâmbulo` só se não vazio; sem heading = 1 parte com `fallbackTitle`; título de sub-seção = `Pai / Filho`; parte cortada = `Título (parte N)`).
@@ -69,7 +69,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `summarize`: `summarize(['', '## T', '**Texto** da `visao` [link](http://x).', 'y'])` → `'Texto da visao link.'`; linha de 200 caracteres → termina com `…` e tem ≤ 120 caracteres
   - **VALIDATE**: `node --test cli/test/docs-ingest/split.test.mjs`
 
-- [ ] T007 [P] H4 sugere o `.md` ingerido
+- [x] T007 [P] H4 sugere o `.md` ingerido
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/ingested.mjs`, `plugins/deviakit-core/hooks/lib/ingested.test.mjs`; editar `plugins/deviakit-core/hooks/guard-read.mjs` (só o ramo `binaryExtensions`: acrescentar a sugestão ao motivo), `plugins/deviakit-core/hooks/guard-read.test.mjs` (acrescentar casos)
   - **Contrato**: `findIngested({ root, file }) -> { parts:[{file,title}], indexFile, stale } | null`, nunca lança; lê `<root>/docs/_ingested/.ingest.json` (formato em `data-model.md`; `outDir` custom não é suportado pelo hook: usa `config.docsIngest.outDir`, passado como `outDir`); casamento por caminho relativo normalizado (`/`, case-insensitive no Windows); `stale = mtime da fonte > convertedAt`. `root` = `cwd` do payload.
@@ -87,7 +87,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 2: docs-ingest (US1)
 
-- [ ] T005 Orquestrador de ingestão (hash, conversão, escrita idempotente, INDEX)
+- [x] T005 Orquestrador de ingestão (hash, conversão, escrita idempotente, INDEX)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T002, T004
   - **FILES**: criar `cli/src/docs-ingest/ingest.mjs`, `cli/test/docs-ingest/ingest.test.mjs`
@@ -126,7 +126,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 3: Passos do `init` (US2)
 
-- [ ] T008 [P] Spec Kit no init (passo 4a)
+- [x] T008 [P] Spec Kit no init (passo 4a)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: Fase 4 T001 (runner com `cwd`)
   - **FILES**: criar `cli/src/init/spec-kit.mjs`, `cli/test/init/spec-kit.test.mjs`
@@ -142,7 +142,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `real` (`t.skip('specify ausente')` sem o binário; `timeout` 120 s): `git init` em tmp com `.claude/settings.json`, `CLAUDE.md`, `.gitignore`, `.mcp.json` (conteúdos `Acme`); `ensureSpecKit` com `createRunner()` → `installed`; os 4 arquivos têm bytes idênticos aos de antes; existem `.specify/memory/constitution.md` ou `.specify/templates/` e `.claude/skills/speckit-specify/SKILL.md`; 2ª chamada → `present`
   - **VALIDATE**: `node --test cli/test/init/spec-kit.test.mjs`
 
-- [ ] T009 [P] Oferta de ingestão de documentos (passo 4b)
+- [x] T009 [P] Oferta de ingestão de documentos (passo 4b)
   - **MODELO**: Haiku (baixo)
   - **FILES**: criar `cli/src/init/docs-offer.mjs`, `cli/test/init/docs-offer.test.mjs`
   - **Contrato**: `findHeavyDocs({ root, extensions, outDir }) -> string[]` (relativos com `/`, ordenados; recursivo até profundidade 6; ignora `node_modules`, `.git`, `bin`, `obj`, `outDir`, symlinks; ignora fontes já presentes em `<outDir>/.ingest.json`); `offerDocsIngest({ root, config }) -> { id:'docs-offer', status:'offer'|'skipped', files, message }`. Nunca converte.
@@ -154,7 +154,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `muitos arquivos`: 25 `.docx` → `message` lista no máximo 5 caminhos e contém `(+20)`
   - **VALIDATE**: `node --test cli/test/init/docs-offer.test.mjs`
 
-- [ ] T010 [P] Higiene de MCP por projeto + plugin opt-in no projeto
+- [x] T010 [P] Higiene de MCP por projeto + plugin opt-in no projeto
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `cli/src/init/project-settings.mjs`, `cli/test/init/project-settings.test.mjs`
   - **Contrato** (usa `readJsonPreserving`/`writeJsonPreserving` de `cli/src/lib/fsx.mjs`; antes, `find_symbol` por helper equivalente da Fase 4 e reutilizá-lo se existir): `applyMcpHygiene({ root, deny, dryRun }) -> { id:'mcp-hygiene', status:'changed'|'unchanged'|'failed'|'dry-run', message, files }` grava `<root>/.claude/settings.json` → `deniedMcpServers: [{serverName}]` (acrescenta os ausentes, nunca remove nem reordena os existentes, dedupe por `serverName`); `enableProjectPlugin({ root, pluginId, dryRun }) -> { status }` grava `enabledPlugins[pluginId]=true`. JSON inválido → `failed` e arquivo intocado. `deny` vazio e sem arquivo → `unchanged` sem criar nada.
@@ -289,7 +289,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 7: Skills (US6)
 
-- [ ] T019 S8 `architecture-rules` + helper de teste de skill
+- [x] T019 S8 `architecture-rules` + helper de teste de skill
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `plugins/deviakit-core/skills/architecture-rules/SKILL.md`, `plugins/deviakit-core/skills/architecture-rules/references/dotnet-netarchtest.md`, `plugins/deviakit-core/skills/architecture-rules/references/ts-dependency-cruiser.md`, `cli/test/helpers/skill-check.mjs`, `cli/test/skills-fase6.test.mjs`
   - **Conteúdo**: `description` de gatilho (`deviakit init`, "regras de arquitetura", camadas, dependência proibida); corpo ≤ 200 linhas: detectar camadas (estrutura do projeto, `deviakit index`/`boundaries.json` se existir), propor regras, **usuário revisa antes de commitar**, gravar como teste, provar que a regra pega (inserir violação de propósito → teste falha → desfazer), rodar no `verify-gate`. Referências: .NET → `NetArchTest.Rules` **1.3.2** (alternativa `TngTech.ArchUnitNET.xUnit` **0.13.5**) com exemplo `Acme.Domain`/`Acme.Infrastructure`; TS → `dependency-cruiser` **18.9.0** (`engines.node ^22||^24||>=26`; em Node 20 verificar `npm view dependency-cruiser@<major> engines` antes de fixar) com `.dependency-cruiser.cjs` de exemplo e script `npm run arch`.
@@ -301,7 +301,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `architecture-rules: fluxo`: SKILL.md contém os termos `revis` (revisão do usuário), `violação` (prova de que a regra pega) e `teste`
   - **VALIDATE**: `node --test cli/test/skills-fase6.test.mjs`
 
-- [ ] T020 [P] S9 `spec-driven`
+- [x] T020 [P] S9 `spec-driven`
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T019 (helper)
   - **FILES**: criar `plugins/deviakit-core/skills/spec-driven/SKILL.md`, `plugins/deviakit-core/skills/spec-driven/references/constitution-from-claude-md.md`; editar `cli/test/skills-fase6.test.mjs` (acrescentar casos)
