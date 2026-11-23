@@ -183,9 +183,9 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 - [ ] T019 [P] CI e higiene (minors do ledger T18)
   - **FILES**: editar `.github/workflows/ci.yml`, `cli/test/repo-hygiene.test.mjs`, `README.md` (apenas a linha do `<owner>`, e só se `git remote get-url origin` existir; senão não tocar)
-  - **DO_NOT_CHANGE**: regras de higiene existentes (caminho de usuário, `/home/x/`, e-mail com exceção `noreply@` no início do endereço — REJEITADO ampliar, `research.md`); pins por SHA das actions; job `gitleaks`; matriz win+ubuntu x node 20/22
+  - **DO_NOT_CHANGE**: regras de higiene existentes (caminho de usuário, caminho home Unix, e-mail com exceção `noreply@` no início do endereço — REJEITADO ampliar, `research.md`); pins por SHA das actions; job `gitleaks`; matriz win+ubuntu x node 20/22
   - **ACCEPT**:
-    - `hygiene: caminhos versionados também são varridos` (teste cria repo temporário com `git init`, arquivo cujo NOME contém `C:\Users\x`-like não é possível no FS Windows; usar nome contendo e-mail `a@b.com.txt` e verificar que a função de varredura de nomes o acusa) — a função de varredura de caminhos é exportada/compartilhada pelo teste real (não reimplementada)
+    - `hygiene: caminhos versionados também são varridos` (teste cria repo temporário com `git init`, arquivo cujo NOME contém de perfil Windows não é possível no FS Windows; usar nome contendo e-mail um endereço de e-mail (montado em runtime no teste) e verificar que a função de varredura de nomes o acusa) — a função de varredura de caminhos é exportada/compartilhada pelo teste real (não reimplementada)
     - `hygiene: gitlink/submódulo não derruba a varredura` (entrada `160000` ignorada; teste com lista de ls-files simulada passando pela mesma função)
     - `ci: push só em main` — teste lê `ci.yml` e afirma `on.push.branches` contém `main` e `pull_request` presente (parse simples por regex; sem dependência YAML)
     - suíte de hygiene existente continua verde

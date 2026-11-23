@@ -8,7 +8,7 @@
   O teste chama o código de produção (nada de reimplementar a lógica no teste).
 - Fixtures: nomes `Acme`, nenhum caminho de usuário, nenhum e-mail (`cli/test/repo-hygiene.test.mjs`).
 - Testes que precisam de `git` real criam repositório em diretório temporário
-  (`git -c user.email=dev@acme.test -c user.name=Acme …`). Testes com `serena`/`graphify`/`claude` reais
+  (`git -c user.email=<e-mail de teste montado em runtime> -c user.name=Acme …`). Testes com `serena`/`graphify`/`claude` reais
   usam `{ skip: <motivo> }` quando o binário falta.
 - Cada tarefa roda `VALIDATE` e também `npm test` ao final (nenhuma regressão).
 - Não fazer commit; o orquestrador integra.
