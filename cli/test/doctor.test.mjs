@@ -324,3 +324,16 @@ test('doctor: máquina pós-install → os 2 checks novos ✓', async () => {
   assert.equal(r.checks.find((c) => c.id === 'statusline').status, 'ok');
   assert.ok(r.checks.every((c) => c.status !== 'fail'));
 });
+
+test('mcp:core: servidor recebe o ambiente do doctor (ctx.env), como no Claude Code', async () => {
+  const plugin = tmp('dk plugenv ');
+  write(path.join(plugin, 'envsrv.mjs'), [
+    "process.stdin.on('data', () => {",
+    "  if (process.env.ACME_FROM_CTX !== '1') return;",
+    "  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { serverInfo: { name: 'envsrv' } } }) + String.fromCharCode(10));",
+    '});',
+  ].join(String.fromCharCode(10)));
+  write(path.join(plugin, '.mcp.json'), JSON.stringify({ mcpServers: { envsrv: { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/envsrv.mjs'] } } }));
+  const r = await doctor({ runner: machine({ installPath: plugin }), env: { GEMINI_API_KEY: SECRET, ACME_FROM_CTX: '1' }, args: ['--json'] });
+  assert.equal(JSON.parse(r.text).checks.find((x) => x.id === 'mcp:core').status, 'ok');
+});

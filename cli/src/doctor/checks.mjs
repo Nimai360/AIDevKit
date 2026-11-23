@@ -102,7 +102,8 @@ async function mcpCheck(ctx, byId) {
   for (const [name, s] of servers) {
     const env = Object.fromEntries(Object.entries(s.env ?? {}).map(([k, v]) => [k, subst(v, core.installPath, ctx.env)]));
     const args = (s.args ?? []).map((a) => subst(a, core.installPath, ctx.env));
-    const r = await mcpHandshake(subst(s.command, core.installPath, ctx.env), args, env, { timeoutMs: ctx.handshakeTimeoutMs ?? 5000 });
+    // Claude Code passa ao MCP o ambiente do usuário + o env do servidor; o handshake reproduz isso a partir de ctx.env
+    const r = await mcpHandshake(subst(s.command, core.installPath, ctx.env), args, { ...ctx.env, ...env },{ timeoutMs: ctx.handshakeTimeoutMs ?? 5000 });
     if (!r.ok) failed.push(`${name}: ${r.error}`);
   }
   return failed.length

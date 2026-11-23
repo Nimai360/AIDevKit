@@ -190,7 +190,11 @@ export function persistState(ctx, { backup, plugins }) {
 
 export function makeBackup(ctx) {
   const { io, flags, rep, manifest } = ctx;
-  const dir = createBackup(flags.home, { skills: manifest.skillsMigrated, now: io.now() });
+  const dir = createBackup(flags.home, {
+    skills: manifest.skillsMigrated,
+    now: io.now(),
+    onWarn: (w) => rep.warn('backup', w.file, w.reason),
+  });
   rep.ok('backup', dir);
   return dir;
 }
