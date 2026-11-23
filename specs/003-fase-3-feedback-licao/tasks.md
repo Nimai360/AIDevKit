@@ -94,7 +94,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `summarize cabe inteiro`: header + 1 bloco de 3 linhas → 1 + 1 (título) + 3 linhas, sem "omitidas"
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/verifiers/run.test.mjs`
 
-- [ ] T006 Registro e resolução de grupos em `plugins/deviakit-core/hooks/lib/verifiers/index.mjs`
+- [x] T006 Registro e resolução de grupos em `plugins/deviakit-core/hooks/lib/verifiers/index.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/verifiers/index.mjs`, `plugins/deviakit-core/hooks/lib/verifiers/index.test.mjs`
   - **Exporta** (`contracts/verifier.md` §Núcleo): `VERIFIERS` (por ora `[]`; T007/T008 acrescentam `dotnet`, `node` nessa ordem), `resolveGroups(files, {root, verifiers})`, `typecheckCommands(groups, ctx)`, `fallbackTestCommands(groups, ctx)`, `expandOverride(argv, {projectDir, files, artifactsDir})`, `normalizeCommand(cmd)` (aceita a forma `Selection.commands` da Fase 7: `kind` ausente → `'tests'`, `label` ausente → `argv.slice(0,2).join(' ')`; o H10 normaliza todo comando antes de rodar), `artifactsDirFor(root)` (= `os.tmpdir()/deviakit-artifacts/<sha1(root) 12 hex>`).
   - Regras: arquivo fora de `root` (comparação case-insensitive no Windows) → ignorado; arquivo inexistente → ignorado; extensão (minúscula) define candidatos; `detect` do candidato → `projectDir`; empate entre verificadores = ordem de `verifiers`; duplicatas removidas; grupos por `verifier.id + projectDir`, `files` ordenados. Override `ctx.config.verifyGate.commands[id][kind]`: array → 1 comando com `argv` expandido e `reason:'config'`; `null` → nenhum comando; ausente → comandos do verificador.
