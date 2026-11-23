@@ -154,7 +154,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 **Independent Test**: `verify-gate.test.mjs` na fixture Node (bloqueia/libera/3ª falha).
 
-- [ ] T009 [US1] H9 change-tracker em `plugins/deviakit-core/hooks/change-tracker.mjs`
+- [x] T009 [US1] H9 change-tracker em `plugins/deviakit-core/hooks/change-tracker.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/change-tracker.mjs`, `plugins/deviakit-core/hooks/change-tracker.test.mjs`; editar `plugins/deviakit-core/hooks/hooks.json` (só acrescentar a chave `PostToolUse` de `contracts/hook-io.md`; se já existir por outra fase, acrescentar o item no array)
   - **Comportamento**: `runHook('change-tracker', …)`: sem `tool_input.file_path` → allow; `appendChanged(home, session_id, path.resolve(file_path))` (T002); sempre `{decision:'allow'}`.
   - **DO_NOT_CHANGE**: entradas `PreToolUse` do `hooks.json`; `runtime.mjs`.
