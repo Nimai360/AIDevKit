@@ -12,7 +12,7 @@ import { loadManifest } from '../src/lib/manifest.mjs';
 const KIT = fileURLToPath(new URL('../../', import.meta.url));
 const CORE_DIR = path.join(KIT, 'plugins', 'deviakit-core');
 const SECRET = 'sk-acme-secret-value-123';
-const TOOLS = { rtk: '0.42.3', uv: '0.11.21', serena: '1.6.2.dev0', graphify: '0.9.63', codex: '0.149.1' };
+const TOOLS = { rtk: '0.42.3', uv: '0.11.21', serena: '1.6.2.dev0', graphify: '0.9.63', codex: '0.149.1', specify: '1.4.3' };
 const manifest = loadManifest(KIT);
 const SILENT = "process.stdin.on('data', () => {}); setInterval(() => {}, 1000);\n";
 
@@ -180,4 +180,12 @@ test('doctor com core cujo server não responde -> mcp:core fail em ≤ 6,5 s', 
   assert.ok(Date.now() - t0 <= 6500);
   assert.equal(JSON.parse(r.text).checks.find((x) => x.id === 'mcp:core').status, 'fail');
   assert.equal(r.code, 1);
+});
+
+test('specify: presente 1.4.3 → ok; ausente → warn (opcional), nunca fail', async () => {
+  const ok = JSON.parse((await doctor({ args: ['--json'] })).text);
+  assert.equal(ok.checks.find((c) => c.id === 'tool:specify').status, 'ok');
+  const r = await doctor({ runner: machine({ tools: { specify: null } }), args: ['--json'] });
+  assert.equal(JSON.parse(r.text).checks.find((c) => c.id === 'tool:specify').status, 'warn');
+  assert.equal(r.code, 0);
 });

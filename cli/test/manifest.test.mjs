@@ -11,10 +11,18 @@ const kitRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 test('manifest real carrega', () => {
   const m = loadManifest(kitRoot);
   assert.equal(m.prereqs.claudeCode, '>=2.1.278');
-  assert.deepEqual(m.tools.map((t) => t.name), ['rtk', 'uv', 'serena', 'graphify', 'codex', 'ccusage']);
+  assert.deepEqual(m.tools.map((t) => t.name), ['rtk', 'uv', 'serena', 'graphify', 'codex', 'ccusage', 'specify']);
   assert.equal(m.tools.find((t) => t.name === 'codex').optional, true);
   assert.equal(m.legacyHooks.length, 5);
   assert.equal(m.skillsMigrated.length, 4);
+});
+
+test('specify fixado na 1.4.3 e opcional', () => {
+  const t = loadManifest(kitRoot).tools.find((x) => x.name === 'specify');
+  assert.equal(t.pin, '1.4.3');
+  assert.equal(t.optional, true);
+  assert.equal(t.check, 'specify --version');
+  assert.ok(t.install.any.includes('specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3'));
 });
 
 test('retire ∩ plugins = vazio', () => {

@@ -131,7 +131,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase E — Manifest (Q6) e medição
 
-- [ ] T014 [P] Fixar `specify` no manifest (Q6)
+- [x] T014 [P] Fixar `specify` no manifest (Q6)
   - **FILES**: editar `deviakit.manifest.json`, `cli/test/manifest.test.mjs`, `cli/test/doctor.test.mjs` (só o mapa `TOOLS` e/ou o runner falso para incluir `specify`), `cli/test/install/e2e.test.mjs` (só se a lista de ferramentas do runner falso exigir)
   - **DO_NOT_CHANGE**: demais tools e pins; `skillsMigrated`; `legacyHooks`; plugins/marketplaces; ordem das tools existentes (acrescentar no fim)
   - **ACCEPT**: `manifest.test.mjs`: `tools` = `rtk, uv, serena, graphify, codex, ccusage, specify` (nessa ordem); `specify.pin === "1.4.3"`, `optional === true`, `check === "specify --version"`, `install.any` contém `specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3`; `loadManifest` valida; doctor continua com todos os checks ✓ na máquina "pós-install" do teste (specify presente com 1.4.3) e com `specify` ausente vira `warn` (opcional), nunca `fail`
