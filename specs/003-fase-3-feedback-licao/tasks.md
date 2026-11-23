@@ -52,7 +52,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `sid inválido lança e não cria arquivo`: `appendChanged(home,'../x','f')` lança; `state/` sem arquivos
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/session-state.test.mjs`
 
-- [ ] T003 [P] Detecção de correção comum em `plugins/deviakit-core/hooks/lib/correction.mjs`
+- [x] T003 [P] Detecção de correção comum em `plugins/deviakit-core/hooks/lib/correction.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/correction.mjs`, `plugins/deviakit-core/hooks/lib/correction.test.mjs`
   - **Exporta**: `matchesCorrection(text, patterns) -> boolean`: substring sem diferenciar maiúsculas (`toLowerCase`), igual ao critério atual de `cli/src/metrics/aggregate.mjs`; `patterns` vazio/ausente → false; `text` não-string → false.
   - **DO_NOT_CHANGE**: semântica atual de detecção do metrics (substring, case-insensitive).
