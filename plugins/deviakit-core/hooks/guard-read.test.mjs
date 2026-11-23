@@ -191,3 +191,77 @@ test('offset > 1 em codigo gigante: allow sem ler o arquivo', (t) => {
     fs.rmSync(huge, { force: true });
   }
 });
+
+// ---- (b) binario ingerido (Fase 6) ----
+function ingestState(convertedAt) {
+  return {
+    version: 1,
+    sources: {
+      'docs/Acme.docx': {
+        sha256: 'a'.repeat(64), size: 1, convertedAt, slug: 'acme',
+        parts: [
+          { file: 'docs/_ingested/acme/01-visao-geral.md', title: 'Visao geral', lines: 3 },
+          { file: 'docs/_ingested/acme/02-requisitos.md', title: 'Requisitos', lines: 3 },
+        ],
+      },
+    },
+  };
+}
+function ingestProject() {
+  const p = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-gr-ing-'));
+  fs.mkdirSync(path.join(p, 'docs'));
+  fs.writeFileSync(path.join(p, 'docs', 'Acme.docx'), 'x');
+  return p;
+}
+function writeIngest(p, state) {
+  fs.mkdirSync(path.join(p, 'docs', '_ingested'), { recursive: true });
+  fs.writeFileSync(path.join(p, 'docs', '_ingested', '.ingest.json'), JSON.stringify(state));
+}
+
+test('deny cita o .md ingerido e o INDEX', () => {
+  const p = ingestProject();
+  try {
+    writeIngest(p, ingestState(new Date(Date.now() + 86400000).toISOString()));
+    const { decision, out } = run({ file_path: 'docs/Acme.docx' }, { cwd: p });
+    assert.equal(decision, 'deny');
+    assert.match(out, /docs\/_ingested\/acme\/01-visao-geral\.md/);
+    assert.match(out, /INDEX\.md/);
+    assert.doesNotMatch(out, /desatualizado/);
+  } finally { fs.rmSync(p, { recursive: true, force: true }); }
+});
+test('deny sem ingestao = texto atual', () => {
+  const p = ingestProject();
+  try {
+    const { decision, out } = run({ file_path: 'docs/Acme.docx' }, { cwd: p });
+    assert.equal(decision, 'deny');
+    assert.match(out, /binario/);
+    assert.match(out, /Markdown/);
+    assert.doesNotMatch(out, /_ingested/);
+  } finally { fs.rmSync(p, { recursive: true, force: true }); }
+});
+test('pdf com pages continua liberado mesmo ingerido', () => {
+  const p = ingestProject();
+  try {
+    fs.writeFileSync(path.join(p, 'a.pdf'), 'x');
+    assert.equal(run({ file_path: 'a.pdf', pages: '1-3' }, { cwd: p }).decision, 'allow');
+  } finally { fs.rmSync(p, { recursive: true, force: true }); }
+});
+test('fonte mais nova que convertedAt: motivo avisa desatualizado', () => {
+  const p = ingestProject();
+  try {
+    writeIngest(p, ingestState('2020-01-01T00:00:00.000Z'));
+    const { decision, out } = run({ file_path: 'docs/Acme.docx' }, { cwd: p });
+    assert.equal(decision, 'deny');
+    assert.match(out, /desatualizado/);
+  } finally { fs.rmSync(p, { recursive: true, force: true }); }
+});
+test('outDir do config do projeto e respeitado', () => {
+  const p = ingestProject();
+  try {
+    writeConfig(p, { docsIngest: { outDir: 'out/ing' } });
+    fs.mkdirSync(path.join(p, 'out', 'ing'), { recursive: true });
+    fs.writeFileSync(path.join(p, 'out', 'ing', '.ingest.json'), JSON.stringify(ingestState(new Date(Date.now() + 86400000).toISOString())));
+    const { out } = run({ file_path: 'docs/Acme.docx' }, { cwd: p });
+    assert.match(out, /out\/ing\/INDEX\.md/);
+  } finally { fs.rmSync(p, { recursive: true, force: true }); }
+});

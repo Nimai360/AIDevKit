@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isCodeFile, hasGraph } from './lib/guard-common.mjs';
 import { runHook } from './lib/runtime.mjs';
+import { findIngested } from './lib/ingested.mjs';
 
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp']);
 const MAX_IMAGE_BYTES = 1048576;
@@ -58,12 +59,16 @@ await runHook('guard-read', (payload, { config, cwd: payloadCwd }) => {
   // (b) binario / pesado
   if (binaryExtensions.some((e) => String(e).toLowerCase() === ext)) {
     if (ext === '.pdf' && input.pages) return ALLOW;
-    return deny(
-      `Read bloqueado: ${name} e um arquivo binario (${ext}) e o texto cru nao e legivel. ` +
-      (ext === '.pdf'
-        ? 'Passe o parametro pages (ex.: "1-5") ou converta para Markdown para texto.'
-        : 'Converta para Markdown para texto ou peca o conteudo em texto ao usuario.')
-    );
+    const hint = ext === '.pdf'
+      ? 'Passe o parametro pages (ex.: "1-5") ou converta para Markdown para texto.'
+      : 'Converta para Markdown para texto ou peca o conteudo em texto ao usuario.';
+    let reason = `Read bloqueado: ${name} e um arquivo binario (${ext}) e o texto cru nao e legivel. ${hint}`;
+    const ingested = findIngested({ root: cwd, file: input.file_path, outDir: config.docsIngest?.outDir });
+    if (ingested) {
+      reason += ` Ja ingerido em Markdown: ${ingested.parts.map((p) => p.file).join(', ')} (indice: ${ingested.indexFile}). Leia esses arquivos.`;
+      if (ingested.stale) reason += ' O Markdown pode estar desatualizado (fonte alterada): rode deviakit docs-ingest.';
+    }
+    return deny(reason);
   }
   if (IMAGE_EXT.has(ext)) {
     if (size > MAX_IMAGE_BYTES) {

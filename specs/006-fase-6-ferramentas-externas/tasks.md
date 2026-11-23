@@ -69,7 +69,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `summarize`: `summarize(['', '## T', '**Texto** da `visao` [link](http://x).', 'y'])` → `'Texto da visao link.'`; linha de 200 caracteres → termina com `…` e tem ≤ 120 caracteres
   - **VALIDATE**: `node --test cli/test/docs-ingest/split.test.mjs`
 
-- [ ] T007 [P] H4 sugere o `.md` ingerido
+- [x] T007 [P] H4 sugere o `.md` ingerido
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/ingested.mjs`, `plugins/deviakit-core/hooks/lib/ingested.test.mjs`; editar `plugins/deviakit-core/hooks/guard-read.mjs` (só o ramo `binaryExtensions`: acrescentar a sugestão ao motivo), `plugins/deviakit-core/hooks/guard-read.test.mjs` (acrescentar casos)
   - **Contrato**: `findIngested({ root, file }) -> { parts:[{file,title}], indexFile, stale } | null`, nunca lança; lê `<root>/docs/_ingested/.ingest.json` (formato em `data-model.md`; `outDir` custom não é suportado pelo hook: usa `config.docsIngest.outDir`, passado como `outDir`); casamento por caminho relativo normalizado (`/`, case-insensitive no Windows); `stale = mtime da fonte > convertedAt`. `root` = `cwd` do payload.
