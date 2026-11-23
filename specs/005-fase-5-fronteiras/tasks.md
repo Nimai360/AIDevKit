@@ -45,7 +45,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 2: Foundational
 
-- [ ] T004 [P] Esquema `boundaries` + validador zero-deps
+- [x] T004 [P] Esquema `boundaries` + validador zero-deps
   - **FILES**: criar `cli/schema/boundaries.schema.json`, `cli/src/index/schema.mjs`, `cli/test/index/schema.test.mjs`
   - **Exporta**: `NODE_KINDS` (`['type','method','route','topic','config']`), `EDGE_KINDS` (`['di_binds','http_serves','http_calls','publishes','consumes','reads_config']`), `CONFIDENCE` (`['exact','template','guess']`), `LIFETIMES`, `validateBoundaries(doc) → { ok, errors: string[] }` (erros com caminho JSON, ex. `edges[2].kind`)
   - **DO_NOT_CHANGE**: data-model.md §1 (formato); `cli/schema/config.schema.json`
