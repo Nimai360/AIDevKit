@@ -28,9 +28,9 @@ function setup() {
   return { root, home, sum: path.join(root, 'src', 'sum.mjs') };
 }
 
-function run({ root, home }, { active = false, raw, env = {} } = {}) {
+function run({ root, home }, { active = false, raw, env = {}, baseEnv = process.env } = {}) {
   const input = raw ?? JSON.stringify({ hook_event_name: 'Stop', session_id: 's1', cwd: root, stop_hook_active: active });
-  const childEnv = { ...process.env, DEVIAKIT_HOME: home, ...env };
+  const childEnv = { ...baseEnv, DEVIAKIT_HOME: home, ...env };
   delete childEnv.CLAUDE_PROJECT_DIR;
   const r = spawnSync(process.execPath, [HOOK], { input, encoding: 'utf8', env: childEnv, timeout: 120000 });
   const logFile = path.join(home, '.claude', 'deviakit', 'logs', 'hooks.log');
@@ -160,6 +160,22 @@ test('JSON inválido → allow', () => {
   const r = run(t, { raw: 'lixo' });
   assert.equal(r.status, 0); assert.equal(r.stdout, '');
   assert.equal(r.log[0].decision, 'error');
+});
+
+test('hook Stop com marcador e sem pendências', () => {
+  const t = setup();
+  const marker = path.join(t.root, '.deviakit', 'state', 'graph-dirty');
+  fs.mkdirSync(path.dirname(marker), { recursive: true });
+  fs.writeFileSync(marker, '2026-11-23T12:00:00.000Z\n');
+  // PATH sem graphify (no Windows a chave costuma ser `Path`).
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH'));
+  const r = run(t, { baseEnv: env, env: { PATH: '' } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, '');
+  assert.equal(fs.existsSync(marker), false);
+  assert.equal(r.log.length, 1);
+  assert.equal(r.log[0].outcome, 'graph-refresh');
+  assert.equal(r.log[0].result, 'missing');
 });
 
 test('hooks.json registra Stop', () => {

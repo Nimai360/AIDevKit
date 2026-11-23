@@ -10,6 +10,7 @@ import {
   VERIFIERS, resolveGroups, typecheckCommands, fallbackTestCommands, normalizeCommand, artifactsDirFor,
 } from './lib/verifiers/index.mjs';
 import { runCommand, summarize } from './lib/verifiers/run.mjs';
+import { findProjectRoot, refreshGraphIfDirty } from './lib/graph-refresh.mjs';
 
 const MAX_BUDGET_SEC = 570;
 const MAX_REASON_LINES = 30;
@@ -65,9 +66,22 @@ async function verify(groups, ctx, deadline) {
   return { blocks };
 }
 
-await runHook('verify-gate', async (payload, { config, home }) => {
-  const t0 = Date.now();
+// Resultado do graph-refresh ≠ 'none' entra no log da decisão final (linha própria se ela não logaria).
+function withGraph(decision, graph) {
+  if (graph === 'none') return decision;
+  if (decision.log) return { ...decision, log: { ...decision.log, graphRefresh: graph } };
+  return { ...decision, log: { outcome: 'graph-refresh', result: graph } };
+}
+
+await runHook('verify-gate', async (payload, ctx) => {
   const root = path.resolve(process.env.CLAUDE_PROJECT_DIR || payload.cwd || process.cwd());
+  // Independe de verifyGate.enabled (research.md D8).
+  const graph = await refreshGraphIfDirty(findProjectRoot(root) ?? root);
+  return withGraph(await gate(payload, ctx, root), graph);
+}, { timeoutMs: 590000 });
+
+async function gate(payload, { config, home }, root) {
+  const t0 = Date.now();
   const vg = config.verifyGate;
   if (vg.enabled === false) return { decision: 'allow' };
 
@@ -115,4 +129,4 @@ await runHook('verify-gate', async (payload, { config, home }) => {
     message: `verify-gate: ${round}ª falha seguida; turno liberado sem passar. Pendências ficam para o próximo turno.`,
     log: log('giveup', round),
   };
-}, { timeoutMs: 590000 });
+}
