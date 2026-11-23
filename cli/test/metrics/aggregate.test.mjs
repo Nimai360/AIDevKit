@@ -17,8 +17,10 @@ test('totais', () => assert.deepEqual({ ...r.totals, cacheHitRate: 0 }, { input:
 test('toolCalls', () => assert.deepEqual(r.toolCalls, { Read: 3, Bash: 1, Edit: 1 }));
 test('Read > 300 linhas sem offset conta 1', () => assert.equal(r.largeReadsNoOffset, 1));
 test('bytes de Bash', () => assert.equal(r.bashBytes, 1234));
-test('retrabalho só após edição', () => assert.deepEqual(r.rework, { corrections: 1, promptsAfterEdit: 2, rate: 0.5 }));
-test('verifyRounds null', () => assert.equal(r.verifyRounds, null));
+test('retrabalho só após edição', () => assert.deepEqual(r.rework, { corrections: 1, promptsAfterEdit: 2, rate: 0.5, nudges: null }));
+test('log sem verify-gate → zeros', () => {
+  assert.deepEqual(aggregate([s], { ...o, hookLog: F('hooks.log') }).verifyRounds, { runs: 0, failures: 0, fixedInTurn: 0, giveUps: 0, timeouts: 0 });
+});
 test('sem hooks.log → guardBlocks null', () => assert.equal(aggregate([s], { ...o, hookLog: undefined }).guardBlocks, null));
 test('hooks.log ausente → null', () => assert.equal(aggregate([s], { ...o, hookLog: F('nope.log') }).guardBlocks, null));
 test('hooks.log conta decision=deny', () => assert.equal(aggregate([s], { ...o, hookLog: F('hooks.log') }).guardBlocks, 2));
@@ -88,4 +90,29 @@ test('aggregate: sem sessões → initialContextTokens 0 e sessions 0', () => {
   const r = aggregate([], o);
   assert.equal(r.initialContextTokens, 0);
   assert.equal(r.sessions, 0);
+});
+
+// --- verify-gate e lesson-nudge (Fase 3) ---
+const SINCE = new Date('2026-11-20T00:00:00.000Z');
+const rv = aggregate([s], { ...o, hookLog: F('hooks-verify.log'), since: SINCE });
+
+test('verifyRounds conta por outcome', () => {
+  assert.deepEqual(rv.verifyRounds, { runs: 10, failures: 4, fixedInTurn: 2, giveUps: 1, timeouts: 1 });
+});
+
+test('sem log → verifyRounds null e nudges null', () => {
+  const x = aggregate([s], { ...o, hookLog: F('nope.log') });
+  assert.equal(x.verifyRounds, null);
+  assert.equal(x.rework.nudges, null);
+});
+
+test('guardBlocks inclui hooks.log.1', () => assert.equal(rv.guardBlocks, 2));
+
+test('rework.nudges', () => assert.equal(rv.rework.nudges, 2));
+
+test('padrões da config', () => {
+  const x = aggregate([s], { ...o, correctionPatterns: ['refaz'] });
+  assert.equal(x.rework.corrections, 0);
+  const y = aggregate([s], { ...o, correctionPatterns: ['ERRADO'] });
+  assert.equal(y.rework.corrections, 1);
 });

@@ -253,7 +253,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 5: User Story 3 — Medição do ganho (P2)
 
-- [ ] T016 [US3] `verifyRounds`, `rework.nudges` e padrões da config em `cli/src/metrics/aggregate.mjs`
+- [x] T016 [US3] `verifyRounds`, `rework.nudges` e padrões da config em `cli/src/metrics/aggregate.mjs`
   - **FILES**: editar `cli/src/metrics/aggregate.mjs`, `cli/src/metrics/format.mjs`, `cli/src/metrics.mjs`, `cli/test/metrics/aggregate.test.mjs`, `cli/test/metrics/format.test.mjs`
   - **Mudança** (`contracts/metrics-verify.md`, `research.md` D10): `readHookLog(hookLog)` lê `hookLog + '.1'` e `hookLog` (o que existir) → linhas JSON válidas; `countGuardBlocks` passa a usá-la; `countVerifyRounds(lines, since)` e contagem de `nudges`; `aggregate` usa `matchesCorrection` (T003) no lugar do `includes` inline; `metrics.mjs` troca `CORRECTION_PATTERNS` por `loadConfig({ home: o.home, cwd: o.project }).config.lessonNudge.correctionPatterns` (erros de config ignorados aqui); `format.mjs` acrescenta a linha `verify-gate: …` logo após a de bloqueios.
   - **DO_NOT_CHANGE**: demais campos do relatório e fórmulas; flags do CLI; saída ≤ 40 linhas; `countGuardBlocks` conta só `decision:'deny'`.

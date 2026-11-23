@@ -4,9 +4,8 @@ import path from 'node:path';
 import { listTranscripts, parseTranscript } from './metrics/transcripts.mjs';
 import { aggregate } from './metrics/aggregate.mjs';
 import { formatText } from './metrics/format.mjs';
+import { loadConfig } from '../../plugins/deviakit-core/hooks/lib/config.mjs';
 
-// §9 defaults; loader de config chega na Task 6
-const CORRECTION_PATTERNS = ['não é isso', 'errado', 'de novo', 'não funcionou', 'wrong', 'broke'];
 const GROUP_BYS = ['session', 'project', 'day'];
 
 class UsageError extends Error {}
@@ -49,7 +48,8 @@ export async function main(argv, io = {}) {
     const sessions = files.map(parseTranscript);
     const report = {
       ...aggregate(sessions, {
-        correctionPatterns: CORRECTION_PATTERNS,
+        // Mesmos padrões do H11 (lesson-nudge); erros de config não interessam aqui.
+        correctionPatterns: loadConfig({ home: o.home, cwd: o.project }).config.lessonNudge.correctionPatterns,
         hookLog: path.join(claude, 'deviakit', 'logs', 'hooks.log'),
         groupBy: o.group,
         since,

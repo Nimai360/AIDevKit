@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { matchesCorrection } from '../../../plugins/deviakit-core/hooks/lib/correction.mjs';
 
 const READ_LARGE_CODE_LINES = 300; // DEFAULTS.readLargeCodeLines; loader de config chega na Task 6
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
@@ -18,26 +19,56 @@ function groupKey(session, usage, groupBy) {
   return session.sessionId;
 }
 
-function countGuardBlocks(hookLog, since) {
+// Linhas JSON de hooks.log.1 + hooks.log (rotação de 1 MiB), nessa ordem. Nenhum dos dois → null.
+export function readHookLog(hookLog) {
   if (!hookLog) return null;
-  let raw;
-  try { raw = fs.readFileSync(hookLog, 'utf8'); } catch { return null; }
-  let n = 0;
-  for (const line of raw.split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      const o = JSON.parse(line);
-      if (o?.decision !== 'deny') continue;
-      if (since && !(new Date(o.ts) >= since)) continue;
-      n++;
-    } catch { /* linha malformada */ }
+  let found = false;
+  const out = [];
+  for (const file of [hookLog + '.1', hookLog]) {
+    let raw;
+    try { raw = fs.readFileSync(file, 'utf8'); } catch { continue; }
+    found = true;
+    for (const line of raw.split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const o = JSON.parse(line);
+        if (o && typeof o === 'object') out.push(o);
+      } catch { /* linha malformada */ }
+    }
   }
-  return n;
+  return found ? out : null;
+}
+
+const inLogWindow = (o, since) => !since || new Date(o.ts) >= since;
+
+function countGuardBlocks(lines, since) {
+  if (!lines) return null;
+  return lines.filter((o) => o.decision === 'deny' && inLogWindow(o, since)).length;
+}
+
+const VERIFY_OUTCOMES = new Set(['pass', 'fail', 'giveup', 'timeout']);
+
+export function countVerifyRounds(lines, since) {
+  if (!lines) return null;
+  const r = { runs: 0, failures: 0, fixedInTurn: 0, giveUps: 0, timeouts: 0 };
+  for (const o of lines) {
+    if (o.hook !== 'verify-gate' || !VERIFY_OUTCOMES.has(o.outcome) || !inLogWindow(o, since)) continue;
+    r.runs++;
+    if (o.outcome === 'fail') r.failures++;
+    else if (o.outcome === 'pass' && o.round >= 1) r.fixedInTurn++;
+    else if (o.outcome === 'giveup') r.giveUps++;
+    else if (o.outcome === 'timeout') r.timeouts++;
+  }
+  return r;
+}
+
+function countNudges(lines, since) {
+  if (!lines) return null;
+  return lines.filter((o) => o.hook === 'lesson-nudge' && o.decision === 'context' && inLogWindow(o, since)).length;
 }
 
 export function aggregate(sessions, opts) {
   const { correctionPatterns = [], hookLog, groupBy = 'session', since } = opts;
-  const patterns = correctionPatterns.map((p) => p.toLowerCase());
   const totals = zero();
   const groups = new Map();
   const toolCalls = {};
@@ -84,12 +115,12 @@ export function aggregate(sessions, opts) {
         }
       } else if (e.kind === 'prompt' && edited) {
         promptsAfterEdit++;
-        const text = String(e.text ?? '').toLowerCase();
-        if (patterns.some((p) => text.includes(p))) corrections++;
+        if (matchesCorrection(String(e.text ?? ''), correctionPatterns)) corrections++;
       }
     }
   }
 
+  const hookLines = readHookLog(hookLog);
   return {
     totals: withRate(totals),
     sessions: mainSessions,
@@ -97,9 +128,9 @@ export function aggregate(sessions, opts) {
     toolCalls,
     largeReadsNoOffset,
     bashBytes,
-    guardBlocks: countGuardBlocks(hookLog, since),
-    rework: { corrections, promptsAfterEdit, rate: rate(corrections, promptsAfterEdit) },
-    verifyRounds: null,
+    guardBlocks: countGuardBlocks(hookLines, since),
+    rework: { corrections, promptsAfterEdit, rate: rate(corrections, promptsAfterEdit), nudges: countNudges(hookLines, since) },
+    verifyRounds: countVerifyRounds(hookLines, since),
     groups: [...groups].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, g]) => ({ key, ...withRate(g) })),
     skippedLines,
   };

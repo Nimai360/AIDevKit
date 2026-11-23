@@ -32,6 +32,10 @@ export function formatText(report, { since, baseline } = {}) {
     L.push(line);
   }
   L.push(`bytes de Bash: ${num(report.bashBytes)} | bloqueios de guard: ${report.guardBlocks ?? 'n/d'}`);
+  const v = report.verifyRounds;
+  L.push(v
+    ? `verify-gate: ${num(v.runs)} verificações | ${num(v.failures)} falhas pegas | ${num(v.fixedInTurn)} corrigidas no turno | ${num(v.giveUps)} liberadas com aviso`
+    : 'verify-gate: n/d');
   const tools = Object.entries(report.toolCalls).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${k} ${v}`);
   L.push(`ferramentas: ${tools.join(', ') || '—'}`);
   if (report.skippedLines) L.push(`linhas ignoradas: ${report.skippedLines}`);

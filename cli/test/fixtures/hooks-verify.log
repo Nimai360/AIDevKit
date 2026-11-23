@@ -1,0 +1,15 @@
+{"ts":"2026-11-19T10:00:00.000Z","hook":"verify-gate","event":"Stop","decision":"block","outcome":"fail","round":1}
+{"ts":"2026-11-21T10:00:00.000Z","hook":"verify-gate","event":"Stop","decision":"allow","outcome":"pass","round":0,"stacks":["node"],"durationMs":900}
+{"ts":"2026-11-21T10:01:00.000Z","hook":"verify-gate","event":"Stop","decision":"allow","outcome":"pass","round":0,"stacks":["node"],"durationMs":800}
+{"ts":"2026-11-21T10:02:00.000Z","hook":"verify-gate","event":"Stop","decision":"block","reason":"verify-gate: falhou","outcome":"fail","round":1,"stacks":["node"],"durationMs":1200}
+{"ts":"2026-11-21T10:03:00.000Z","hook":"verify-gate","event":"Stop","decision":"allow","outcome":"pass","round":1,"stacks":["node"],"durationMs":1100}
+{"ts":"2026-11-21T10:04:00.000Z","hook":"verify-gate","event":"Stop","decision":"block","reason":"verify-gate: falhou","outcome":"fail","round":1,"stacks":["dotnet"],"durationMs":9000}
+{"ts":"2026-11-21T10:05:00.000Z","hook":"verify-gate","event":"Stop","decision":"block","reason":"verify-gate: falhou","outcome":"fail","round":2,"stacks":["dotnet"],"durationMs":9000}
+{"ts":"2026-11-21T10:06:00.000Z","hook":"verify-gate","event":"Stop","decision":"allow","outcome":"giveup","round":3,"stacks":["dotnet"],"durationMs":9000}
+{"ts":"2026-11-21T10:07:00.000Z","hook":"verify-gate","event":"Stop","decision":"allow","outcome":"pass","round":1,"stacks":["dotnet"],"durationMs":9000}
+{"ts":"2026-11-21T10:08:00.000Z","hook":"verify-gate","event":"Stop","decision":"allow","outcome":"timeout","round":0,"stacks":["dotnet"],"durationMs":180000}
+{"ts":"2026-11-21T10:09:00.000Z","hook":"lesson-nudge","event":"UserPromptSubmit","decision":"context"}
+{"ts":"2026-11-21T10:10:00.000Z","hook":"lesson-nudge","event":"UserPromptSubmit","decision":"context"}
+{"ts":"2026-11-21T10:11:00.000Z","hook":"verify-gate","event":"Stop","decision":"allow","outcome":"graph-refresh","result":"missing"}
+{"ts":"2026-11-21T10:12:00.000Z","hook":"guard-read","event":"PreToolUse","decision":"deny","reason":"large read"}
+not json
