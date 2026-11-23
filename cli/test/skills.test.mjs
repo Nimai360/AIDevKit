@@ -108,7 +108,7 @@ for (const s of NEW_SKILLS) {
     assert.ok(existsSync(path), "SKILL.md ausente");
     const text = read();
     for (const [re, label] of PRIVATE) assert.doesNotMatch(text, re, label);
-    assert.doesNotMatch(text, /\b[A-Z]:[\/]/, "caminho de unidade");
+    assert.doesNotMatch(text, /\b[A-Z]:[\\/]/, "caminho de unidade");
     for (const term of denylist) assert.ok(!text.toLowerCase().includes(term.toLowerCase()), "termo da denylist local presente");
   });
 }

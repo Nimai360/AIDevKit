@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   MAX_LINES, MAX_BYTES, measureClaudeMd, checkBudget, measureWithImports,
 } from '../src/lib/claude-md-budget.mjs';
@@ -63,4 +64,17 @@ test('imports: imports de imports não são seguidos', () => {
   fs.writeFileSync(path.join(d, 'b.md'), 'y'.repeat(900));
   const r = measureWithImports(path.join(d, 'CLAUDE.md'));
   assert.deepEqual(r.imports.map((i) => i.file), ['a.md']);
+});
+
+const REPO_CLAUDE_MD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'home', 'CLAUDE.md');
+
+test('repo: home/CLAUDE.md <= 120 linhas e 6144 bytes', () => {
+  const m = measureWithImports(REPO_CLAUDE_MD);
+  const r = checkBudget(m.own);
+  assert.ok(r.ok, `${m.own.lines} linhas, ${m.own.bytes} bytes; excede: ${r.over.join(', ')}`);
+});
+
+test('repo: efetivo (com @RTK.md) reportado', (t) => {
+  const m = measureWithImports(REPO_CLAUDE_MD);
+  t.diagnostic(`efetivo: ${m.effective.lines} linhas, ${m.effective.bytes} bytes (imports: ${m.imports.map((i) => `${i.file} ${i.bytes}`).join(', ') || 'nenhum'})`);
 });
