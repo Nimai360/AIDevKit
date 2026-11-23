@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const slash = (p) => p.replace(/\/g, '/');
+const slash = (p) => p.replace(/\\/g, '/');
 
 export function findIngested({ root, file, outDir = 'docs/_ingested' }) {
   try {
