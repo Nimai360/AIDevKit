@@ -9,6 +9,9 @@ const rate = (num, den) => (den > 0 ? num / den : 0);
 // cacheWrite entra no denominador: com prompt caching input é só a cauda não cacheada; os writes são os misses reais
 const withRate = (t) => ({ ...t, cacheHitRate: rate(t.cacheRead, t.input + t.cacheRead + t.cacheWrite) });
 
+// fora da janela = ts presente e anterior a since; arquivo tocado depois de since traz histórico antigo junto
+const inWindow = (ts, since) => !since || ts === undefined || new Date(ts) >= since;
+
 function groupKey(session, usage, groupBy) {
   if (groupBy === 'project') return session.project;
   if (groupBy === 'day') return String(usage.ts ?? '').slice(0, 10) || 'unknown';
@@ -47,6 +50,7 @@ export function aggregate(sessions, opts) {
   for (const s of sessions) {
     skippedLines += s.skippedLines || 0;
     for (const u of s.usage) {
+      if (!inWindow(u.ts, since)) continue;
       const key = groupKey(s, u, groupBy);
       const g = groups.get(key) ?? zero();
       groups.set(key, g);
@@ -56,6 +60,7 @@ export function aggregate(sessions, opts) {
     const uses = new Map();
     let edited = false;
     for (const e of s.events) {
+      if (!inWindow(e.ts, since)) continue;
       if (e.kind === 'tool_use') {
         uses.set(e.toolUseId, e);
         toolCalls[e.toolName] = (toolCalls[e.toolName] || 0) + 1;

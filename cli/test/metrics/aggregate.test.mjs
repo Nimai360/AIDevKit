@@ -41,3 +41,22 @@ test('sem dados → taxas 0', () => {
   assert.equal(e.totals.cacheHitRate, 0);
   assert.equal(e.rework.rate, 0);
 });
+
+test('since filtra uso e eventos por ts, não só o arquivo (bate com ccusage)', () => {
+  const old = '2026-11-01T10:00:00Z', neu = '2026-11-03T10:00:00Z';
+  const sess = {
+    sessionId: 's', project: 'p', isSubagent: false, skippedLines: 0,
+    usage: [
+      { key: 'a', ts: old, input: 100, output: 100, cacheRead: 100, cacheWrite: 100 },
+      { key: 'b', ts: neu, input: 1, output: 2, cacheRead: 3, cacheWrite: 4 },
+    ],
+    events: [
+      { kind: 'tool_use', ts: old, toolName: 'Read', toolUseId: 'x', input: {} },
+      { kind: 'tool_use', ts: neu, toolName: 'Bash', toolUseId: 'y', input: {} },
+    ],
+  };
+  const r = aggregate([sess], { groupBy: 'day', since: new Date('2026-11-02T00:00:00Z') });
+  assert.deepEqual({ ...r.totals, cacheHitRate: 0 }, { input: 1, output: 2, cacheRead: 3, cacheWrite: 4, cacheHitRate: 0 });
+  assert.deepEqual(r.toolCalls, { Bash: 1 });
+  assert.deepEqual(r.groups.map((g) => g.key), ['2026-11-03']);
+});
