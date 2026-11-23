@@ -213,7 +213,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 4: User Story 2 — Correção vira lição (P2)
 
-- [ ] T013 [US2] H11 lesson-nudge em `plugins/deviakit-core/hooks/lesson-nudge.mjs`
+- [x] T013 [US2] H11 lesson-nudge em `plugins/deviakit-core/hooks/lesson-nudge.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lesson-nudge.mjs`, `plugins/deviakit-core/hooks/lesson-nudge.test.mjs`; editar `plugins/deviakit-core/hooks/hooks.json` (só acrescentar a chave `UserPromptSubmit` de `contracts/hook-io.md`)
   - **Comportamento**: `lessonNudge.enabled === false` → allow; `prompt` começa com `/` → allow; `readChanged(home, sid).length === 0` → allow; `matchesCorrection(prompt, config.lessonNudge.correctionPatterns)` (T003) → `{decision:'context', text:'Correção detectada: ao terminar, aplicar skill `lesson-loop`'}`.
   - **DO_NOT_CHANGE**: `runtime.mjs` (saída `context` já existe); outras chaves do `hooks.json`.
