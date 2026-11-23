@@ -73,7 +73,7 @@
       `.deviakit` a 9 níveis acima → `null` (maxUp 8).
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/dossier.test.mjs`
 
-- [ ] T004 [P] Shim `bin/deviakit` e `kitRoot` no estado do install
+- [x] T004 [P] Shim `bin/deviakit` e `kitRoot` no estado do install
   - Ler: `research.md` D7.
   - **FILES**: `plugins/deviakit-core/bin/deviakit`, `cli/src/install/state.mjs`, `cli/src/install.mjs`,
     `cli/test/bin-shim.test.mjs`, (se necessário) 1 teste existente de estado que compare o objeto por deepEqual
