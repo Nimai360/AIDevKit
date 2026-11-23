@@ -26,6 +26,12 @@ node cli/bin/deviakit.mjs sync        # reaplica o manifest
 node cli/bin/deviakit.mjs metrics     # uso a partir de transcripts locais; nada sai da máquina
 ```
 
+Dentro do Claude Code (plugin `deviakit-core`):
+
+- `/deviakit-core:dk-lesson [o que deu errado]`: transforma a última correção em prevenção permanente (skill `lesson-loop`, registro em `.deviakit/lessons.md`).
+- `/deviakit-core:dk-metrics [--since 7d]`: tokens, cache, retrabalho e rodadas do verify-gate (`deviakit metrics`).
+- verify-gate: ao fim de cada turno em que a IA editou código, roda typecheck e testes do projeto e devolve o erro para ela corrigir antes de você ver (até 2 rodadas). Detalhes em `docs/components/verify-gate.md`.
+
 `uninstall` volta ao estado de antes do **primeiro** install (o primeiro backup), não ao do último. Edições feitas depois do install não se perdem: antes de restaurar, o uninstall copia o estado atual para `~/.claude/backups/pre-restore-<timestamp>/` e imprime esse caminho. Se algum passo do `claude` falhar (ex.: `claude` ausente), o uninstall sai com código 1, mantém `~/.claude/deviakit/install-state.json` só com o que ficou pendente, e rodar de novo repete apenas isso, sem refazer o restore.
 
 ## GEMINI_API_KEY (MCP llm-bridge)

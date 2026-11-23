@@ -10,8 +10,13 @@ Todos PreToolUse. Os `guard-*` sao fail-open (erro/timeout interno de 8 s -> sem
 | guard-read | PreToolUse `Read` | sim (deny) | 385 (med 173) | nao |
 | guard-throwaway | PreToolUse `Write` | pergunta (ask) | 494 (med 301) | nao |
 | referencia: `node -e 0` | - | - | 218 (med 138) | - |
+| H9 change-tracker | PostToolUse `Edit\|Write\|MultiEdit` | nao (registra o arquivo em `state/<sid>.changed`) | 93 (med 73) | sim |
+| H10 verify-gate | Stop | sim (`decision: block`, ate `maxRounds`; sem pendencias: nao-op) | 117 (med 83) | sim |
+| H11 lesson-nudge | UserPromptSubmit | nao (injeta 1 linha de contexto) | 95 (med 71) | sim |
 
 Medicao em 2026-11-18, Windows 11, Node 22.13, rtk 0.42.x, maquina nao ociosa (valores oscilam entre rodadas: p95 do guard-read ja deu 368 e 563). Metodo: 50 execucoes sequenciais por linha com `child_process.spawnSync`, tempo de parede por execucao, p95 = 48o valor ordenado. Guards: `node <hook>.mjs` com payload minimo no stdin. H1: `spawnSync("rtk", ["hook","claude"], { input: <payload Bash minimo> })`, 50 execucoes.
+
+Linhas H9/H10/H11 (Fase 3): medicao em 2026-11-23, mesmo metodo (50 execucoes sequenciais, `spawnSync`, p95 = 48o valor), payload minimo, `DEVIAKIT_HOME` temporario. Referencia `node -e 0` nessa rodada: p95 83 (med 52), entao os numeros nao sao comparaveis com as linhas da Fase 1. H10 medido sem pendencias (caminho comum: nenhum verificador roda); com pendencias o custo e o dos comandos do stack (ver `verify-gate.md`).
 
 Veredito: orçamento de 300 ms não é atingível por hook Node no Windows (node -e 0 p95 223 ms); desvio aceito na Fase 1; reavaliar na Fase 2 (opção: um único processo Node para os 4 guards por matcher). Re-medir em maquina ociosa.
 

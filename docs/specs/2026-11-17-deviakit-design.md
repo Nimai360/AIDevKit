@@ -300,16 +300,16 @@ Regras comuns a todos os hooks:
 | **H6** session-brief | SessionStart `startup\|resume\|clear\|compact` | Injeta ≤ 40 linhas: branch, `git status --short` resumido, `git diff --stat` (top 10), dossiê ativo (§7.3 S2: objetivo, próximos passos, pendências), idade do grafo vs HEAD, lições recentes do projeto (top 3 de `.deviakit/lessons.md`). Em `compact`: reinjeta o dossiê ativo | Não |
 | **H7** graph-refresh | PostToolUse `Edit\|Write\|MultiEdit` | Marca "sujo" em `.deviakit/state/graph-dirty`. Não roda graphify a cada edição | Não |
 | **H8** impact-brief | PreToolUse `Edit\|MultiEdit` (1ª edição por arquivo na sessão) | Monta resumo de impacto do arquivo (§7.4) e entrega à IA **antes** da edição. Mecanismo preferido: `additionalContext` no PreToolUse (**verificar suporte**). Fallback: `deny` na 1ª tentativa com o resumo no motivo; a 2ª tentativa passa. Estado por sessão em `~/.claude/deviakit/state/<session_id>.json` | Só no fallback, 1× por arquivo |
-| **H9** change-tracker | PostToolUse `Edit\|Write\|MultiEdit` | Acrescenta o arquivo a `state/<session_id>.changed` (usado por H10) | Não |
-| **H10** verify-gate | Stop | Se há arquivos alterados desde a última verificação: roda o **verificador do stack** (§8.2: typecheck + testes afetados), uma vez por turno, com timeout configurável (default 180 s). Falha → `decision: block` com saída resumida (≤ 30 linhas, só erros); a IA corrige no mesmo turno. Limite de **2 rodadas** por turno, depois libera com aviso (evita loop). Graph dirty → roda `graphify update .` em background | Sim (limitado) |
-| **H11** lesson-nudge | UserPromptSubmit | Heurística: prompt com sinal de correção ("não é isso", "errado", "de novo", "you broke", lista configurável pt/en) **após** a IA ter editado algo → injeta 1 linha: "Correção detectada: ao terminar, aplicar skill `lesson-loop`". Também incrementa o contador de retrabalho (§7.6) | Não |
+| **H9** change-tracker | PostToolUse `Edit\|Write\|MultiEdit` | Acrescenta o arquivo a `state/<session_id>.changed` (usado por H10 e H11). Só acrescenta, nunca trunca: H10 guarda o cursor de verificadas em `<session_id>.verify.json`. `session_id` fora de `^[A-Za-z0-9_-]{1,128}$` → nada é gravado (fail-open, log) | Não |
+| **H10** verify-gate | Stop | Se há arquivos alterados desde a última verificação: roda o **verificador do stack** (§8.2: typecheck + testes afetados), com orçamento `verifyGate.timeoutSec` (default 180 s, teto 570 s; `hooks.json` declara `timeout: 600` e o hook tem watchdog próprio de 590 s). Falha → `decision: block` com saída resumida (≤ 30 linhas, só erros); a IA corrige no mesmo turno. **Rodada**: o payload do Stop traz `stop_hook_active`; `!== true` inicia cadeia nova (rodada 0), cada falha incrementa, `round <= maxRounds` (2) bloqueia, acima disso libera com aviso (`systemMessage`) e as alterações seguem pendentes para o próximo turno; sem o campo, o contador persistido decide. Estouro de tempo → mata a árvore de processos, libera com aviso, não conta rodada. Cada execução com efeito grava em `hooks.log` `outcome` (`pass\|fail\|giveup\|timeout`) e `round`. Graph dirty → roda `graphify update .` em background (independe de `verifyGate.enabled`) | Sim (limitado) |
+| **H11** lesson-nudge | UserPromptSubmit | Heurística: prompt com sinal de correção ("não é isso", "errado", "de novo", "you broke", lista configurável pt/en) **após** a IA ter editado algo → injeta 1 linha: "Correção detectada: ao terminar, aplicar skill `lesson-loop`". Substring sem diferenciar maiúsculas; prompt que começa com `/` é ignorado. A linha `decision: 'context'` no `hooks.log` é o contador de retrabalho (§7.6) | Não |
 | **H12** dotnet-gdrive (opcional) | PreToolUse `Bash\|PowerShell` | `dotnet build/test` com cwd em caminho sincronizado (lista `guards.syncedPaths`, definida por máquina) sem `--artifacts-path` → nega com o comando corrigido | Sim |
 
 **Ordem de PreToolUse em Bash:** H12 → H3 → H1 (guards antes da reescrita).
 
 **Aceites dos hooks:**
 - Cada hook: testes cobrindo libera / bloqueia / fail-open (binário ausente, JSON inválido, timeout).
-- H10: com um teste falhando de propósito numa fixture de projeto, o Stop bloqueia com ≤ 30 linhas contendo o nome do teste; após a correção, libera; na 3ª falha seguida, libera com aviso.
+- H10: com um teste falhando de propósito numa fixture de projeto, o Stop bloqueia com ≤ 30 linhas contendo o nome do teste; após a correção, libera; na 3ª falha seguida (`maxRounds: 2`), libera com aviso.
 - H8: em fixture, a 1ª edição de `Foo.cs` recebe resumo com os chamadores corretos; a 2ª edição do mesmo arquivo na mesma sessão não recebe nada.
 - Latência p95: hooks Pre/Post ≤ 300 ms (exceto H8 com cache frio ≤ 1.5 s); H6 ≤ 1 s.
 
@@ -321,6 +321,8 @@ Finos: só chamam o CLI e formatam.
 - `/dk-dossier [nome]` → cria/ativa dossiê (skill S2)
 - `/dk-lesson` → skill `lesson-loop`
 - `/dk-metrics [--since 7d]` → `deviakit metrics`
+
+Os comandos vêm do plugin e são namespaced: o nome invocável é `/deviakit-core:dk-<nome>` (a forma curta `/dk-<nome>` só vale sem colisão). Arquivos em `plugins/deviakit-core/commands/`. `dk-metrics` roda `node "${CLAUDE_PLUGIN_ROOT}/../../cli/bin/deviakit.mjs" metrics $ARGUMENTS`, o que só funciona com o plugin carregado de marketplace local; em marketplace remoto o comando orienta rodar o CLI do clone.
 - `/dk-doctor` → `deviakit doctor`
 
 ### 7.3 Skills
@@ -332,7 +334,7 @@ Cada skill: `SKILL.md` com `description` de gatilho precisa, corpo ≤ 200 linha
 | S1 | `context-bootstrap` | "preparar projeto para IA", 1ª sessão sem `.deviakit/` | Gera **CLAUDE.md por módulo** (≤ 40 linhas cada: responsabilidade, entry points, dependências, invariantes, "não mexer", comandos de teste) e **memórias Serena de fluxo** (`flow-<nome>`: cadeia de símbolos ponta a ponta). Usa Graphify (`GRAPH_REPORT.md`, communities) + boundaries para decidir os módulos. Não inventa: invariante sem evidência no código/teste/doc é marcada `(a confirmar)` |
 | S2 | `feature-dossier` | iniciar/retomar feature, `/dk-dossier` | Mantém `.deviakit/dossiers/<feature>.md` com **só o estado vivo**: o objetivo e os requisitos ficam na spec do Spec Kit (link, não cópia). Contém decisões tomadas durante a implementação (com porquê), arquivos tocados, testes, premissas, pendências, próximo passo e tarefa atual do `tasks.md`. Grava `.deviakit/active-dossier`. Atualizado ao fim de cada etapa. É o que H6 reinjeta |
 | S3 | `impact-analysis` | antes de mudar assinatura, contrato, comportamento público ou código com > N chamadores | Roteiro: contrato (tipos, nulidade, exceções, efeitos, ordem) → chamadores (Serena + `deviakit impact`) → fronteiras (HTTP/DI/fila) → testes que cobrem → invariantes (memórias, lessons) → lista de riscos. Saída padronizada de ≤ 25 linhas |
-| S4 | `lesson-loop` | correção do usuário, H11, `/dk-lesson` | 1) causa raiz em 1 frase; 2) classifica (`falta-de-contexto`, `contrato-mal-entendido`, `api-errada`, `premissa-errada`, `regra-ignorada`, `requisito-ambíguo`); 3) escolhe **o lugar mais forte possível**: teste > regra de lint/arquitetura > hook > CLAUDE.md do módulo > memória Serena > `.deviakit/lessons.md`; 4) aplica; 5) registra em `.deviakit/lessons.md` (data, classe, onde foi aplicada). Lição global (vale para qualquer projeto) → propõe PR no DevIAKit (não aplica sozinho) |
+| S4 | `lesson-loop` | correção do usuário, H11, `/dk-lesson` | 1) causa raiz em 1 frase; 2) classifica (`falta-de-contexto`, `contrato-mal-entendido`, `api-errada`, `premissa-errada`, `regra-ignorada`, `requisito-ambíguo`); 3) escolhe **o lugar mais forte possível**: teste > regra de lint/arquitetura > hook > CLAUDE.md do módulo > memória Serena > `.deviakit/lessons.md`; 4) aplica; 5) registra em `.deviakit/lessons.md` no formato `## AAAA-MM-DD · <classe> · <título>` seguido de 3 bullets (`causa`, `aplicada em`, `escopo`; contrato em `specs/003-fase-3-feedback-licao/contracts/lessons-format.md`, parser único `hooks/lib/lessons.mjs`); mais nova no fim; se houver `graphify-out/` e a lição se liga a símbolos, grava também `graphify save-result --outcome corrected` (opcional, `lessons.md` segue a fonte). Lição global (vale para qualquer projeto) → propõe PR no DevIAKit (não aplica sozinho) |
 | S5 | `characterization-test` | refatorar/alterar código legado sem teste | Escreve testes que congelam o comportamento atual (golden/snapshot), confirma que passam, só então altera |
 | S6 | `assumptions-first` | antes de implementar em tarefa não trivial | Lista premissas verificáveis ("X nunca é nulo porque Y") e verifica cada uma com ferramenta (Serena/teste/schema). Premissa não verificada → pergunta ao usuário ou marca risco |
 | S7 | `code-navigation` | busca de código, "onde está", "quem chama", "como chega" | Tabela de roteamento (Serena / graphify path / ast-grep / deviakit flow / Explore subagent) + receitas de ast-grep por linguagem |
@@ -377,9 +379,9 @@ Lê `~/.claude/projects/**/*.jsonl` (transcripts locais; nada sai da máquina) e
 - tokens de entrada/saída/cache-read/cache-write (o mesmo que o ccusage; o ccusage serve de referência cruzada);
 - **taxa de cache hit** = cache_read / (input + cache_read + cache_write) — o write é o miss real; sem ele a taxa fica ~100% sempre (medido na Fase 0);
 - contagem de tool calls por tipo; `Read` sem offset em arquivo > 300 linhas; bytes devolvidos por `Bash`;
-- bloqueios dos guards (do `hooks.log`);
+- bloqueios dos guards (do `hooks.log`; lê `hooks.log.1` + `hooks.log`, para a rotação de 1 MiB não perder dado);
 - **taxa de retrabalho** = prompts com sinal de correção (mesma lista do H11) após edição ÷ prompts após edição;
-- rodadas do verify-gate (falhas pegas antes do usuário).
+- rodadas do verify-gate (falhas pegas antes do usuário): `verifyRounds = { runs, failures, fixedInTurn, giveUps, timeouts }` por `outcome` das linhas `hook: 'verify-gate'`; `fixedInTurn` = `pass` com `round >= 1`; `rework.nudges` = linhas `lesson-nudge` com `decision: 'context'`. A lista de correção é `lessonNudge.correctionPatterns`, a mesma função do H11.
 
 **Baseline:** `deviakit metrics --baseline` grava `~/.claude/deviakit/baseline.json`. Relatórios seguintes mostram o delta.
 
@@ -512,7 +514,7 @@ Saída padrão ≤ 25 linhas; `--json` para máquina. **CLI e não MCP** em prim
 - .NET: cobertura por teste (coverlet com coleta por teste, ou `dotnet-coverage` + filtro), mapeando teste → arquivos/métodos cobertos. Fallback heurístico: teste referencia símbolo (Serena/Roslyn) → mapeia.
 - TS: vitest/jest com cobertura por arquivo de teste.
 - Gerado no CI (caro) ou sob demanda (`deviakit index --tests`); o hook H10 usa para "testes afetados".
-- Sem testmap → H10 cai para: testes do projeto do arquivo alterado (.NET: projeto de teste que referencia o csproj; TS: `vitest related <files>`).
+- Sem testmap → H10 cai para: testes do projeto do arquivo alterado (.NET: projeto de teste que referencia o csproj; Node/TS: `scripts.test` do `package.json` ou runner local detectado — `vitest related <files>`, `jest --findRelatedTests`, `node --test` —, sempre pelo binário local, sem `npx` e sem shell). Verificador sem runner detectado → só typecheck.
 
 **Verificadores por stack (usados em H10):**
 
@@ -521,7 +523,7 @@ Saída padrão ≤ 25 linhas; `--json` para máquina. **CLI e não MCP** em prim
 | dotnet | `dotnet build <csproj afetado> -v q -clp:ErrorsOnly --artifacts-path <temp>` | `dotnet test <testproj> --filter <do testmap> --artifacts-path <temp> --logger "console;verbosity=minimal"` |
 | ts | `tsc --noEmit -p <tsconfig mais próximo>` (incremental) | `vitest related <arquivos> --run` / `jest --findRelatedTests` |
 
-Os comandos ficam no adapter, configuráveis em `.deviakit/config.json`.
+Os comandos ficam no verificador do stack (`hooks/lib/verifiers/`), configuráveis em `.deviakit/config.json` por `verifyGate.commands` (§9).
 
 ### 8.3 Documentos pesados → Markdown (`deviakit docs-ingest`)
 
@@ -557,7 +559,9 @@ Precedência: `.deviakit/config.json` (projeto) > `~/.claude/deviakit/config.jso
     "syncedPaths": []   // default vazio no repo público; cada máquina define o seu no config global local
   },
   "impactBrief": { "enabled": true, "mode": "additionalContext|denyOnce", "minCallers": 1 },
-  "verifyGate": { "enabled": true, "timeoutSec": 180, "maxRounds": 2 },
+  "verifyGate": { "enabled": true, "timeoutSec": 180, "maxRounds": 2,
+    "commands": {}   // { "<stack>": { "typecheck": [argv] | null, "tests": [argv] | null } }; {project} {files} {artifacts}; null desliga o passo
+  },
   "lessonNudge": { "enabled": true, "correctionPatterns": ["não é isso", "errado", "de novo", "não funcionou", "wrong", "broke"] },
   "sessionBrief": { "maxLines": 40 },
   "boundaries": {
@@ -602,7 +606,7 @@ Cada fase termina com `deviakit metrics` comparado ao baseline. Componente sem g
 - **Critério de medição (D13):** `initialContextTokens` = média, sobre sessões principais com ≥ 1 usage, de `input + cacheRead + cacheWrite` do 1º `usage` da sessão; queda ≥ 1500 tokens e `cacheHitRate` não pior que −0,01 (T026, manual).
 
 ### Fase 3 — Assertividade I (feedback + lição)
-- H9, H10 (verify-gate), H11, skills S4 `lesson-loop`, S6 `assumptions-first`, S5 `characterization-test`.
+- H9, H10 (verify-gate), H11, skills S4 `lesson-loop`, S6 `assumptions-first`, S5 `characterization-test`; comandos `/deviakit-core:dk-lesson` e `/deviakit-core:dk-metrics`; graphify fixado em 0.9.65 (`graphify update .` conferido).
 - **Aceite:** fixtures dos hooks passando; em 2 semanas de uso, a taxa de retrabalho cai vs baseline **ou** o relatório mostra erros pegos pelo verify-gate antes do usuário.
 
 ### Fase 4 — Contexto de sessão

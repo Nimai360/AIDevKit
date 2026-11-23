@@ -289,7 +289,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 7: Polish & Cross-Cutting
 
-- [ ] T018 Documentação: `docs/components/verify-gate.md`, `docs/components/hooks.md`, `README.md`
+- [x] T018 Documentação: `docs/components/verify-gate.md`, `docs/components/hooks.md`, `README.md`
   - **FILES**: criar `docs/components/verify-gate.md` (fluxo, contrato de verificador resumido com link para `specs/003-fase-3-feedback-licao/contracts/verifier.md`, config `verifyGate.*`, limitações: edição via shell não rastreada, `CLAUDE_PLUGIN_ROOT` em marketplace remoto); editar `docs/components/hooks.md` (só acrescentar linhas H9/H10/H11 na tabela com p95 medidos — mesmo método da Fase 1, 50 execuções, payload mínimo; H10 medido sem pendências) e `README.md` (só acrescentar `/deviakit-core:dk-lesson`, `/deviakit-core:dk-metrics` e uma linha sobre o verify-gate na lista de uso)
   - **DO_NOT_CHANGE**: linhas existentes da tabela de `hooks.md`; seções do README fora da lista de uso.
   - **ACCEPT**: `repo-hygiene.test.mjs` verde (sem caminho de usuário nos números medidos); `hooks.md` tem 3 linhas novas com valores numéricos de p95; `verify-gate.md` ≤ 80 linhas
@@ -358,3 +358,5 @@ Lote C: T007 → T008 ; depois T009 → T010 → {T011, T012} ; T013 após T010
 1. **MVP** = Phase 1 + Phase 2 + T009 + T010 (verify-gate Node). Validar SC-001 antes de seguir.
 2. T011/T012 (.NET, grafo) → T013–T015 (lição) → T016 (medição) → T017 → T018/T019.
 3. T020 começa logo que o MVP estiver instalado: os 14 dias correm em paralelo ao resto.
+
+**Converge (2026-11-23)**: FR-001..FR-017 e SC-001..SC-004 conferidos contra o código e os testes; nenhum trabalho não construído. SC-005 segue como T020 (manual).
