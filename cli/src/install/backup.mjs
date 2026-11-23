@@ -18,13 +18,38 @@ function sortKey(name) {
 }
 const cmpKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]);
 
-function moveDir(src, dst) {
+const LINK_AS_CONTENT = 'link copiado como conteúdo: sem permissão para criar symlink';
+
+// Copia a árvore; links aninhados viram links com o alvo literal (sem seguir: ciclo não dá ELOOP).
+// Sem permissão para criar symlink (EPERM/EACCES), aquele link é copiado pelo conteúdo e avisado.
+// opts.symlink e opts.onWarn: injeção para teste e para o relatório; default real.
+function copyTree(src, dst, { symlink = fs.symlinkSync, onWarn = () => {} } = {}) {
+  const root = path.resolve(src);
+  fs.cpSync(src, dst, {
+    recursive: true,
+    verbatimSymlinks: true,
+    filter(from, to) {
+      if (path.resolve(from) === root || !fs.lstatSync(from).isSymbolicLink()) return true;
+      const isDir = fs.statSync(from, { throwIfNoEntry: false })?.isDirectory() ?? false;
+      try {
+        symlink(fs.readlinkSync(from), to, isDir ? 'dir' : 'file');
+      } catch (e) {
+        if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e;
+        fs.cpSync(from, to, { recursive: true, dereference: true });
+        onWarn({ file: from, reason: LINK_AS_CONTENT });
+      }
+      return false;
+    },
+  });
+}
+
+function moveDir(src, dst, opts) {
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   try {
     fs.renameSync(src, dst);
   } catch (e) {
     if (e.code !== 'EXDEV') throw e;
-    fs.cpSync(src, dst, { recursive: true });
+    copyTree(src, dst, opts);
     fs.rmSync(src, { recursive: true, force: true });
   }
 }
@@ -44,7 +69,7 @@ function makeBackupDir(root, prefix, now) {
 }
 
 // Copia ITEMS + mcpServers para dir; devolve o manifest (já gravado, sem skills).
-function snapshot(home, dir, now, cjData) {
+function snapshot(home, dir, now, cjData, opts) {
   const claude = path.join(home, '.claude');
   const manifest = {
     createdAt: now.toISOString(), existed: [], missing: [], mcpServers: 'no-file', skillsMoved: [],
@@ -52,8 +77,9 @@ function snapshot(home, dir, now, cjData) {
   for (const rel of ITEMS) {
     const src = path.join(claude, rel);
     if (fs.existsSync(src)) {
-      // dereference: item que é symlink entra no backup pelo conteúdo, não pelo link.
-      fs.cpSync(src, path.join(dir, 'files', rel), { recursive: true, dereference: true });
+      // Item de topo que é symlink entra no backup pelo conteúdo do alvo; links aninhados ficam links.
+      const real = fs.lstatSync(src).isSymbolicLink() ? fs.realpathSync.native(src) : src;
+      copyTree(real, path.join(dir, 'files', rel), opts);
       manifest.existed.push(rel);
     } else {
       manifest.missing.push(rel);
@@ -72,9 +98,12 @@ function snapshot(home, dir, now, cjData) {
   return manifest;
 }
 
-export function createBackup(home, { skills = [], now = new Date() } = {}) {
+// Nome de skill é um único segmento: sem separador, sem '.'/'..' (não escapa de skills/).
+const validSkill = (s) => typeof s === 'string' && s !== '' && s !== '.' && s !== '..' && !/[\\/]/.test(s);
+
+export function createBackup(home, { skills = [], now = new Date(), ...opts } = {}) {
   for (const s of skills) {
-    if (!s || s === '.' || s === '..' || /[\\/]/.test(s)) throw new Error(`nome de skill inválido: ${s}`);
+    if (!validSkill(s)) throw new Error(`nome de skill inválido: ${s}`);
   }
   const claude = path.join(home, '.claude');
   const cj = path.join(home, '.claude.json');
@@ -82,11 +111,11 @@ export function createBackup(home, { skills = [], now = new Date() } = {}) {
   const cjData = fs.existsSync(cj) ? readJsonPreserving(cj).data : undefined;
 
   const dir = makeBackupDir(path.join(claude, 'backups'), PREFIX, now);
-  const manifest = snapshot(home, dir, now, cjData);
+  const manifest = snapshot(home, dir, now, cjData, opts);
   for (const s of skills) {
     const src = path.join(claude, 'skills', s);
     if (!fs.existsSync(src)) continue;
-    moveDir(src, path.join(dir, 'skills', s));
+    moveDir(src, path.join(dir, 'skills', s), opts);
     manifest.skillsMoved.push(s);
     fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n'); // crash no meio não perde o rastro
   }
@@ -121,26 +150,39 @@ function listBackups(home, corrupt = []) {
     a.man.createdAt < b.man.createdAt ? -1 : a.man.createdAt > b.man.createdAt ? 1 : cmpKey(sortKey(a.name), sortKey(b.name)));
 }
 
-export function restoreLatest(home) {
+export function restoreLatest(home, opts) {
   const all = listBackups(home);
-  return all.length ? restoreBackup(home, all.at(-1).dir) : null;
+  return all.length ? restoreBackup(home, all.at(-1).dir, opts) : null;
 }
 
-export function restoreBackup(home, dir) {
+// opts: { symlink, onWarn } — ver copyTree.
+export function restoreBackup(home, dir, opts = {}) {
   const claude = path.join(home, '.claude');
   dir = path.resolve(dir);
   const man = readManifest(path.join(dir, 'manifest.json'));
 
+  // 1) VALIDAÇÃO: tudo antes de tocar em qualquer coisa.
+  // Manifest adulterado não pode apontar restore/remoção para fora de ~/.claude: só ITEMS e skills de um segmento.
+  const badManifest = (file, what) => new Error(`manifest inválido: ${file}: ${what}`);
+  const mfFile = path.join(dir, 'manifest.json');
+  for (const key of ['existed', 'missing']) {
+    for (const rel of man[key]) if (!ITEMS.includes(rel)) throw badManifest(mfFile, `${key} contém "${rel}" fora dos itens do kit`);
+  }
+
   // Skills: união de dir e backups posteriores (createdAt >=), cada uma do backup mais antigo que a guarda.
   const skillSrc = new Map();
   const corrupt = [];
+  const addSkills = (bdir, list) => {
+    for (const s of list) {
+      if (!validSkill(s)) throw badManifest(path.join(bdir, 'manifest.json'), `skillsMoved contém "${s}" inválido`);
+      if (!skillSrc.has(s)) skillSrc.set(s, path.join(bdir, 'skills', s));
+    }
+  };
   for (const b of listBackups(home, corrupt)) {
-    if (b.man.createdAt < man.createdAt) continue;
-    for (const s of b.man.skillsMoved) if (!skillSrc.has(s)) skillSrc.set(s, path.join(b.dir, 'skills', s));
+    if (b.man.createdAt >= man.createdAt) addSkills(b.dir, b.man.skillsMoved);
   }
-  for (const s of man.skillsMoved) if (!skillSrc.has(s)) skillSrc.set(s, path.join(dir, 'skills', s));
+  addSkills(dir, man.skillsMoved);
 
-  // 1) VALIDAÇÃO: tudo antes de tocar em qualquer coisa.
   for (const rel of man.existed) {
     if (!fs.existsSync(path.join(dir, 'files', rel))) throw new Error(`backup corrompido: falta files/${rel} em ${dir}`);
   }
@@ -162,14 +204,14 @@ export function restoreBackup(home, dir) {
 
   // 2) snapshot do estado atual (rede de segurança)
   const preRestoreDir = makeBackupDir(path.join(claude, 'backups'), PRE_PREFIX, new Date());
-  snapshot(home, preRestoreDir, new Date(), cjState ? cjState.data : undefined);
+  snapshot(home, preRestoreDir, new Date(), cjState ? cjState.data : undefined, opts);
 
   const restored = [];
   const failed = [];
 
   // 3) MUTAÇÃO
   for (const rel of man.existed) {
-    restoreItem(path.join(dir, 'files', rel), path.join(claude, rel));
+    restoreItem(path.join(dir, 'files', rel), path.join(claude, rel), opts);
     restored.push(rel);
   }
   for (const rel of man.missing) {
@@ -196,13 +238,19 @@ export function restoreBackup(home, dir) {
   for (const [s, src] of skillSrc) {
     const item = `skills/${s}`;
     const dst = path.join(claude, 'skills', s);
+    // Marca gravada no backup após mover a skill de volta: só ela prova que dst veio deste backup.
+    const mark = path.join(path.dirname(path.dirname(src)), 'restored-skills', s);
     try {
-      if (!fs.existsSync(src)) {
+      if (!fs.existsSync(src) && fs.existsSync(dst) && fs.existsSync(mark)) {
+        restored.push(item); // já movida de volta por um restore anterior
+      } else if (!fs.existsSync(src)) {
         failed.push({ item, reason: `origem ${src} não existe; nada restaurado` });
       } else if (fs.existsSync(dst)) {
         failed.push({ item, reason: `${dst} já existe e não foi sobrescrito; o backup permanece em ${src}` });
       } else {
-        moveDir(src, dst);
+        moveDir(src, dst, opts);
+        fs.mkdirSync(path.dirname(mark), { recursive: true });
+        fs.writeFileSync(mark, `${dst}\n`);
         restored.push(item);
       }
     } catch (e) {
@@ -215,7 +263,7 @@ export function restoreBackup(home, dir) {
 // Symlink do usuário é preservado: arquivo é regravado através do link (writeAtomic segue o link,
 // e o destino nunca fica ausente se a escrita falhar); diretório-link tem o conteúdo do ALVO
 // trocado pelo do backup. Fora isso, destino de tipo diferente do backup é substituído.
-function restoreItem(src, dst) {
+function restoreItem(src, dst, opts) {
   let lst = null;
   try { lst = fs.lstatSync(dst); } catch (e) { if (e.code !== 'ENOENT') throw e; }
   let target = dst;
@@ -226,11 +274,11 @@ function restoreItem(src, dst) {
   if (fs.statSync(src).isDirectory()) {
     if (tst?.isDirectory() && target !== dst) {
       for (const e of fs.readdirSync(target)) fs.rmSync(path.join(target, e), { recursive: true, force: true });
-      fs.cpSync(src, target, { recursive: true });
+      copyTree(src, target, opts);
       return;
     }
     fs.rmSync(dst, { recursive: true, force: true });
-    fs.cpSync(src, dst, { recursive: true });
+    copyTree(src, dst, opts);
     return;
   }
   if (!target || tst?.isDirectory()) {

@@ -275,3 +275,150 @@ test('manifest corrompido no backup restaurado -> erro cita o arquivo', () => {
   fs.writeFileSync(bad, '{ corrompido');
   assert.throws(() => restoreBackup(home, dir), (e) => e.message.includes(bad));
 });
+
+// Cria symlink; sem privilégio (EPERM/EACCES) o teste é pulado.
+function symlinkOrSkip(t, target, link, type) {
+  try { fs.symlinkSync(target, link, type); return true; } catch (e) {
+    if (e.code === 'EPERM' || e.code === 'EACCES') { t.skip('symlink não permitido'); return false; }
+    throw e;
+  }
+}
+
+test('backup: link aninhado em output-styles/ vira link no backup e volta como link', (t) => {
+  const home = mkHome();
+  seed(home);
+  const styles = path.join(home, '.claude', 'output-styles');
+  const link = path.join(styles, 'link.md');
+  if (!symlinkOrSkip(t, 'x.md', link, 'file')) return;
+  const dir = createBackup(home, { skills: [] });
+  const inBackup = path.join(dir, 'files', 'output-styles', 'link.md');
+  assert.ok(fs.lstatSync(inBackup).isSymbolicLink(), 'link aninhado guardado como link');
+  assert.equal(fs.readlinkSync(inBackup), 'x.md', 'alvo do link guardado sem resolver');
+  fs.rmSync(link);
+  put(link, 'virou arquivo');
+  restoreLatest(home);
+  assert.ok(fs.lstatSync(link).isSymbolicLink(), 'volta como link');
+  assert.equal(fs.readlinkSync(link), 'x.md');
+  assert.equal(fs.readFileSync(link, 'utf8'), 'style');
+});
+
+test('backup: link cíclico aninhado não lança ELOOP', (t) => {
+  const home = mkHome();
+  seed(home);
+  const styles = path.join(home, '.claude', 'output-styles');
+  const loop = path.join(styles, 'loop');
+  if (!symlinkOrSkip(t, '.', loop, 'dir')) return;
+  const dir = createBackup(home, { skills: [] });
+  assert.ok(fs.lstatSync(path.join(dir, 'files', 'output-styles', 'loop')).isSymbolicLink());
+  fs.rmSync(loop);
+  const r = restoreLatest(home);
+  assert.ok(r.restored.includes('output-styles'));
+  assert.ok(fs.lstatSync(loop).isSymbolicLink(), 'link cíclico restaurado como link');
+  assert.equal(fs.readlinkSync(loop), '.');
+});
+
+test('backup: item de topo symlink continua copiado pelo conteúdo', (t) => {
+  const home = mkHome();
+  seed(home);
+  const c = path.join(home, '.claude');
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-backup-top-'));
+  put(path.join(outside, 'CLAUDE.md'), '# Acme real\n');
+  fs.rmSync(path.join(c, 'CLAUDE.md'));
+  if (!symlinkOrSkip(t, path.join(outside, 'CLAUDE.md'), path.join(c, 'CLAUDE.md'), 'file')) return;
+  const dir = createBackup(home, { skills: [] });
+  const f = path.join(dir, 'files', 'CLAUDE.md');
+  assert.ok(!fs.lstatSync(f).isSymbolicLink(), 'topo guardado pelo conteúdo');
+  assert.equal(fs.readFileSync(f, 'utf8'), '# Acme real\n');
+});
+
+test('restore: skill já restaurada (dst existe, src ausente) conta como restaurada', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home, { skills: ['acme-skill'] });
+  const first = restoreBackup(home, dir);
+  assert.ok(first.restored.includes('skills/acme-skill'));
+  const again = restoreBackup(home, dir);
+  assert.deepEqual(again.failed, []);
+  assert.ok(again.restored.includes('skills/acme-skill'));
+  assert.equal(fs.readFileSync(path.join(home, '.claude', 'skills', 'acme-skill', 'SKILL.md'), 'utf8'), 'skill body');
+});
+
+test('restore: dst existe e src presente continua em failed', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home, { skills: ['acme-skill'] });
+  put(path.join(home, '.claude', 'skills', 'acme-skill', 'SKILL.md'), 'recriada');
+  const r = restoreBackup(home, dir);
+  assert.deepEqual(r.failed.map((f) => f.item), ['skills/acme-skill']);
+  assert.match(r.failed[0].reason, /já existe/);
+  assert.ok(fs.existsSync(path.join(dir, 'skills', 'acme-skill', 'SKILL.md')), 'backup da skill preservado');
+  assert.equal(fs.readFileSync(path.join(home, '.claude', 'skills', 'acme-skill', 'SKILL.md'), 'utf8'), 'recriada');
+});
+
+// Windows sem Developer Mode: criar symlink lança EPERM. Injetado pelo parâmetro de produção `symlink`.
+const noSymlink = () => { throw Object.assign(new Error('operation not permitted'), { code: 'EPERM' }); };
+
+test('backup: sem permissão para symlink, link aninhado é copiado pelo conteúdo com aviso', (t) => {
+  const home = mkHome();
+  seed(home);
+  const link = path.join(home, '.claude', 'output-styles', 'link.md');
+  if (!symlinkOrSkip(t, 'x.md', link, 'file')) return;
+  const warns = [];
+  const dir = createBackup(home, { skills: [], symlink: noSymlink, onWarn: (w) => warns.push(w) });
+  const inBackup = path.join(dir, 'files', 'output-styles', 'link.md');
+  assert.ok(!fs.lstatSync(inBackup).isSymbolicLink());
+  assert.equal(fs.readFileSync(inBackup, 'utf8'), 'style');
+  assert.deepEqual(warns, [{ file: link, reason: 'link copiado como conteúdo: sem permissão para criar symlink' }]);
+});
+
+test('restore: sem permissão para symlink, link aninhado volta como conteúdo com aviso', (t) => {
+  const home = mkHome();
+  seed(home);
+  const link = path.join(home, '.claude', 'output-styles', 'link.md');
+  if (!symlinkOrSkip(t, 'x.md', link, 'file')) return;
+  const dir = createBackup(home, { skills: [] });
+  fs.rmSync(link);
+  const warns = [];
+  const r = restoreBackup(home, dir, { symlink: noSymlink, onWarn: (w) => warns.push(w) });
+  assert.ok(r.restored.includes('output-styles'));
+  assert.ok(!fs.lstatSync(link).isSymbolicLink());
+  assert.equal(fs.readFileSync(link, 'utf8'), 'style');
+  const backupLink = path.join(dir, 'files', 'output-styles', 'link.md');
+  assert.ok(warns.some((w) => w.file === backupLink && w.reason === 'link copiado como conteúdo: sem permissão para criar symlink'),
+    JSON.stringify(warns));
+});
+
+// Manifest adulterado: rel/skill fora de ~/.claude é rejeitado antes de qualquer escrita.
+for (const [field, value] of [['existed', '../acme-out.txt'], ['missing', '../acme-out.txt'], ['skillsMoved', '../../acme-out.txt']]) {
+  test(`restore: manifest com ${field} "${value}" é rejeitado sem escrever nada`, () => {
+    const home = mkHome();
+    seed(home);
+    const dir = createBackup(home, { skills: [] });
+    const out = path.join(home, 'acme-out.txt');
+    put(out, 'original');
+    put(path.join(dir, 'acme-out.txt'), 'adulterado'); // files/../acme-out.txt
+    put(path.join(dir, 'skills', '..', '..', 'acme-out.txt'), 'adulterado');
+    const mf = path.join(dir, 'manifest.json');
+    const man = JSON.parse(fs.readFileSync(mf, 'utf8'));
+    man[field].push(value);
+    fs.writeFileSync(mf, JSON.stringify(man));
+    const before = hashTree(home);
+    assert.throws(() => restoreBackup(home, dir), (e) => e.message.includes(mf) && e.message.includes(value));
+    assert.equal(fs.readFileSync(out, 'utf8'), 'original');
+    assert.deepEqual(hashTree(home), before);
+    assert.ok(!fs.readdirSync(path.join(home, '.claude', 'backups')).some((n) => n.startsWith('pre-restore-')), 'sem pre-restore');
+  });
+}
+
+// Hipótese: "src ausente + dst presente" só prova restore anterior se este restore deixou a marca.
+// Contra-exemplo: backup da skill perdido e o usuário criou outra skill com o mesmo nome -> não é restauração.
+test('restore: src ausente sem marca de restore anterior + dst do usuário continua em failed', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home, { skills: ['acme-skill'] });
+  fs.rmSync(path.join(dir, 'skills', 'acme-skill'), { recursive: true });
+  put(path.join(home, '.claude', 'skills', 'acme-skill', 'SKILL.md'), 'outra skill do usuário');
+  const r = restoreBackup(home, dir);
+  assert.deepEqual(r.failed.map((f) => f.item), ['skills/acme-skill']);
+  assert.ok(!r.restored.includes('skills/acme-skill'));
+});
