@@ -222,7 +222,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
   - **ACCEPT**: Q1 marcada ~~resolvida~~ com a decisão D1 e fonte; Q6 com versão `1.4.3` e nomes `/speckit-*` verificados; §6.1: tabela de roteamento "até 6 linhas (hoje 3; D5)" e destino do bloco "G:\ Drive" = skill genérica + H12; §6.2: nota `name: terse`/case-sensitive; §6.3: orçamento de latência D3; §8.1: nota "regra DI corrigida na Fase 2 (skill `code-navigation`)"; §11 Fase 2: critério de medição = `initialContextTokens` (D13)
   - **VALIDATE**: `node --test cli/test/repo-hygiene.test.mjs`
 
-- [ ] T024 Regressão completa e inspeção do diff
+- [x] T024 Regressão completa e inspeção do diff
   - **FILES**: nenhum (só leitura/execução)
   - **ACCEPT**: `npm test` verde (saída em mãos); `git diff --stat` contra `FILES` de todas as tarefas: nenhum arquivo fora da união; `git status` sem arquivos soltos; `home/CLAUDE.md` <= 6144 bytes; nenhuma menção a conta/launcher/`G:\` em `home/`, `plugins/`, `docs/`; `node cli/bin/deviakit.mjs install --dry-run --home <tmp>` sai 0 e lista `output-styles/terse.md` e `statusline/statusline.mjs` entre os arquivos copiados
   - **VALIDATE**: `npm test`; `node cli/bin/deviakit.mjs install --dry-run --home "$TEMP/acme-home"`
