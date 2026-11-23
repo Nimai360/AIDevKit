@@ -181,7 +181,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - `doctor: máquina pós-install do teste → todos ✓ incluindo os 2 novos`
   - **VALIDATE**: `node --test cli/test/doctor.test.mjs cli/test/install/e2e.test.mjs`
 
-- [ ] T019 [P] CI e higiene (minors do ledger T18)
+- [x] T019 [P] CI e higiene (minors do ledger T18)
   - **FILES**: editar `.github/workflows/ci.yml`, `cli/test/repo-hygiene.test.mjs`, `README.md` (apenas a linha do `<owner>`, e só se `git remote get-url origin` existir; senão não tocar)
   - **DO_NOT_CHANGE**: regras de higiene existentes (caminho de usuário, `/home/x/`, e-mail com exceção `noreply@` no início do endereço — REJEITADO ampliar, `research.md`); pins por SHA das actions; job `gitleaks`; matriz win+ubuntu x node 20/22
   - **ACCEPT**:
