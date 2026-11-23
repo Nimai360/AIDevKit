@@ -216,9 +216,9 @@ Após cada edição de código num projeto com `.deviakit/`, H7 grava `.deviakit
 
 - Fases 0–1 prontas; `makeReporter`, `runCommand`, `readJsonPreserving`/`writeJsonPreserving`,
   `createRunner` e o `doctor` existem como no repositório hoje.
-- A Fase 3 grava `.deviakit/lessons.md` no formato de seu `contracts/lessons-format.md` (cabeçalhos `## data · classe · título`); se mudar, só o parser de H6 (T005) muda.
+- A Fase 3 grava `.deviakit/lessons.md` no formato de seu `contracts/lessons-format.md` (cabeçalhos `## data · classe · título`) e é dona do parser (`hooks/lib/lessons.mjs`); H6 só o importa.
 - A Fase 2 lê `.deviakit/active-dossier` conforme `contracts/active-dossier.md`; a Fase 4 só garante o
   contrato.
 - Adapters `deviakit-dotnet|ts` nascem na Fase 5; até lá o passo `plugins` avisa e não grava.
-- Ferramentas locais verificadas em 2026-11-23: Claude Code 2.1.306, serena 2.0.0.dev0 (manifest fixa
-  `1.6.2.dev0` como mínimo), graphify 0.9.65 (manifest `0.9.63` como mínimo), node ≥ 20.
+- Ferramentas locais verificadas em 2026-11-23: Claude Code 2.1.306, serena 2.0.0.dev0 (o pin do manifest
+  `1.6.2.dev0` é corrigido em T023), graphify 0.9.65 (pin fixado pela Fase 3 T021), node ≥ 20.

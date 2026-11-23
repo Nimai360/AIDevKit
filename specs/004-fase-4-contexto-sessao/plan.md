@@ -116,7 +116,7 @@ arquivo. Parser/template de dossiê no plugin (hook não importa de `cli/`).
 
 | Arquivo | O que a Fase 4 muda | Conflito provável com |
 |---|---|---|
-| `plugins/deviakit-core/hooks/hooks.json` | + `SessionStart` (H6), + `PostToolUse` com matcher `Edit\|Write\|MultiEdit` (H7) | Fase 3 (H9 também em PostToolUse; H10 em Stop). Mesclar como entradas separadas no array |
+| `plugins/deviakit-core/hooks/hooks.json` | + `SessionStart` (H6), + `PostToolUse` com matcher `Edit\|Write\|MultiEdit` (H7) | Fase 3 (H9 também em PostToolUse; H10 em Stop; H11 em UserPromptSubmit) — **já presentes** quando esta fase roda (ordem 3 → 4): acrescentar como itens separados do mesmo array, sem tocar nos da Fase 3 |
 | `cli/bin/deviakit.mjs` | `COMMANDS` += `init`, `dossier` | Fases 5/7 (index/flow/…) — linha única |
 | `cli/schema/config.schema.json` + `hooks/lib/config.mjs` | `dossier.versioned`, `sessionBrief.compactDossierMaxLines` | Fases 3/5/7 (novas seções) — chaves distintas |
 | `cli/src/doctor/checks.mjs` | + 1 linha `checks.push(...await projectChecks(ctx))` | Fase 6 (checks de ferramentas) |
@@ -124,7 +124,7 @@ arquivo. Parser/template de dossiê no plugin (hook não importa de `cli/`).
 | `cli/src/lib/exec.mjs`, `cli/test/helpers/fake-runner.mjs` | opção `cwd` (retrocompatível) | — |
 | `cli/src/install.mjs`, `cli/src/install/state.mjs` | `kitRoot` no estado | — |
 
-`deviakit.manifest.json` **não** muda nesta fase.
+`deviakit.manifest.json` muda **só** no pin do serena (T023). O pin do graphify (0.9.65) é da Fase 3 T021: aqui só se consome.
 
 ## Ordem e dependências
 

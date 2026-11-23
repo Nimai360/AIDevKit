@@ -16,7 +16,10 @@ Fonte: doc oficial `code.claude.com/docs/en/hooks` (lida em 2026-11-23, Claude C
 ]
 ```
 
-A entrada `PreToolUse` existente não muda. H7 (Fase 4) acrescenta seu próprio item em `PostToolUse`.
+As entradas `PreToolUse` existentes (Fase 1 + H12 da Fase 2) não mudam; Fases 4/5 também só acrescentam.
+H7 (Fase 4) acrescenta seu próprio item em `PostToolUse` (array separado do H9: não substituir). Os testes
+de `hooks.json` verificam **inclusão** das entradas que a fase dona acrescentou e das anteriores, nunca
+igualdade do array inteiro (as fases seguintes acrescentam mais).
 
 ## H9 change-tracker (PostToolUse)
 

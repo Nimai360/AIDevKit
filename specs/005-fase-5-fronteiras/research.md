@@ -39,9 +39,9 @@ atingido pelo `deny`. Portanto:
 
 ## D2 — Versão do graphify
 
-Manifest fixa `0.9.63`; instalado `0.9.65`. As sondas abaixo rodaram em 0.9.65.
-**Decisão:** fixar `0.9.65` no manifest (tarefa T030), **depois** que o teste de contrato
-(T012) passar nesta versão. Formato observado do `graph.json` em 0.9.65: chaves
+Manifest fixava `0.9.63`; instalado `0.9.65`. As sondas abaixo rodaram em 0.9.65.
+**Decisão:** o pin `0.9.65` no manifest é da **Fase 3 T021** (primeira fase que precisa dele: `graphify update .`
+no H10); aqui o teste de contrato (T011) falha se `graphify --version` ≠ 0.9.65 e a tarefa T029 só confere o pin. Formato observado do `graph.json` em 0.9.65: chaves
 `directed (false), multigraph (false), graph, nodes, links, hyperedges`; nó tem `id, label,
 norm_label, source_file, source_location ("L12"), file_type, community, _origin ("ast")`;
 link tem `source, target, relation, context, confidence (EXTRACTED|INFERRED),
@@ -255,3 +255,20 @@ neles para testmap. O impact-brief só **lê** `.deviakit/testmap.json` se exist
    `adapters/<lang>/adapter.json` (D10).
 6. §5.2: Roslyn 5.6.0 (net8.0) e ts-morph 28.0.0 (D7, D8).
 7. §3: `adapters/dotnet` sem testmap (D21; testmap em `cli/src/testmap/stacks/`, Fase 7).
+
+## Reconciliação entre fases (2026-11-23)
+
+Análise cruzada das Fases 3–7 (Fase 2 fixa; ordem 3 → 4 → 5 → 6 → 7). Correções nesta fase:
+
+- **Estado do H8**: o contrato assumia um JSON de sessão compartilhado com chaves por fase; a Fase 3 grava arquivos separados
+  (`<sid>.changed`, `<sid>.verify.json`). O H8 passa a usar `<sid>.impact.json` e `validSessionId` da Fase 3 (sid hostil → libera,
+  em vez de sanitizar). `data-model.md` §5, `h8-hook.md`, `spec.md` e T024 atualizados.
+- **Pin do graphify**: dono é a Fase 3 T021; T029 virou conferência (sem editar o manifest); plan e spec ajustados.
+- **`lessons.md`**: o brief usa o parser da Fase 3 (`parseLessonEntries`/`lessonsMentioning`/`formatLesson`); o exemplo do data-model e o
+  ACCEPT de T022 deixaram de supor "linha citando o arquivo". `fmtAge` vem da Fase 4. `testmap` não é lido aqui (a Fase 7 T018 o faz).
+- **Nome `buildBrief`/`formatBrief`** → `buildImpactBrief`/`formatImpactBrief` (a Fase 4 já exporta `buildBrief` de `session-brief.mjs`; evita
+  confusão entre os dois briefs).
+- **Roteamento**: nova T033 acrescenta a linha `deviakit flow` à tabela da skill `code-navigation` (Fase 2) e do `home/CLAUDE.md` (3–6 linhas).
+- **`hooks.json`, marketplace**: testes por inclusão (a Fase 6 acrescenta `deviakit-db`; Fases 2–4 acrescentam hooks).
+- **`tests-for` reservado**: a Fase 7 T012 remove o caso de `acceptance.test.mjs` junto com a entrada de `RESERVED`.
+- **Skill S3 e comandos**: higiene via `cli/test/helpers/privacy.mjs` (Fase 3 T015), pois `skills.test.mjs` não cobre S3.

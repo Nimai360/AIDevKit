@@ -44,7 +44,7 @@ padrão, `dossier.versioned` para versionar".
   escreve em `~/.claude.json` (global), contra a spec (§7.5: Serena é por projeto) e fora da
   idempotência do `.mcp.json` versionável.
 
-**Risco**: o manifest fixa serena `1.6.2.dev0` (mínimo, comparação `>=`); a máquina tem `2.0.0.dev0`.
+**Risco**: o manifest fixa serena `1.6.2.dev0` (mínimo, comparação `>=`); a máquina tem `2.0.0.dev0` (resolvido por T023: pin corrigido; ver "Reconciliação").
 `--project-from-cwd` e `claude-code` podem não existir em 1.x. Mitigação: o passo `serena` roda
 `serena start-mcp-server --help` (read-only) e só grava a entrada se a saída contém
 `--project-from-cwd`; senão ⚠ com instrução. Teste com saída gravada.
@@ -187,3 +187,19 @@ dentro da raiz do projeto marcam; `.md` não muda o grafo `--code-only`.
   de repositório é decisão do usuário; o relatório lembra que o Claude Code vai perguntar.
 - Não desligamos MCPs por projeto (higiene §7.5): Q4 é da Fase 6.
 - Não rodamos `graphify cluster-only` (gera GRAPH_REPORT.md): é passo manual sugerido.
+
+## Reconciliação entre fases (2026-11-23)
+
+Análise cruzada das Fases 3–7 (Fase 2 fixa; ordem de implementação 3 → 4 → 5 → 6 → 7). Correções que afetam esta fase:
+
+- **Registro de passos do `init`**: tabela de ordens ganhou `47 mcp-hygiene` e `48 db-plugin` (Fase 6), sem colisão com 45/46/70.
+  Passos podem declarar flags booleanas (`flags = ['with-db']`) sem editar `init.mjs` (T009).
+- **Parser de `lessons.md`**: dono é a Fase 3 (`hooks/lib/lessons.mjs`, T022); `parseLessons` (T005) só compõe as funções dela.
+  Removida linha duplicada/obsoleta do ACCEPT de T005 (formato antigo "itens datados").
+- **`findProjectRoot`**: definida na Fase 3 (T012); `dossier.mjs` a re-exporta (T003); H7 e H10 apontam para o mesmo `.deviakit/`.
+- **`hooks.json`**: testes passam a verificar **inclusão** por entrada (T006/T007/T021) em vez de "PreToolUse idêntico ao da
+  Fase 1": a Fase 2 já adicionou H12, a Fase 3 H9/H10/H11 e a Fase 5 adicionará H8.
+- **Pins**: graphify 0.9.65 é da Fase 3 T021 (consumido aqui). **Serena**: o pin `1.6.2.dev0` não existe no PyPI; T023 o corrige
+  com a menor evidência necessária (flag `--project-from-cwd` + contexto `claude-code`). Item que pode exigir decisão do usuário
+  se 2.0.0/2.1.0 não tiverem a flag.
+- **`cwd` do runner**: é desta fase (T001); a Fase 6 deixa de reimplementá-lo.

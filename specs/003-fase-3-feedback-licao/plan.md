@@ -18,7 +18,7 @@ slash (`/dk-lesson`, `/dk-metrics`). Decisões em [research.md](./research.md); 
 
 **Primary Dependencies**: nenhuma npm (stdlib). Ferramentas externas chamadas, não instaladas:
 `dotnet` (SDK ≥ 8; fixture com `Microsoft.NET.Test.Sdk 17.14.1`, `xunit 2.9.3`,
-`xunit.runner.visualstudio 3.1.4`), `graphify` 0.9.63+ (`update .`), e no projeto do usuário
+`xunit.runner.visualstudio 3.1.4`), `graphify` 0.9.65 (`update .`; pin fixado em T021), e no projeto do usuário
 `typescript`/`vitest`/`jest` locais quando existirem (versão do projeto, não fixada pelo kit).
 
 **Storage**: arquivos em `~/.claude/deviakit/state/` e `logs/hooks.log`; `.deviakit/lessons.md` e
@@ -84,7 +84,8 @@ plugins/deviakit-core/
 │   │   ├── config.mjs (+.test.mjs)      # DEFAULTS.verifyGate.commands (compartilhado)
 │   │   ├── session-state.mjs (+.test.mjs)
 │   │   ├── correction.mjs (+.test.mjs)
-│   │   ├── graph-refresh.mjs (+.test.mjs)
+│   │   ├── graph-refresh.mjs (+.test.mjs)   # + findProjectRoot (reusado pela Fase 4)
+│   │   ├── lessons.mjs (+.test.mjs)         # parser único de lessons.md (Fases 4/5 importam)
 │   │   └── verifiers/{index,run,node,dotnet}.mjs (+.test.mjs cada)
 │   └── fixtures/
 │       ├── hook-fixture.mjs             # +modos block/allowMessage
@@ -95,6 +96,7 @@ cli/
 ├── schema/config.schema.json            # +verifyGate.commands (compartilhado)
 ├── src/metrics.mjs, src/metrics/{aggregate,format}.mjs
 └── test/{metrics/aggregate,metrics/format,skills,plugin-commands}.test.mjs
+deviakit.manifest.json                  # pin graphify 0.9.65 (T021; Fases 4/5 só consomem)
 docs/components/{hooks,verify-gate}.md, README.md (compartilhado)
 ```
 

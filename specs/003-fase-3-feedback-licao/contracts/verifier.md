@@ -62,6 +62,19 @@ export function expandOverride(argvTemplate, { projectDir, files, artifactsDir }
 export function normalizeCommand(cmd) -> Command   // kind ausente → 'tests'; label ausente → argv[0..1]
 export function artifactsDirFor(root) -> string    // os.tmpdir()/deviakit-artifacts/<sha1 12>
 // Em verify-gate.mjs (não exportado): testCommandsFor(groups, ctx) = fallbackTestCommands(groups, ctx)
+// H10 chama testCommandsFor com UM grupo por vez ([group]): "typecheck do grupo antes dos testes do grupo".
+```
+
+Helpers por stack exportados (contrato público; a Fase 7 monta o argv dos testes selecionados com
+eles em vez de reimplementar resolução de binário ou flags):
+
+```js
+// verifiers/node.mjs
+export function localBin(projectDir, pkgName) -> string | null
+//   caminho absoluto do bin local (campo `bin` do package.json do pacote em node_modules); null se ausente
+// verifiers/dotnet.mjs
+export function testArgv(testProject, artifactsDir) -> string[]
+//   ['dotnet','test',<testProject>,'-nologo','--artifacts-path',<artifactsDir>,'--logger','console;verbosity=minimal']
 ```
 
 - `ctx = { root, artifactsDir, config }`. Override: `config.verifyGate.commands[stack].typecheck|
@@ -92,17 +105,23 @@ summarize(header, blocks, max = 30) -> string   // ≤ max linhas no total, incl
   changedFiles, config, testmap })` e usa `Selection.commands`.
 - `Selection.commands` (`{stack, cwd, argv, reason, estimatedMs}`) é aceito como `Command`: `kind`
   ausente = `'tests'`; `label` ausente = `argv.slice(0, 2)` unido por espaço; `estimatedMs` ignorado.
-- **Divergência registrada**: a Fase 7 (tasks T013) chama a função de fallback de
-  `fallbackCommands`; o nome fixado aqui é `fallbackTestCommands` (exportado por
-  `lib/verifiers/index.mjs`). A Fase 7 MUST usar este nome (o próprio T013 dela já prevê "adaptar a
-  fronteira"). A Fase 7 também previa `test-fallback.mjs` "se embutido no H10": não está embutido —
-  o fallback vive em `verifiers/index.mjs` + módulos por stack.
+- **Divergência resolvida (reconciliação 2026-11-23)**: a Fase 7 chamava a função de fallback de
+  `fallbackCommands` e previa `test-fallback.mjs`. O nome fixado é `fallbackTestCommands` (exportado por
+  `lib/verifiers/index.mjs`) e **não existe** `test-fallback.mjs`: o fallback vive em
+  `verifiers/index.mjs` + módulos por stack. A Fase 7 já adotou este nome (`research.md` dela, D9).
+- **Identificador de stack**: `Command.stack` é o `id` do verificador (`'node'`, `'dotnet'`), a chave de
+  `verifyGate.commands` e o que o H10 usa para achar o `failures` certo. Quem monta `Command` fora de um
+  verificador (Fase 7) MUST usar esses ids (TS → `'node'`), nunca rótulos próprios.
+- **`cwd`**: sempre caminho absoluto.
+- **Override do usuário vence**: `verifyGate.commands[stack].tests` (array ou `null`) substitui também a
+  seleção por testmap daquele stack; a Fase 7 só atua quando não há override (`config` vai em `ctx`).
 
 ## Extensão pelas fases seguintes
 
 - **Fase 5**: novo verificador = novo módulo + 1 linha em `VERIFIERS` (ou registro vindo do
   adapter); comandos de adapter via `verifyGate.commands`.
-- **Fase 7**: H10 chama `selectTests(...)` no lugar de `fallbackTestCommands`; em modo fallback
-  devolve exatamente `fallbackTestCommands(groups, ctx)`.
+- **Fase 7**: o corpo de `testCommandsFor([group], ctx)` passa a chamar
+  `selectTests({ root, changedFiles: group.files, config: ctx.config, artifactsDir: ctx.artifactsDir, testmap })`;
+  em modo fallback devolve exatamente `fallbackTestCommands([group], ctx)`.
 - MUST NOT mudar: forma de `Command`, assinatura de `failures`, limite de 30 linhas, protocolo do
   Stop (`contracts/hook-io.md`).

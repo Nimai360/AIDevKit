@@ -41,7 +41,7 @@ T002 config ───┼─ T005 ingest ─ T006 CLI           T016 handshake �
 T003 docx ─────┘      ▲   ▲                         T001,T012,T013,T014 ───────┴─ T017 doctor
 T004 split ───────────┘   └─ T007 H4 (usa contrato, não código)
 T008 spec-kit ─┐
-T009 docs-offer ┼─ T011 phase6-steps (+ liga ao init se existir)
+T009 docs-offer ┼─ T011 passos 45–48 em init/steps/ (registro da Fase 4)
 T010 hygiene ──┘
 T019 S8 → T020 S9 · T021 receitas ast-grep (dep. Fase 2 T005)   T022 docs/README ─ T023 spec de design ─ T024 MANUAL ─ T025 gate
 ```
@@ -58,7 +58,8 @@ cli/
 ├─ src/
 │  ├─ docs-ingest.mjs                     # comando (T006)
 │  ├─ docs-ingest/{split,ingest}.mjs      # T004, T005
-│  ├─ init/{spec-kit,docs-offer,mcp-hygiene,phase6-steps}.mjs   # T008–T011
+│  ├─ init/{spec-kit,docs-offer,project-settings}.mjs           # T008–T010 (bibliotecas)
+│  ├─ init/steps/{speckit,docs-ingest,mcp-hygiene,db-plugin}.mjs # T011 (passos 45–48 do init da Fase 4)
 │  ├─ lib/{exec,mcp-handshake}.mjs        # T016
 │  └─ doctor/checks.mjs                   # T017
 └─ test/{docs-ingest/,init/,helpers/make-docx.mjs,mcp-config.test.mjs,db-readonly.test.mjs,mcp-handshake.test.mjs,doctor-tools.test.mjs,skills-fase6.test.mjs}

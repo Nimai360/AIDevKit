@@ -82,10 +82,10 @@ Uma linha por parte, ordem: fonte (alfabética) → ordem do documento. Células
 `envVars` ganha `{ "name": "CONTEXT7_API_KEY", "usedBy": "context7", "required": false }` e
 `{ "name": "DEVIAKIT_DB_DSN", "usedBy": "deviakit-db", "required": false, "onlyWhenPlugin": "deviakit-db@deviakit" }`.
 
-## Resultado dos passos do init (`phase6-steps`)
+## Resultado das bibliotecas dos passos do init (T008–T010; os passos de T011 o convertem em `Outcome`)
 
 ```
-{ id: 'spec-kit' | 'docs-offer' | 'mcp-hygiene',
+{ id: 'spec-kit' | 'docs-offer' | 'mcp-hygiene' | 'db-plugin',
   status: 'installed' | 'present' | 'skipped' | 'dry-run' | 'changed' | 'unchanged' | 'offer',
   message: string (pt-BR), nextStep?: 'constitution', files?: string[] }
 ```

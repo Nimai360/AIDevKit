@@ -66,7 +66,7 @@ JSON**, não travessia geral; com destino, só `graphify path`. `--json`: `{ fro
 
 ## `deviakit impact <símbolo|arquivo>`
 
-Formato §7.4 via `formatBrief` (mesma função do H8). Arquivo → símbolos com `source_file` igual
+Formato §7.4 via `formatImpactBrief` (mesma função do H8). Arquivo → símbolos com `source_file` igual
 (até 3 de maior grau) → `graphify affected "<label>" --graph <mesclado> --depth 1` (fallback
 `graphify-out/graph.json`). Símbolo → `affected` dele.
 

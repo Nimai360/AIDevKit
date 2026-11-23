@@ -89,21 +89,29 @@ coberta por "testes novos no disco".
   é Node puro e precisa rodar sem os adapters instalados (FR-004).
 
 ### D9 — Contrato do verificador (H10) — extensão
-A Fase 3 ainda não existia quando este plano foi escrito (`specs/003-fase-3-feedback-licao/`
-ausente). Contrato mínimo assumido e fixado aqui:
+**Revisado em 2026-11-23** (a versão original assumia um contrato ainda inexistente). A Fase 3 definiu o contrato real
+(`specs/003-fase-3-feedback-licao/contracts/verifier.md`); esta fase o **consome**:
 ```
+// plugins/deviakit-core/hooks/lib/verifiers/index.mjs  (Fase 3)
+resolveGroups(files, { root }) -> [{ verifier, projectDir, files }]
+fallbackTestCommands(groups, ctx) -> Command[]        // ctx = { root, artifactsDir, config }
+normalizeCommand(cmd) -> Command                      // aceita Selection.commands (kind/label ausentes)
+artifactsDirFor(root) -> string
+// verify-gate.mjs (Fase 3, local): testCommandsFor([group], ctx)  ← ponto único que a Fase 7 troca
 // plugins/deviakit-core/hooks/lib/test-selection.mjs  (Fase 7)
-selectTests({ root, changedFiles, config, testmap }) -> Selection
-// Selection.commands: [{ stack, cwd, argv: [...], reason, estimatedMs }]
+selectTests({ root, changedFiles, config, testmap, artifactsDir? }) -> Selection
+// Selection.commands: [{ stack: 'dotnet'|'node', cwd: <abs>, argv, reason, estimatedMs }]   (Command da Fase 3)
 ```
-H10 (Fase 3) hoje deve produzir, por stack, "testes do projeto do arquivo alterado". A Fase 7 troca
-essa etapa por `selectTests`; quando `selection.mode === 'fallback'`, devolve exatamente os comandos
-da Fase 3 (a função de fallback é a mesma — extraída por T005 se ainda estiver embutida no H10).
-Se a Fase 3 já definiu outro nome/forma, T013 adapta a fronteira (FILES de T013 lista os arquivos reais).
+- `testCommandsFor([group], ctx)` passa a chamar `selectTests({ changedFiles: group.files, ... })`; com `mode === 'fallback'`
+  devolve exatamente `fallbackTestCommands([group], ctx)`. **Não existe `fallbackCommands` nem `test-fallback.mjs`** (T005 removida).
+- `Command.stack` = id do verificador (`node` para TS), pois o H10 acha o `failures` e a chave `verifyGate.commands` por ele.
+- Override `verifyGate.commands[stack].tests` (array ou `null`) vence a seleção por testmap.
+- argv: .NET = `testArgv` (Fase 3, `dotnet.mjs`) + `--filter`; TS = `process.execPath` + `localBin` (Fase 3, `node.mjs`), sem `npx`/shell.
+- Escopo do "projeto inteiro" (regras 3 e 4 de D6) vem dos `projects[]` do testmap, não de varredura de disco.
 
 ### D10 — Defasagem de `index --tests` vs `index`
 `index` (Fase 5) cria `boundaries.json`; `--tests` é flag aditiva, independe de adapters (não precisa
-de `boundaries.json`). Se `cli/src/index.mjs` ainda não existir ao implementar, T012 cria apenas
+de `boundaries.json`). (Revisado: pela ordem 3 → 4 → 5 → 6 → 7 o `index.mjs` da Fase 5 já existe; T012 edita o arquivo e o hedge abaixo só vale se a ordem mudar.) Se `cli/src/index.mjs` ainda não existir ao implementar, T012 cria apenas
 `cli/src/tests-for.mjs` + `cli/src/testmap/cli.mjs` (exporta `runTestmapIndex`) e a integração do
 flag no `index` vira pendência registrada no tasks.md (não criar um `index` paralelo).
 
@@ -115,6 +123,20 @@ Nenhuma (Q1/Q2/Q4/Q6/Q8 não caem aqui).
 |---|---|
 | Geração lenta (N execuções) | Incremental por hash; `--tests` sob demanda/CI; `durationMs` medido p/ orçar |
 | `dotnet-coverage` instrumenta e muda comportamento de testes frágeis | Falha de coleta → entrada heurística; nunca descarta teste |
-| Fase 3/5 divergem dos nomes assumidos | Fronteira isolada em T012/T013 |
+| Fase 3/5 divergem dos nomes assumidos | Resolvido na reconciliação: nomes reais da Fase 3 (D9); fronteira isolada em T012/T013 |
 | Seleção por classe perde testes parametrizados em outra classe | Cobertura é por arquivo de código alcançado, não por nome; heurístico soma |
 | vitest/jest sem pacote de cobertura | Aviso + heurístico; sem instalar nada no projeto do usuário |
+
+## Reconciliação entre fases (2026-11-23)
+
+Análise cruzada das Fases 3–7 (Fase 2 fixa; ordem 3 → 4 → 5 → 6 → 7; esta fase consome as anteriores). Correções nesta fase:
+
+- **Verificador do H10**: `fallbackCommands` → `fallbackTestCommands`; `test-fallback.mjs` e T005 removidos (o fallback é da Fase 3); D9 reescrita
+  com o contrato real. `Command.stack` = id do verificador (`node` para TS), `cwd` absoluto, `normalizeCommand` aceita `Selection.commands`.
+  `testCommandsFor([group], ctx)` é chamado por grupo. Override do usuário (`verifyGate.commands`) vence o testmap. argv sem `npx`: `localBin`/`testArgv` da Fase 3.
+- **`deviakit tests-for`**: a Fase 5 T023 o reservou em `RESERVED`; T012 remove a entrada e o caso `tests-for reservado` de `acceptance.test.mjs`.
+- **Manifest**: `dotnet-coverage` entra **ao fim** de `tools` (depois de `specify`/`markitdown`/`ast-grep` da Fase 6); testes de nomes por prefixo; `TOOLS` do doctor atualizada.
+- **doctor**: check `project:testmap` em arquivo próprio (1 linha em `checks.mjs`); a ausência de `dotnet-coverage` é o check `tool:dotnet-coverage` genérico (sem duplicar).
+- **Impact brief**: nova T018 preenche a linha `testes:` do H8/`deviakit impact` (Fase 5 deixa `tests=null`); cache do impacto já invalida por `testmapMtimeMs`.
+- **Spec de design**: nova T019 (as decisões D1/D4/D8 só estavam em `research.md`).
+- **Gitignore**: `.deviakit/testmap.json` e `.deviakit/state/testmap-cache/` já estão cobertos pelo bloco da Fase 4 (`contracts/gitignore-block.md`); nada a editar.

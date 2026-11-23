@@ -44,7 +44,9 @@ Transições (H10, `maxRounds = M`):
 ## GraphDirtyMarker — `<raiz>/.deviakit/state/graph-dirty`
 
 - Produzido pelo H7 (Fase 4; conteúdo: timestamp ISO). Consumido pelo H10: apagado antes do
-  `spawn` de `graphify update .`.
+  `spawn` de `graphify update .`. Até a Fase 4 existir o marcador nunca aparece (H10 → `'none'`).
+- Raiz do marcador = `findProjectRoot(root)` (T012): ancestral com `.deviakit/`, até 8 níveis — a mesma
+  regra do H7 (`specs/004-fase-4-contexto-sessao/contracts/graph-dirty.md`).
 
 ## Config (acréscimo em `DEFAULTS` e no schema)
 

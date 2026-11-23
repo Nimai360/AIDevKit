@@ -10,16 +10,17 @@ file_path, ... }, ... }`.
 1. `config.impactBrief.enabled === false` → allow.
 2. `file_path` ausente → allow. Raiz do projeto = ancestral de `cwd` com `.deviakit/` (para no
    1º); nenhum → allow (sem spawn).
-3. Chave = relpath normalizado (data-model §5). Já em `seen` da sessão → allow.
-4. Monta o brief: `impact-cache.json` válido → usa; senão `buildBrief({ root, file, runner,
+3. `session_id` inválido (`validSessionId`, Fase 3) → allow. Chave = relpath normalizado (data-model §5). Já em
+   `seen` de `<sid>.impact.json` → allow.
+4. Monta o brief: `impact-cache.json` válido → usa; senão `buildImpactBrief({ root, file, runner,
    budgetMs: 1200 })` (lê `graph.merged.json` ou `graphify-out/graph.json`, `boundaries.json`,
    `testmap.json` e `lessons.md` se existirem; `affected` em paralelo para até 3 símbolos) e
    grava o cache.
 5. Grava o arquivo em `seen` (antes de responder, para nunca negar 2× o mesmo arquivo).
 6. Sem impacto (`callers.total < minCallers` e 0 fronteiras) → allow.
-7. `mode === 'denyOnce'` → `{ decision: 'deny', reason: formatBrief(brief) + '\n' +
+7. `mode === 'denyOnce'` → `{ decision: 'deny', reason: formatImpactBrief(brief) + '\n' +
    'Resumo de impacto entregue uma vez; a próxima tentativa de edição deste arquivo passa.' }`.
-   `mode === 'additionalContext'` → `{ decision: 'context', text: formatBrief(brief) }`.
+   `mode === 'additionalContext'` → `{ decision: 'context', text: formatImpactBrief(brief) }`.
 
 Erro em qualquer passo → o `runHook` faz fail-open (sem saída, linha em `hooks.log`).
 

@@ -45,11 +45,15 @@ Arquivo: `.deviakit/testmap.json` (gerado, ignorado no git; ver `deviakit init`)
 ## Selection (em memória, também saída de `tests-for --json`)
 ```json
 { "mode": "testmap|heuristic|project|fallback",
-  "commands": [ { "stack": "dotnet", "cwd": "tests/Acme.Calc.Tests", "argv": ["dotnet","test","..."], "reason": "2 classes", "estimatedMs": 1700 } ],
+  "commands": [ { "stack": "dotnet", "cwd": "<abs>/tests/Acme.Calc.Tests", "argv": ["dotnet","test","..."], "reason": "2 classes", "estimatedMs": 1700 } ],
   "tests": [ { "id": "dotnet:Acme.Calc.Tests.CalcTests", "origin": "coverage|heuristic|changed|new|project", "via": ["src/Acme.Calc/Calc.cs"] } ],
   "perFile": { "src/Acme.Calc/Calc.cs": "coverage" },
   "warnings": ["testmap com 21 dias"] }
 ```
+
+`Selection.commands[]` é aceito como `Command` da Fase 3 (`specs/003-fase-3-feedback-licao/contracts/verifier.md`): `stack` = **id do
+verificador** (`dotnet` ou `node`; o rótulo `ts` de `projects[].stack` é do testmap e vira `node` ao montar o comando), `cwd` **absoluto**,
+`kind` ausente = `tests`, `label` ausente = `argv` (2 primeiros) — `normalizeCommand` da Fase 3 preenche.
 
 ## Config (`.deviakit/config.json`, seção nova `testmap`; defaults em `config.mjs` e no schema)
 ```json

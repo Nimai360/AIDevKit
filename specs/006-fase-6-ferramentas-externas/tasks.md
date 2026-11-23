@@ -19,10 +19,10 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 - [ ] T001 [P] Manifest: `markitdown`, `ast-grep` e envVars (o `specify` é da Fase 2 T014: só consumir)
   - **MODELO**: Haiku (baixo)
   - **Depende de**: Fase 2 T014 (acrescenta `specify` 1.4.3 ao fim de `tools`). Se ainda não aplicada, acrescentar `markitdown` e `ast-grep` ao fim e a Fase 2 mescla; **não** criar a entrada `specify`.
-  - **FILES**: editar `deviakit.manifest.json` (só acrescentar ao fim de `tools` `markitdown` e `ast-grep`, e ao fim de `envVars` as 2 variáveis, como em `data-model.md`), `cli/test/manifest.test.mjs` (acrescentar casos; a lista de nomes passa a terminar em `..., 'ccusage','specify','markitdown','ast-grep'`), `cli/test/doctor.test.mjs` (só acrescentar `markitdown: '0.1.9', 'ast-grep': '0.51.3'` à constante `TOOLS`)
+  - **FILES**: editar `deviakit.manifest.json` (só acrescentar ao fim de `tools` `markitdown` e `ast-grep`, e ao fim de `envVars` as 2 variáveis, como em `data-model.md`), `cli/test/manifest.test.mjs` (acrescentar casos; a lista de nomes passa a conter, nesta ordem, `..., 'ccusage','specify','markitdown','ast-grep'` (a Fase 7 T001 acrescenta `dotnet-coverage` ao fim)), `cli/test/doctor.test.mjs` (só acrescentar `markitdown: '0.1.9', 'ast-grep': '0.51.3'` à constante `TOOLS`)
   - **DO_NOT_CHANGE**: as 7 ferramentas anteriores (inclusive `specify` da Fase 2); `retire`, `plugins`, `marketplaces`, `legacyHooks`; `loadManifest`
   - **ACCEPT** (testes em `manifest.test.mjs`):
-    - `manifest real carrega`: `m.tools.map(t=>t.name)` deepEqual `['rtk','uv','serena','graphify','codex','ccusage','specify','markitdown','ast-grep']`
+    - `manifest real carrega`: `m.tools.map(t=>t.name)` **começa com** `['rtk','uv','serena','graphify','codex','ccusage','specify','markitdown','ast-grep']` (prefixo, não igualdade: a Fase 7 acrescenta `dotnet-coverage`)
     - `ferramentas da fase 6 fixadas`: `markitdown.pin==='0.1.9'`, `ast-grep.pin==='0.51.3'`; ambas `optional===true`; `install.any` deepEqual `uv tool install "markitdown[docx,pdf,pptx,xlsx]==0.1.9"` e `npm i -g @ast-grep/cli@0.51.3`; `check` `markitdown --version` e `ast-grep --version`
     - `envVars da fase 6`: contém `CONTEXT7_API_KEY` (`required===false`, `usedBy==='context7'`) e `DEVIAKIT_DB_DSN` (`required===false`, `onlyWhenPlugin==='deviakit-db@deviakit'`); nenhuma envVar tem chave `value`
     - `doctor.test.mjs` existente continua passando
@@ -128,19 +128,19 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 - [ ] T008 [P] Spec Kit no init (passo 4a)
   - **MODELO**: Sonnet (médio)
+  - **Depende de**: Fase 4 T001 (runner com `cwd`)
   - **FILES**: criar `cli/src/init/spec-kit.mjs`, `cli/test/init/spec-kit.test.mjs`
-  - **Contrato**: `ensureSpecKit({ root, runner, manifest, os = process.platform, dryRun = false }) -> { id:'spec-kit', status:'installed'|'present'|'skipped'|'failed'|'dry-run', message, nextStep?:'constitution' }`. Detecta `.specify/` (diretório) → `present` sem rodar nada. Senão: `runner.run('specify', ['init','--here','--force','--non-interactive','--integration','claude','--script', os==='win32'?'ps':'sh'], { cwd: root, timeoutMs: 120000 })`. **O runner atual não aceita `cwd`**: acrescentar suporte opcional `cwd` em `createRunner().run` (`cli/src/lib/exec.mjs`, repassar a `spawn`; sem alterar o comportamento quando ausente). `notFound` → `skipped` com o comando de instalação de `installCommand(tool 'specify', os)` (de `cli/src/install/tools.mjs`); exit != 0 → `failed` com a 1ª linha do stderr; nunca lança.
-  - **FILES (extra)**: editar `cli/src/lib/exec.mjs` (só `cwd` opcional) e `cli/test/exec.test.mjs` (1 caso)
-  - **DO_NOT_CHANGE**: `plan()`/`resolveWindows` e o tratamento de `.cmd`; assinatura atual de `run(cmd,args,{timeoutMs,input,env})` (só acrescenta `cwd`)
+  - **Contrato**: `ensureSpecKit({ root, runner, manifest, os = process.platform, dryRun = false }) -> { id:'spec-kit', status:'installed'|'present'|'skipped'|'failed'|'dry-run', message, nextStep?:'constitution' }`. Detecta `.specify/` (diretório) → `present` sem rodar nada. Senão: `runner.run('specify', ['init','--here','--force','--non-interactive','--integration','claude','--script', os==='win32'?'ps':'sh'], { cwd: root, timeoutMs: 120000 })`. O runner aceita `cwd` desde a **Fase 4 T001** (não reimplementar aqui). `notFound` → `skipped` com o comando de instalação de `installCommand(tool 'specify', os)` (de `cli/src/install/tools.mjs`); exit != 0 → `failed` com a 1ª linha do stderr; nunca lança.
+  - **DO_NOT_CHANGE**: `cli/src/lib/exec.mjs` (só consumir)
   - **ACCEPT** (`spec-kit.test.mjs`):
     - `instala sem .specify`: `fakeRunner({specify:{}})`, `os:'win32'` → `runner.calls` = `['specify init --here --force --non-interactive --integration claude --script ps']`; `status==='installed'`, `nextStep==='constitution'`; com `os:'linux'` → termina em `--script sh`
     - `presente`: tmp com pasta `.specify/` → `runner.calls` deepEqual `[]`, `status==='present'`
     - `specify ausente`: runner sem `specify` → `status==='skipped'`, `message` contém `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3` (lido do manifest real)
     - `init falhou`: runner `{code:1, stderr:'erro x\n'}` → `status==='failed'`, `message` contém `erro x`, não lança
     - `dry-run`: `status==='dry-run'`, `runner.calls` deepEqual `[]`
-    - `exec.test.mjs`: `run('node',['-e','console.log(process.cwd())'],{cwd:tmp})` → `stdout.trim()` = realpath de `tmp`
+    - `cwd repassado`: `runner.callOpts[0].cwd === root` na chamada de `specify init`
     - `real` (`t.skip('specify ausente')` sem o binário; `timeout` 120 s): `git init` em tmp com `.claude/settings.json`, `CLAUDE.md`, `.gitignore`, `.mcp.json` (conteúdos `Acme`); `ensureSpecKit` com `createRunner()` → `installed`; os 4 arquivos têm bytes idênticos aos de antes; existem `.specify/memory/constitution.md` ou `.specify/templates/` e `.claude/skills/speckit-specify/SKILL.md`; 2ª chamada → `present`
-  - **VALIDATE**: `node --test cli/test/init/spec-kit.test.mjs cli/test/exec.test.mjs`
+  - **VALIDATE**: `node --test cli/test/init/spec-kit.test.mjs`
 
 - [ ] T009 [P] Oferta de ingestão de documentos (passo 4b)
   - **MODELO**: Haiku (baixo)
@@ -170,19 +170,28 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `enableProjectPlugin`: `enabledPlugins` deepEqual `{'deviakit-db@deviakit':true}`; 2ª chamada `unchanged`; outras chaves de `enabledPlugins` mantidas
   - **VALIDATE**: `node --test cli/test/init/project-settings.test.mjs`
 
-- [ ] T011 Passos da Fase 6 e ligação ao `deviakit init`
+- [ ] T011 Passos da Fase 6 registrados no `deviakit init` (registro da Fase 4)
   - **MODELO**: Sonnet (médio)
-  - **Depende de**: T002, T008, T009, T010
-  - **FILES**: criar `cli/src/init/phase6-steps.mjs`, `cli/test/init/phase6-steps.test.mjs`; editar o módulo do `init` da Fase 4 **somente se existir** (descobrir com Serena `find_symbol`/`get_symbols_overview` em `cli/src/init*`; se não existir, não criar nada e registrar a pendência em `.superpowers/sdd/2026-11-17-deviakit-fases-0-1/progress.md`? **não**: registrar no relatório da tarefa)
-  - **Contrato**: `runPhase6Steps({ root, runner, manifest, config, os, dryRun, withDb = false, denyMcp = [] }) -> Promise<StepResult[]>`; ordem fixa `spec-kit`, `docs-offer`, `mcp-hygiene` (+ `db-plugin` se `withDb`); `deny` = união de `config.mcpHygiene.deny` e `denyMcp`; cada passo isolado em `try/catch` (um falhar não impede os outros → `{status:'failed'}`).
-  - **DO_NOT_CHANGE**: o comportamento dos passos 1–3 e 5–8 do `init`; idempotência do `init` (2ª execução sem diff)
-  - **ACCEPT** (`phase6-steps.test.mjs`):
-    - `ordem e isolamento`: runner cujo `specify` lança → resultados `['spec-kit','docs-offer','mcp-hygiene']` com `spec-kit.status==='failed'` e os outros executados
+  - **Depende de**: T002, T008, T009, T010; Fase 4 T009 (registro `cli/src/init/registry.mjs`, flags declaradas por passo e `ctx`)
+  - **FILES**: criar `cli/src/init/steps/speckit.mjs`, `cli/src/init/steps/docs-ingest.mjs`, `cli/src/init/steps/mcp-hygiene.mjs`, `cli/src/init/steps/db-plugin.mjs`, `cli/test/init/steps-fase6.test.mjs`
+  - **Contrato** (`specs/004-fase-4-contexto-sessao/contracts/init-steps.md`): cada arquivo exporta `id`, `order`, `run(ctx) → Outcome[]`; os módulos T008–T010 são as bibliotecas e os passos só adaptam o resultado a `Outcome = { level, action, target, detail }`.
+    | arquivo | id | order | biblioteca | flag |
+    |---|---|---|---|---|
+    | `speckit.mjs` | `speckit` | 45 | `ensureSpecKit` (T008) | — |
+    | `docs-ingest.mjs` | `docs-ingest` | 46 | `offerDocsIngest` (T009; só oferta) | — |
+    | `mcp-hygiene.mjs` | `mcp-hygiene` | 47 | `applyMcpHygiene` (T010); `deny` = `ctx.config.mcpHygiene.deny` | — |
+    | `db-plugin.mjs` | `db-plugin` | 48 | `enableProjectPlugin({ pluginId: 'deviakit-db@deviakit' })` (T010) | `export const flags = ['with-db']`; sem a flag devolve `[]` |
+    Mapeamento de status → `level`: `installed|present|changed|unchanged|offer` → `ok`; `skipped` → `warn` (com a correção); `failed` → `fail`; `dry-run` → `warn` com `detail:'dry-run'`. `speckit` com `nextStep==='constitution'` faz `ctx.suggestions.push('rode /speckit-constitution')`; `docs-ingest` com `offer` empurra a mensagem de oferta em `ctx.suggestions`. Ordens 47/48 ficam **entre** `graphify` (40) e `dotdir` (50) e **depois** de `plugins` (20): o `.claude/settings.json` já tem `enabledPlugins` quando `mcp-hygiene` e `db-plugin` o editam (ambos preservam o resto).
+  - **DO_NOT_CHANGE**: `cli/src/init.mjs`, `registry.mjs` e os passos da Fase 4 (**nenhuma edição**: o registro descobre os arquivos sozinho); idempotência do `init` (2ª execução sem diff)
+  - **ACCEPT** (`steps-fase6.test.mjs`; `t.skip('registro da Fase 4 ausente')` se `cli/src/init/registry.mjs` não existir):
+    - `registro`: `loadSteps()` (diretório real) contém `speckit` 45, `docs-ingest` 46, `mcp-hygiene` 47, `db-plugin` 48 e a ordem completa é `stacks, plugins, serena, graphify, speckit, docs-ingest, mcp-hygiene, db-plugin, dotdir, gitignore, [index], suggest` (`index` só se a Fase 5 existir)
+    - `mapeamento`: runner de `specify` ausente → `speckit` devolve `warn` com o comando de instalação; `failed` → `fail`; `.specify/` presente → `ok`
+    - `isolamento`: runner cujo `specify` lança → o framework registra `✗ speckit` e `docs-ingest`, `mcp-hygiene` ainda rodam
     - `dry-run`: nenhum arquivo criado em `root`
-    - `withDb`: inclui `db-plugin` e grava `enabledPlugins['deviakit-db@deviakit']===true`; sem `withDb` o passo não existe
-    - `idempotente`: 2 execuções seguidas → 2ª com `spec-kit.status==='present'`, `mcp-hygiene.status==='unchanged'`, e bytes de `.claude/settings.json` iguais
-    - (se o `init` existir) `init liga os passos`: teste de integração do `init` em fixture chama `runPhase6Steps` uma vez e imprime uma linha pt-BR por passo
-  - **VALIDATE**: `node --test cli/test/init/phase6-steps.test.mjs cli/test/init/spec-kit.test.mjs cli/test/init/docs-offer.test.mjs cli/test/init/project-settings.test.mjs`
+    - `flag --with-db`: com `ctx.flags.withDb` → `db-plugin` grava `enabledPlugins['deviakit-db@deviakit']===true`; sem a flag → `[]` e o arquivo não muda; `deviakit init --with-db` (via `main`) é aceito (exit 0) e sem passo declarante seria exit 2
+    - `idempotente`: 2 execuções seguidas → 2ª com `speckit` `ok` (`present`), `mcp-hygiene` `ok` (`unchanged`) e bytes de `.claude/settings.json` iguais
+    - `ctx.config.mcpHygiene.deny` vazio e sem arquivo → `mcp-hygiene` não cria `.claude/settings.json`
+  - **VALIDATE**: `node --test cli/test/init/steps-fase6.test.mjs cli/test/init/spec-kit.test.mjs cli/test/init/docs-offer.test.mjs cli/test/init/project-settings.test.mjs`
 
 ## Phase 4: MCPs (US3)
 
@@ -240,7 +249,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
   - **MODELO**: Sonnet (médio)
   - **FILES**: editar `cli/src/lib/exec.mjs` (exportar `planSpawn(cmd, args, env)` extraindo a lógica de `plan()`; sem mudar comportamento), `cli/src/lib/mcp-handshake.mjs`; criar `cli/test/mcp-handshake.test.mjs`
   - **Contrato**: `mcpHandshake(command,args,env,{timeoutMs})` mantém a assinatura e passa a (a) resolver `.cmd/.bat` no Windows via `planSpawn`, (b) devolver `{ok:false, timedOut:true, error}` em timeout, (c) encerrar a árvore no Windows (`taskkill /pid <pid> /T /F`); novo `mcpHttpHandshake(url, { timeoutMs = 5000 })` → `{ok, serverName?, error?, timedOut?}` com `fetch` + `AbortSignal.timeout`, `POST` `{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'deviakit-doctor',version:'0'}}}`, headers `content-type: application/json` e `accept: application/json, text/event-stream`; aceita resposta JSON ou SSE (`data: {...}`).
-  - **DO_NOT_CHANGE**: assinatura/retorno `{ok, serverName}` de `mcpHandshake` para quem já a usa (`checks.mjs`, `doctor.test.mjs`); mensagens de erro existentes; `createRunner().run`
+  - **DO_NOT_CHANGE**: a opção `cwd` de `run` (Fase 4 T001) e `fakeRunner.callOpts`; assinatura/retorno `{ok, serverName}` de `mcpHandshake` para quem já a usa (`checks.mjs`, `doctor.test.mjs`); mensagens de erro existentes; `createRunner().run`
   - **ACCEPT** (`mcp-handshake.test.mjs`):
     - `http SSE`: servidor `node:http` em `127.0.0.1:0` responde `200 text/event-stream` com `event: message\ndata: {"jsonrpc":"2.0","id":1,"result":{"serverInfo":{"name":"Acme MCP"}}}\n\n` → `{ok:true, serverName:'Acme MCP'}`; o servidor viu `POST`, header `accept` contendo `text/event-stream` e corpo `method==='initialize'`
     - `http JSON`: `application/json` com o mesmo objeto → `{ok:true, serverName:'Acme MCP'}`
@@ -259,7 +268,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
   - **Depende de**: T001, T012, T013, T014, T016
   - **FILES**: editar `cli/src/doctor/checks.mjs`, `cli/src/doctor.mjs` (só `buildCtx`: repassar `io.handshake`, `io.httpHandshake`, `io.nodeVersion` ao ctx), `cli/test/doctor.test.mjs` (só o helper `doctor()` e a chamada direta do 1º teste: passar `handshake` que só executa de verdade quando `command==='node'` e devolve `{ok:true}` para os demais, mantendo os testes offline); criar `cli/test/doctor-tools.test.mjs`
   - **Contrato** (ctx novo, todos opcionais): `ctx.handshake` (default `mcpHandshake`), `ctx.httpHandshake` (default `mcpHttpHandshake`), `ctx.nodeVersion` (default `process.versions.node`), `ctx.slowHandshakeTimeoutMs` (default `30000`, usado quando o `command` é `npx` ou `uvx`). `mcpCheck` passa a cobrir os plugins `deviakit-core` (id `mcp:core`, inalterado), `deviakit-dotnet` e `deviakit-db` (ids `mcp:deviakit-dotnet`, `mcp:deviakit-db`) **somente quando instalados e habilitados**; `subst` entende `${VAR:-default}`; entrada `type:'http'` usa `httpHandshake`; `timedOut` ou falha de rede em servidor `npx`/http vira `warn`, falha de servidor local (`node`) segue `fail`. `deviakit-db` sem `DEVIAKIT_DB_DSN` → `warn` sem handshake. Novo `plugin-prereq:deviakit-db` (warn se Node < 22.5, ok caso contrário). Novo `dup-mcp:context7` (warn se `context7@claude-plugins-official` habilitado na lista de plugins **ou** `mcpServers.context7` em `~/.claude.json`, com o core habilitado). `envChecks` pula variável com `onlyWhenPlugin` cujo plugin não está habilitado.
-  - **DO_NOT_CHANGE**: ids e semântica dos checks existentes (`tool:*`, `mcp:core`, `dup-hook:*`, `dup-mcp:llm-bridge`, `dup-skill:*`, `claude-md`, `config`); limite de 40 linhas e `--json`; sanitização de env (nenhum valor de variável sai)
+  - **DO_NOT_CHANGE**: ids e semântica dos checks existentes (`tool:*`, `project:*` da Fase 4 e a linha `checks.push(...await projectChecks(ctx))`, `mcp:core`, `dup-hook:*`, `dup-mcp:llm-bridge`, `dup-skill:*`, `claude-md`, `config`); limite de 40 linhas e `--json`; sanitização de env (nenhum valor de variável sai)
   - **ACCEPT** (`doctor-tools.test.mjs`; `runChecks(ctx)` com `fakeRunner`, plugins/`.mcp.json` em tmp, `ctx.handshake`/`httpHandshake` injetados):
     - `specify velho`: runner `specify` → stdout `specify 1.4.1.dev0` → `tool:specify` `status==='warn'`, `message` contém `1.4.1.dev0 < 1.4.3` e `fix` contém `@v1.4.3`
     - `ferramentas ausentes`: sem `specify`/`markitdown`/`ast-grep` → 3 checks `warn` com `ausente (opcional)` e `fix` com o comando do manifest
@@ -285,7 +294,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
   - **FILES**: criar `plugins/deviakit-core/skills/architecture-rules/SKILL.md`, `plugins/deviakit-core/skills/architecture-rules/references/dotnet-netarchtest.md`, `plugins/deviakit-core/skills/architecture-rules/references/ts-dependency-cruiser.md`, `cli/test/helpers/skill-check.mjs`, `cli/test/skills-fase6.test.mjs`
   - **Conteúdo**: `description` de gatilho (`deviakit init`, "regras de arquitetura", camadas, dependência proibida); corpo ≤ 200 linhas: detectar camadas (estrutura do projeto, `deviakit index`/`boundaries.json` se existir), propor regras, **usuário revisa antes de commitar**, gravar como teste, provar que a regra pega (inserir violação de propósito → teste falha → desfazer), rodar no `verify-gate`. Referências: .NET → `NetArchTest.Rules` **1.3.2** (alternativa `TngTech.ArchUnitNET.xUnit` **0.13.5**) com exemplo `Acme.Domain`/`Acme.Infrastructure`; TS → `dependency-cruiser` **18.9.0** (`engines.node ^22||^24||>=26`; em Node 20 verificar `npm view dependency-cruiser@<major> engines` antes de fixar) com `.dependency-cruiser.cjs` de exemplo e script `npm run arch`.
   - **DO_NOT_CHANGE**: skills existentes; `cli/test/skills.test.mjs`
-  - **Contrato do helper**: `checkSkill(t, name, { refs = [], pins = {} })` registra testes: frontmatter com `name`, `description` não vazia e ≥ 40 caracteres; corpo ≤ 200 linhas; toda referência `references/*.md` citada no SKILL.md existe e é listada em `refs`; cada `pins[arquivo]` (strings) aparece no arquivo; higiene (sem `C:\Users`, `/home/<x>`, e-mail, `~/.claude/skills/`).
+  - **Contrato do helper**: `checkSkill(t, name, { refs = [], pins = {} })` registra testes: frontmatter com `name`, `description` não vazia e ≥ 40 caracteres; corpo ≤ 200 linhas; toda referência `references/*.md` citada no SKILL.md existe e é listada em `refs`; cada `pins[arquivo]` (strings) aparece no arquivo; higiene via `PRIVATE` e `loadDenylist()` de `cli/test/helpers/privacy.mjs` (Fase 3 T015; **não** reimplementar os padrões) mais `~/.claude/skills/`.
   - **ACCEPT** (`skills-fase6.test.mjs`):
     - `architecture-rules: estrutura`: `checkSkill` com `refs:['dotnet-netarchtest.md','ts-dependency-cruiser.md']`
     - `architecture-rules: pins`: `dotnet-netarchtest.md` contém `NetArchTest.Rules` e `1.3.2`; `ts-dependency-cruiser.md` contém `dependency-cruiser` e `18.9.0`
@@ -310,7 +319,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
   - **Depende de**: T019 (helper) e Fase 2 T005 (cria `code-navigation/SKILL.md`)
   - **FILES**: criar `plugins/deviakit-core/skills/code-navigation/recipes.json`, `cli/test/fixtures/code-navigation/acme.ts`, `cli/test/fixtures/code-navigation/Acme.cs`; editar `plugins/deviakit-core/skills/code-navigation/SKILL.md` (só **acrescentar** a seção `## Receitas ast-grep` ao fim: lista de `id`s com link para `recipes.json`, a regra "CLI antes de MCP" e a pegadinha `npx -y -p @ast-grep/cli@0.51.3 ast-grep` de D2), `cli/test/skills-fase6.test.mjs` (acrescentar casos)
   - **Conteúdo**: `recipes.json` = `[{ id, lang, pattern, fixture, expect }]` com >= 6 receitas (TS: `fetch($URL, $$$)` com 2 args, `console.log($$$ARGS)`, `async function $NAME($$$) { $$$ }`; C#: `catch (Exception) { }` vazio, `new HttpClient()`, `async void $NAME($$$)`); `expect` = nº de ocorrências na fixture (cada receita com >= 1 acerto e >= 1 não-acerto).
-  - **DO_NOT_CHANGE**: o restante do SKILL.md (frontmatter, regra Serena, tabela de roteamento, testes `skills-content` da Fase 2); nenhum MCP de ast-grep
+  - **DO_NOT_CHANGE**: o restante do SKILL.md (frontmatter, regra Serena, tabela de roteamento — as linhas novas são da T026 —, testes `skills-content` da Fase 2); nenhum MCP de ast-grep
   - **ACCEPT**:
     - `code-navigation: receitas listadas`: todo `id` de `recipes.json` aparece no SKILL.md; `recipes.length >= 6`; cada `fixture` existe
     - `code-navigation: receitas casam` (`t.skip('ast-grep ausente')` se `ast-grep --version` falhar): para cada receita, `ast-grep run -p <pattern> -l <lang> --json=compact <fixture>` devolve `JSON.parse(stdout).length === expect`
@@ -334,7 +343,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `README` contém `docs-ingest` e o link `docs/components/external-tools.md`; higiene do repo verde
   - **VALIDATE**: `node --test cli/test/external-tools-doc.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T023 Alinhar a spec de design (escritor único, no fim das Fases 2–7)
+- [ ] T023 Alinhar a spec de design (só os trechos desta fase; reler o arquivo antes: as Fases 2–5 e 7 também o editam)
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T022
   - **FILES**: editar `docs/specs/2026-11-17-deviakit-design.md` (somente os trechos abaixo), criar `cli/test/spec-fase6.test.mjs`
@@ -354,9 +363,18 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     6. `doctor`: rodar `deviakit doctor` na máquina real e conferir uma linha por ferramenta/MCP da fase, ≤ 40 linhas, sem valores de variável.
   - **ACCEPT**: os 6 itens marcados no arquivo de aceite; qualquer divergência vira teste novo antes de fechar a fase (Verificação do CLAUDE.md).
 
+- [ ] T026 [P] Roteamento: linhas ast-grep e Context7 na skill `code-navigation` e no CLAUDE.md do kit
+  - **MODELO**: Haiku (baixo)
+  - **Depende de**: T012 (Context7 existe), T021 (receitas ast-grep); Fase 5 T033 (já acrescentou a linha `deviakit flow`)
+  - **FILES**: editar `plugins/deviakit-core/skills/code-navigation/SKILL.md` (**só** +2 linhas na tabela de roteamento), `home/CLAUDE.md` (**só** +2 linhas na tabela de roteamento), `cli/test/skills-fase6.test.mjs` (acrescentar casos)
+  - **Linhas** (mesma redação nos dois): ``| padrão estrutural de código (achar/refatorar por AST) | `ast-grep` via CLI (receitas na skill `code-navigation`) |``; ``| API/versão de biblioteca externa | Context7 (MCP do core) |``
+  - **DO_NOT_CHANGE**: o resto dos dois arquivos; a linha de `deviakit flow` (Fase 5); testes `skills-content`, `claude-md-budget`, `claude-md-migration`, `routing-fase5`; a tabela fecha com **6 linhas de dados** (limite da Fase 2 D5: 3 a 6)
+  - **ACCEPT** (`skills-fase6.test.mjs`): `roteamento ast-grep e Context7`: SKILL.md e `home/CLAUDE.md` casam `/ast-grep/` e `/Context7/` dentro da tabela; `tabela com 6 linhas`: linhas de dados sob `Pergunta | Ferramenta` em `home/CLAUDE.md` = 6; `orçamento`: `measureClaudeMd` de `home/CLAUDE.md` ≤ 120 linhas e 6144 bytes
+  - **VALIDATE**: `node --test cli/test/skills-fase6.test.mjs cli/test/skills-content.test.mjs cli/test/routing-fase5.test.mjs cli/test/claude-md-budget.test.mjs cli/test/claude-md-migration.test.mjs`
+
 - [ ] T025 Gate final da fase
   - **MODELO**: Haiku (baixo)
-  - **Depende de**: T001–T023 (menos T018)
+  - **Depende de**: T001–T023 e T026 (menos T018)
   - **FILES**: nenhum (só verificação)
   - **ACCEPT**: `npm test` verde (com `skip` apenas por ferramenta ausente, listados na saída); `DEVIAKIT_TOOLCHAIN_TESTS=1 node --test cli/test/db-readonly.test.mjs` verde em máquina com Node >= 22.13 e rede; `node cli/bin/deviakit.mjs doctor --json` sem fail novo e sem valor de variável; `git diff --stat` só contém arquivos de FILES das tarefas (nenhum arquivo de usuário, nenhum `docs/_ingested` versionado); `cli/test/repo-hygiene.test.mjs` verde.
   - **VALIDATE**: `npm test`
@@ -366,5 +384,5 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 - T001, T002, T003, T004, T007 em paralelo → T005 → T006.
 - T008, T009, T010 em paralelo → T011.
 - T012 → T013 → T014 → T015. T016 em paralelo com a cadeia T012–T015; T017 depois de T001, T012, T013, T014, T016.
-- T019 primeiro; T020 e T021 em paralelo depois dele (T021 também depois da Fase 2 T005).
+- T019 primeiro; T020 e T021 em paralelo depois dele (T021 também depois da Fase 2 T005). T026 depois de T012 e T021.
 - T022 depois de T001, T006, T012, T014; T023 por último entre as de código (escritor único da spec de design); T024 manual; T025 fecha.

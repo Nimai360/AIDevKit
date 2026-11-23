@@ -17,7 +17,7 @@ Nada foi instalado globalmente; MarkItDown e ast-grep rodaram via `uvx`/`npx` ef
 | TngTech.ArchUnitNET(.xUnit) | `0.13.5` | NuGet | (S8, alternativa) | — |
 | dependency-cruiser | `18.9.0` (`engines.node ^22 \|\| ^24 \|\| >=26`) | `npm view` | (S8, documentação) | — |
 
-Observação: o `uv` do manifest fixa `0.11.21`, o local é `0.11.15`; o `serena` do manifest é `1.6.2.dev0`, o local `2.0.0.dev0`. Fora do escopo; não mexer.
+Observação: o `uv` do manifest fixa `0.11.21`, o local é `0.11.15` (fora do escopo; não mexer). O pin do `serena` (manifest `1.6.2.dev0`, local `2.0.0.dev0`) é tratado na **Fase 4 T023**; esta fase não o toca.
 
 ## Decisões
 
@@ -93,7 +93,7 @@ source = "main"
 **Defesa em profundidade:** a doc do DBHub diz que o modo é "guardrail, não fronteira de permissão" (classificador SQL + backstop de engine por banco). A garantia forte continua sendo o usuário de banco só com SELECT em catálogo, que o README do plugin e `docs/components/external-tools.md` exigem; o teste automatizado cobre a camada do DBHub e o teste MANUAL cobre o usuário real.
 **Node:** `engines.node >=22.5`; SQLite usa `node:sqlite`, que no Node 22.12 exige `NODE_OPTIONS=--experimental-sqlite` (sem a flag: `ERR_UNKNOWN_BUILTIN_MODULE`; a flag deixa de ser necessária em 22.13). O kit declara Node >= 20, então: teste gated por `DEVIAKIT_TOOLCHAIN_TESTS=1` **e** `process.versions.node >= 22.13` (ou passa a flag); `doctor` avisa quando o plugin está habilitado e o Node < 22.5.
 **Aviso de Windows:** `npx` é `.cmd`; o handshake precisa resolvê-lo (D9).
-**Opt-in:** manifest `{ "id": "deviakit-db@deviakit", "default": false }` já existe; `deviakit init --with-db` (Fase 4/T011) o habilita no escopo do projeto. `minimal` não instala.
+**Opt-in:** manifest `{ "id": "deviakit-db@deviakit", "default": false }` já existe; `deviakit init --with-db` (passo `db-plugin`, T011; flag declarada pelo passo, Fase 4 T009) o habilita no escopo do projeto. `minimal` não instala.
 **Alternativa descartada:** `@modelcontextprotocol/server-postgres` (arquivado/deprecated no npm, segundo o README do DBHub).
 
 ### D8 — H4 sugere o `.md` ingerido
@@ -114,8 +114,8 @@ source = "main"
 ### D12 — Graphify e `docs/_ingested`
 O §8.3 diz que o Graphify passa a indexar esses `.md` (doc nodes). `graphify . --code-only` (usado no `init`, passo 4) **não** indexa documentos; indexar doc exige modo com LLM/chave. **Decisão:** não prometer isso. Os `.md` ingeridos são texto simples: `Grep`/`Read`/`INDEX.md` resolvem. Mudança na spec de design (§8.3) a ser feita no fim (T023).
 
-### D13 — Passos do `init` desta fase ficam em módulo próprio
-**Decisão:** `cli/src/init/phase6-steps.mjs` exporta `runPhase6Steps(ctx)` (specKit 4a, docsOffer 4b, mcpHygiene). Fase 4 cria `init`; a tarefa T018 liga os passos **se** `cli/src/init.mjs` existir (confirmar com `find_symbol`), senão deixa o módulo pronto e registra em `progress`. Sem dependência cíclica de fase.
+### D13 — Passos do `init` desta fase = arquivos novos no registro da Fase 4
+**Decisão (revisada na reconciliação de 2026-11-23):** a Fase 4 entrega o registro `cli/src/init/steps/*.mjs` (`{id, order, run}`, flags declaradas por passo). Esta fase acrescenta **4 arquivos** ali (T011): `speckit` (45), `docs-ingest` (46, só oferta), `mcp-hygiene` (47) e `db-plugin` (48, flag `--with-db`), cada um adaptando as bibliotecas T008–T010 a `Outcome`. Não há `phase6-steps.mjs`/`runPhase6Steps` nem edição do `init`. Ordem 3 → 4 → 5 → 6 → 7 garante que o registro já existe.
 
 ### D14 — `doctor` e manifest
 `specify`, `markitdown`, `ast-grep` entram `optional: true`: ausência = `warn` com o comando de instalação (`checkTools` já faz). O teste `cli/test/doctor.test.mjs` tem tabela `TOOLS` fixa (5 ferramentas); com 3 novas **ausentes** no runner falso viram `warn` e o teste "só ok/warn" continua verde, mas T001 acrescenta as três à tabela para o caminho feliz ser `ok`.
@@ -126,3 +126,18 @@ O §8.3 diz que o Graphify passa a indexar esses `.md` (doc nodes). `graphify . 
 
 ### D16 — Conflitos em arquivos compartilhados
 `config.mjs`, `config.schema.json`, `deviakit.manifest.json`, `checks.mjs`, `README.md`, `cli/bin/deviakit.mjs`, `doctor.test.mjs`, `manifest.test.mjs` são editados por mais de uma fase. Regra para esta fase: edição **só aditiva**, sem reordenar; testes novos em arquivos novos (`doctor-tools.test.mjs`, `mcp-config.test.mjs`, `skills-fase6.test.mjs`) para não colidir; os três testes pré-existentes só ganham a linha estritamente necessária (lista de ferramentas, mapa matcher→comandos). Se outra fase já alterou o mesmo trecho, mesclar à mão.
+
+## Reconciliação entre fases (2026-11-23)
+
+Análise cruzada das Fases 3–7 (Fase 2 fixa; ordem 3 → 4 → 5 → 6 → 7). Correções nesta fase:
+
+- **Passos do `init`**: eram um módulo `phase6-steps.mjs` ligado "se o init existir"; passam a ser 4 arquivos em `cli/src/init/steps/`
+  (45 `speckit`, 46 `docs-ingest`, 47 `mcp-hygiene`, 48 `db-plugin`), conforme o registro da Fase 4; a tabela de ordens dela já lista 47/48.
+  A flag `--with-db` é declarada pelo passo (extensão do framework na Fase 4 T009). `denyMcp` por flag foi removido: só `config.mcpHygiene.deny`.
+- **Runner com `cwd`**: é da Fase 4 T001; T008 deixou de editar `exec.mjs`/`exec.test.mjs`.
+- **`deviakit.manifest.json` / `manifest.test.mjs`**: o teste de nomes é por prefixo (a Fase 7 acrescenta `dotnet-coverage`). Pins de serena e graphify
+  não são tocados aqui (Fase 4 T023 e Fase 3 T021).
+- **Roteamento**: nova T026 acrescenta ast-grep e Context7 à tabela da skill `code-navigation` e do `home/CLAUDE.md` (fecha em 6 linhas com o `deviakit flow` da Fase 5 T033).
+- **Higiene de skills**: `checkSkill` (T019) reutiliza `cli/test/helpers/privacy.mjs` (Fase 3 T015) em vez de duplicar os padrões.
+- **Spec de design (T023)**: deixou de se declarar "escritor único"; as Fases 2–5 e 7 também a editam (cada uma só nos seus trechos).
+- **doctor**: T017 preserva os checks `project:*` da Fase 4; a Fase 7 acrescenta `project:testmap` em arquivo próprio.

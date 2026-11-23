@@ -154,8 +154,9 @@ esperada; saída humana ≤ 25 linhas.
 ## Assumptions
 
 - Fases 3 (H10/verify-gate, contrato de verificador) e 5 (`index`, adapters) existem quando esta
-  fase for implementada. Nomes de arquivo assumidos em `plan.md`; se divergirem, as tarefas T013
-  (H10) e T012 (CLI) ajustam só a fronteira e registram o desvio.
+  fase for implementada (ordem 3 → 4 → 5 → 6 → 7). O contrato real da Fase 3 (`verifiers/index.mjs`,
+  `fallbackTestCommands`, `testCommandsFor`, `Command`) foi conferido em 2026-11-23 e está em `research.md` D9;
+  as tarefas T013 (H10) e T012 (CLI) só tocam a fronteira.
 - `dotnet` SDK ≥ 8 (manifest `prereqs.dotnet`), `dotnet-coverage` 18.12.0 como ferramenta .NET;
   vitest 5.x ou jest 30.x no projeto TS do usuário.
 - Granularidade .NET = classe de teste; TS = arquivo de teste (research.md D1).

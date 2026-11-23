@@ -1,7 +1,7 @@
 # Research — Fase 3
 
 Evidência coletada em 2026-11-23 na máquina de desenvolvimento: Claude Code 2.1.306, Node 22.12.0,
-.NET SDK 10.0.402 (runtimes 8.0.2 e 10.0.13), graphify 0.9.65 (manifest fixa 0.9.63 como mínimo).
+.NET SDK 10.0.402 (runtimes 8.0.2 e 10.0.13), graphify 0.9.65 (o manifest passa a fixar 0.9.65 em T021; antes fixava 0.9.63).
 Docs oficiais: `code.claude.com/docs/en/hooks`, `/plugins-reference`, `/plugins/loading`, `/skills`.
 
 Nenhuma questão aberta de §13 (Q1/Q2/Q4/Q6/Q8) cai nesta fase.
@@ -61,8 +61,8 @@ Nenhuma questão aberta de §13 (Q1/Q2/Q4/Q6/Q8) cai nesta fase.
   `{ stack, kind: 'typecheck'|'tests', cwd, argv: [exe, ...args], label, reason }`.
   O núcleo expõe `fallbackTestCommands(groups, ctx)` e `typecheckCommands(groups, ctx)`; o H10
   obtém os testes por `testCommandsFor(groups, ctx)` (ponto único que a Fase 7 troca por
-  `selectTests` → `Selection.commands`). Divergência com a Fase 7: ela nomeia o fallback
-  `fallbackCommands` e previa extrair `test-fallback.mjs`; fica `fallbackTestCommands` em
+  `selectTests` → `Selection.commands`). Divergência com a Fase 7 (resolvida; ver "Reconciliação"): ela
+  nomeava o fallback `fallbackCommands` e previa extrair `test-fallback.mjs`; fica `fallbackTestCommands` em
   `verifiers/index.mjs` (detalhe em `contracts/verifier.md` §Alinhamento).
 - **Resolução de stack**: por extensão do arquivo (`extensions` de cada verificador) + marcador de
   projeto mais próximo subindo do diretório do arquivo até a raiz do projeto da sessão
@@ -190,4 +190,22 @@ Nenhuma questão aberta de §13 (Q1/Q2/Q4/Q6/Q8) cai nesta fase.
 | Restore NuGet no CI lento/flaky | teste .NET com `timeout` próprio e `DEVIAKIT_SKIP_DOTNET` |
 | Edição via shell não rastreada | documentado; Fase 7 pode usar `git diff --name-only` |
 | `state/` cresce por sessão | parked: limpeza por idade (≥ 14 dias) fica para a Fase 4 (H6 roda no início de sessão) |
-| graphify local 0.9.65 ≠ pin 0.9.63 | só `update .` é usado; conferido em 0.9.65, não em 0.9.63 (não instalada); falha → log, fail-open |
+| graphify local 0.9.65 ≠ pin 0.9.63 | resolvido: T021 fixa 0.9.65; `update .` conferido nela; falha → log, fail-open |
+
+## Reconciliação entre fases (2026-11-23)
+
+Análise cruzada das Fases 3–7 (Fase 2 fixa). Correções que afetam esta fase, a dona dos contratos de
+verificador, `lessons.md` e do pin do graphify:
+
+- **Nomes do verificador (Fase 7)**: `fallbackTestCommands` é o nome oficial; `test-fallback.mjs` não existe.
+  `Command.stack` = id do verificador (`node`, `dotnet`); `cwd` absoluto; `verifyGate.commands[stack].tests`
+  vence a seleção por testmap. `contracts/verifier.md` atualizado.
+- **Helpers públicos para a Fase 7**: `localBin` (T007, `node.mjs`) e `testArgv` (T008, `dotnet.mjs`) viram
+  export nomeado com teste; a Fase 7 monta o argv dos testes selecionados com eles (sem `npx`, sem shell).
+- **`testCommandsFor`**: chamado por grupo (`[group]`), preservando "typecheck do grupo antes dos testes do grupo".
+- **Pin do graphify**: T021 (esta fase) fixa 0.9.65; Fases 4/5 só consomem (a Fase 5 T029 deixou de editar o manifest).
+- **`lessons.md`**: parser único `lib/lessons.mjs` (T022); Fase 4 (`parseLessons`) e Fase 5 (impact-brief)
+  importam; contrato ganhou regra de comentário HTML e de criação/append.
+- **`hooks.json`**: o teste de T009 passa a verificar inclusão (não "5 itens"): a Fase 2 já acrescentou H12 ao
+  `PreToolUse` e as Fases 4/5 acrescentam mais.
+- **Raiz do marcador `graph-dirty`**: `findProjectRoot` (T012) é a regra única; a Fase 4 T003 a re-exporta.

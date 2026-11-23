@@ -213,7 +213,7 @@ validado pelo usuário (critério de aceite §11 Fase 5).
 - **FR-007**: Adapter TS MUST ser Node + `ts-morph` 28.0.0 em `adapters/ts` com `package.json`
   e lockfile próprios, normalizando URL (research D12) e marcando `confidence`.
 - **FR-008**: H8 MUST rodar em PreToolUse `Edit|MultiEdit`, 1× por arquivo por sessão (estado
-  em `~/.claude/deviakit/state/<session_id>.json`), com modo `denyOnce` (default) ou
+  em `<kitHome>/state/<session_id>.impact.json`), com modo `denyOnce` (default) ou
   `additionalContext`, gate por `minCallers`/fronteira, e fail-open.
 - **FR-009**: Skill S3 `impact-analysis` MUST existir no core com o roteiro §7.3 e saída de ≤ 25
   linhas; comandos `/dk-flow` e `/dk-impact` MUST só chamar o CLI.
@@ -232,7 +232,7 @@ validado pelo usuário (critério de aceite §11 Fase 5).
 - **Grafo mesclado** (`.deviakit/graph.merged.json`): cópia node-link do graphify + nós/arestas
   de fronteira (ADR 0001).
 - **Descritor de adapter** (`adapters/<lang>/adapter.json`).
-- **Estado do H8** (`~/.claude/deviakit/state/<session_id>.json`) e **cache de impacto**
+- **Estado do H8** (`<kitHome>/state/<session_id>.impact.json`) e **cache de impacto**
   (`.deviakit/state/impact-cache.json`); **cache do index** (`.deviakit/state/index-cache.json`).
 
 ## Success Criteria *(mandatory)*
@@ -250,7 +250,7 @@ validado pelo usuário (critério de aceite §11 Fase 5).
 
 ## Assumptions
 
-- Graphify 0.9.65 é a versão de referência (research D2); o manifest passa a fixá-la.
+- Graphify 0.9.65 é a versão de referência (research D2); o pin no manifest é da **Fase 3 T021** (esta fase só confere, T029).
 - A Fase 4 entrega o registro de passos do `init` e o shim `bin/deviakit` conforme
   `specs/004-fase-4-contexto-sessao/`; se não existirem ao implementar, a tarefa de integração
   só cria o arquivo de passo e registra a pendência.

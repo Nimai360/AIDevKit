@@ -128,25 +128,29 @@ O núcleo acrescenta `--root <abs> --config <abs json temporário> --out <abs>` 
   "merge": { "boundariesSha1": "<sha1>", "graphBuiltAt": "<valor>" } }
 ```
 
-## 5. Estado do H8 (`~/.claude/deviakit/state/<sessionId>.json`)
+## 5. Estado do H8 (`<kitHome>/state/<sid>.impact.json`)
 
-`sessionId` sanitizado: `[^A-Za-z0-9_-]` → `_`, máx. 100 caracteres.
+Arquivo **próprio** do H8, no mesmo diretório que a Fase 3 usa (`<kitHome>/state/`, `kitHome` =
+`<home>/.claude/deviakit/`). A Fase 3 grava `<sid>.changed` e `<sid>.verify.json` (um arquivo por assunto,
+não um JSON compartilhado por sessão): o H8 nunca os toca. `sid` = `session_id` validado por
+`validSessionId` (`hooks/lib/session-state.mjs`, Fase 3: `^[A-Za-z0-9_-]{1,128}$`); inválido → o H8 não
+lê nem grava e libera (fail-open, linha `error` no log).
 
 ```json
-{ "version": 1, "impactBrief": { "seen": ["acme.receive/services.cs"] } }
+{ "version": 1, "seen": ["acme.receive/services.cs"] }
 ```
 
-Chave do arquivo = caminho relativo à raiz do projeto, `/`, minúsculo no Windows. Escrita
-atômica (tmp + rename). Outras fases (H9/H10) usam outras chaves do mesmo arquivo; o H8 só lê/
-escreve `impactBrief` (merge, nunca sobrescreve o arquivo inteiro).
+Chave = caminho relativo à raiz do projeto, `/`, minúsculo no Windows. Escrita atômica (tmp + rename).
 
 ## 6. Cache de impacto (`.deviakit/state/impact-cache.json`)
 
 ```json
-{ "version": 1, "mergedMtimeMs": 0, "files": { "acme.receive/services.cs": { "lines": ["..."], "callers": 5, "boundaryEdges": 2 } } }
+{ "version": 1, "mergedMtimeMs": 0, "lessonsMtimeMs": 0, "testmapMtimeMs": 0, "files": { "acme.receive/services.cs": { "lines": ["..."], "callers": 5, "boundaryEdges": 2 } } }
 ```
 
-`mergedMtimeMs` diferente do mtime atual de `graph.merged.json` → cache inteiro descartado.
+`mergedMtimeMs` diferente do mtime atual de `graph.merged.json` → cache inteiro descartado. O cache também guarda
+`lessonsMtimeMs` e `testmapMtimeMs` (`0` se o arquivo não existe): mudança em qualquer um descarta o cache
+(lição nova ou testmap regerado aparecem no próximo brief).
 
 ## 7. Impact brief (objeto antes de formatar; `plugins/deviakit-core/hooks/lib/impact-brief.mjs`)
 
@@ -155,8 +159,8 @@ escreve `impactBrief` (merge, nunca sobrescreve o arquivo inteiro).
   symbols: ['ProcessFile(string path, CancellationToken) -> Task<Result>'],   // só se a fonte tiver assinatura; senão nomes
   callers: { total: 5, shown: ['ReceiveController.Post [HTTP POST /api/receive]', 'WorkerJob.Run'], more: 3 },
   boundaries: ['DI IFileProcessor->FileProcessor (Scoped)', 'publica: FileConverted'],
-  tests: ['FileProcessorTests (4)'] | null,           // só com .deviakit/testmap.json (Fase 7)
-  lessons: ['"path sempre absoluto (lesson 2026-11-12)"'] | null }
+  tests: [...] | null,                                // sempre null até a Fase 7 T018 (que lê .deviakit/testmap.json); formato é da Fase 7
+  lessons: ['2026-11-12 premissa-errada — path sempre absoluto'] | null }   // formatLesson da Fase 3 (lib/lessons.mjs); só entradas que citam o arquivo
 ```
 
-`formatBrief(brief) → string` (≤ 12 linhas, formato §7.4; linha cuja fonte está ausente some).
+`formatImpactBrief(brief) → string` (≤ 12 linhas, formato §7.4; linha cuja fonte está ausente some).

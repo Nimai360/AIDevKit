@@ -69,9 +69,10 @@ specs/007-fase-7-mapa-testes/
 plugins/deviakit-core/hooks/lib/
 ├── testmap.mjs            # carregar/validar/indexar testmap (T003)
 ├── test-heuristic.mjs     # símbolos declarados + referências em testes (T004)
-├── test-fallback.mjs      # projeto de teste do csproj / `vitest related` (T005; extrai da Fase 3 se embutido)
 ├── test-selection.mjs     # selectTests() puro (T006)
-└── test-commands.mjs      # argv por stack, filtro .NET, limites (T007)
+└── test-commands.mjs      # Command por stack sobre localBin/testArgv da Fase 3, filtro .NET, limites (T007)
+(sem test-fallback.mjs: o fallback é `fallbackTestCommands` da Fase 3; T005 removida)
+(T018: `impact-brief.mjs` da Fase 5 ganha a linha `testes:`)
 cli/src/testmap/
 ├── cobertura.mjs  istanbul.mjs        # parsers (T008)
 ├── stacks/dotnet.mjs  stacks/ts.mjs   # descoberta + coleta (T009, T010)
@@ -88,14 +89,15 @@ cli/test/fixtures/testmap/
 compartilhados com outras fases tocados só no mínimo: `plugins/deviakit-core/hooks/lib/config.mjs`
 (DEFAULTS: chave `testmap`), `cli/schema/config.schema.json` (propriedade `testmap`),
 `cli/bin/deviakit.mjs` (COMMANDS: `tests-for`), `deviakit.manifest.json` (tool opcional
-`dotnet-coverage`), `cli/src/doctor/checks.mjs` (check `testmap`), arquivo do H10 da Fase 3 (T013),
-`cli/src/index.mjs` da Fase 5 (flag `--tests`, T012), `README.md` (1 linha). Ordem recomendada
-entre fases: 3 e 5 antes de T012/T013.
+`dotnet-coverage`), `cli/src/doctor/checks.mjs` (1 linha; check `project:testmap` em `cli/src/doctor/testmap-check.mjs`), `verify-gate.mjs` da Fase 3
+(T013, só `testCommandsFor`), `cli/src/index.mjs` e `cli/test/query/acceptance.test.mjs` da Fase 5 (flag `--tests` e saída de
+`tests-for` de `RESERVED`, T012), `impact-brief.mjs` da Fase 5 (T018), `README.md` (1 linha). Ordem de implementação: 3 → 4 → 5 → 6 → 7
+(tudo isso já existe).
 
 ## Fluxo
 
 ```
 index --tests ─► stacks/{dotnet,ts}.collect ─► build ─► .deviakit/testmap.json
 H10 / tests-for ─► loadTestmap ─► selectTests(changed) ─► commands (argv por stack)
-                         └─ inválido/ausente ─► test-fallback (contrato Fase 3)
+                         └─ inválido/ausente ─► fallbackTestCommands (verifiers/index.mjs, Fase 3)
 ```

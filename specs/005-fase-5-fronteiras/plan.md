@@ -47,12 +47,12 @@ startup Node aceito na Fase 1), com índice e cache frio ≤ 1,5 s; consultas �
 |---|---|
 | I Zero deps | ✓ núcleo e hook só stdlib; deps isoladas em `adapters/` com manifesto próprio (exceção prevista na spec §8.1 e no brief) |
 | II Fail-open | ✓ H8 via `runHook` (watchdog 3 s < timeout 10 s); adapter ausente/falho → aviso, `index` segue |
-| III Teste primeiro, caminho de produção | ✓ cada tarefa traz ACCEPT como `node:test`; adapters testados pelo executável real; H8 e `impact` usam a **mesma** `buildBrief/formatBrief`; passo do `init` chama `runIndex` |
+| III Teste primeiro, caminho de produção | ✓ cada tarefa traz ACCEPT como `node:test`; adapters testados pelo executável real; H8 e `impact` usam a **mesma** `buildImpactBrief/formatImpactBrief`; passo do `init` chama `runIndex` |
 | IV Idempotência | ✓ `index` determinístico (ordenação, `generatedAt` do adapter); 2ª execução não reescreve |
 | V Repo público | ✓ fixtures `Acme.*`, `graph.json` de fixture com caminhos relativos; `repo-hygiene.test.mjs` cobre |
 | VI Medir | ✓ SC-005 + tarefa MANUAL com `deviakit metrics` |
 | VII CLI antes de MCP | ✓ só CLI; S3 é skill; `/dk-*` finos |
-| VIII Versões fixadas | ✓ graphify 0.9.65 no manifest; NuGet e npm exatos + lockfile |
+| VIII Versões fixadas | ✓ graphify 0.9.65 no manifest (pin da Fase 3 T021); NuGet e npm exatos + lockfile |
 
 Sem violações → Complexity Tracking vazio.
 
@@ -102,7 +102,7 @@ plugins/
 ├── deviakit-core/
 │   ├── hooks/impact-brief.mjs (+ .test.mjs)       # H8
 │   ├── hooks/lib/graphify.mjs (+ .test.mjs)       # runner + parsers path/affected (D3, D9)
-│   ├── hooks/lib/impact-brief.mjs (+ .test.mjs)   # buildBrief, formatBrief (D9)
+│   ├── hooks/lib/impact-brief.mjs (+ .test.mjs)   # buildImpactBrief, formatImpactBrief (D9)
 │   ├── hooks/fixtures/graphify/*.txt              # saídas gravadas 0.9.65
 │   ├── hooks/fixtures/impact-brief/*.json         # payloads PreToolUse Edit
 │   ├── skills/impact-analysis/SKILL.md            # S3
@@ -135,7 +135,7 @@ deviakit index ─► discoverAdapters(adapters/*/adapter.json) ─► detect(ro
    ─► buildMergedGraph(graphify-out/graph.json, boundaries) → .deviakit/graph.merged.json
 deviakit route/impl ─► boundaries.json
 deviakit flow ─► resolveQuery ─► graphify path (lib/graphify.mjs) ─► anota saltos via boundaries
-deviakit impact / H8 ─► buildBrief (lib/impact-brief.mjs: graphify affected + boundaries + testmap + lessons) ─► formatBrief
+deviakit impact / H8 ─► buildImpactBrief (lib/impact-brief.mjs: graphify affected + boundaries + testmap + lessons) ─► formatImpactBrief
 ```
 
 ## Arquivos compartilhados com outras fases (editar só o indicado)
@@ -148,7 +148,8 @@ deviakit impact / H8 ─► buildBrief (lib/impact-brief.mjs: graphify affected 
 | `plugins/deviakit-core/hooks/hooks.json` | +1 entrada `Edit\|MultiEdit` | T024 |
 | `cli/test/plugin-manifest.test.mjs` | mapa esperado + plugins novos | T024, T027 |
 | `.claude-plugin/marketplace.json` | +2 plugins | T027 |
-| `deviakit.manifest.json` | pin graphify `0.9.65` | T029 |
+| `deviakit.manifest.json` | **nenhuma** (pin graphify 0.9.65 é da Fase 3 T021; T029 só confere) | T029 |
+| `plugins/deviakit-core/skills/code-navigation/SKILL.md`, `home/CLAUDE.md` | +1 linha de roteamento (`deviakit flow`) | T033 |
 | `.github/workflows/ci.yml` | passo `npm ci --prefix adapters/ts` | T019 |
 | `.gitignore` | `adapters/dotnet/**/bin/`, `adapters/dotnet/**/obj/`, `adapters/ts/node_modules/` | T014 |
 | `README.md`, `docs/components/hooks.md` | 1 linha: comandos `index/flow/impact/impl/route`; linha H8 | T026 |

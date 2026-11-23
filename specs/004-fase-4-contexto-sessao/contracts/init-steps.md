@@ -16,7 +16,9 @@
 | 30 | `serena` | 4 | passo 3 |
 | 40 | `graphify` | 4 | passo 4 |
 | 45 | `speckit` | **6** | passo 4a |
-| 46 | `docs-ingest` | **6** | passo 4b |
+| 46 | `docs-ingest` | **6** | passo 4b (só oferta; nunca converte) |
+| 47 | `mcp-hygiene` | **6** | passo 4c (`deniedMcpServers` no `.claude/settings.json`) |
+| 48 | `db-plugin` | **6** | passo 4d (opt-in `--with-db`) |
 | 50 | `dotdir` | 4 | passo 5 |
 | 60 | `gitignore` | 4 | passo 6 (**sempre depois** de quem contribui com `ctx.ignore`) |
 | 70 | `index` | **5** | passo 7 |
@@ -26,6 +28,13 @@ Passos de outras fases que gerem arquivos a ignorar chamam `ctx.ignore.push('<li
 `gitignore` (60) os inclui, em ordem de inserção, depois das linhas fixas. Passo com `order > 60`
 que precise ignorar algo deve preferir adicionar a linha fixa em `gitignore-block.md` (edição de 1
 arquivo, coberta por teste), porque o bloco já foi escrito.
+
+## Flags declarados por passo
+
+Um passo pode exportar `flags = ['with-db']` (lista de nomes de flags **booleanas** sem o `--`). `loadSteps`
+os coleta; o parser do `init` aceita `--<nome>` para cada um e expõe em `ctx.flags` em camelCase
+(`ctx.flags.withDb === true`; ausente = `false`). Flag que nenhum passo declarou continua exit 2
+(`uso: deviakit init`). Assim as Fases 5/6 acrescentam flags **sem editar** `init.mjs`.
 
 ## `run(ctx) → Outcome[]` (ou um único Outcome)
 

@@ -156,6 +156,6 @@ Ver `data-model.md`: `IngestState` (`.ingest.json`), `IngestPart`, `McpServerSpe
 
 ## Assumptions
 
-- Fase 4 entrega `deviakit init`; esta fase entrega os **passos** (`phase6-steps.mjs`) e os liga ao `init` se ele já existir (T011).
+- Fase 4 entrega `deviakit init` e o registro de passos (`cli/src/init/steps/`); esta fase entrega os **passos** `speckit` (45), `docs-ingest` (46), `mcp-hygiene` (47) e `db-plugin` (48) como arquivos novos desse diretório (T011), sem editar o `init`.
 - Fase 5 cria o plugin `deviakit-dotnet`; esta fase só acrescenta `.mcp.json` (T014 cria só esse arquivo se o diretório não existir, sem `plugin.json`).
 - Nenhuma execução de instalação global na máquina do usuário durante a implementação: testes usam ferramentas já presentes ou `skip`.

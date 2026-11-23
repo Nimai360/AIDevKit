@@ -302,25 +302,27 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **VALIDATE**: `node --test cli/test/query/flow.test.mjs`
 
 - [ ] T022 [P] [US4] Impact brief (lib compartilhada) + `deviakit impact`
-  - **Depende de**: T005, T010
+  - **Depende de**: T005, T010; Fase 3 T022 (`hooks/lib/lessons.mjs`) e Fase 4 T005 (`fmtAge` em `hooks/lib/session-brief.mjs`) — importar, não reimplementar
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/impact-brief.mjs`, `plugins/deviakit-core/hooks/lib/impact-brief.test.mjs`, `cli/src/impact.mjs`, `cli/test/query/impact.test.mjs`
-  - **Exporta**: `buildBrief({ root, target, run, budgetMs, now }) → Brief` (data-model §7); `formatBrief(brief) → string`; `impactKey(root, file)`. `impact.mjs`: `main(args)` usando as mesmas funções
+  - **Exporta**: `buildImpactBrief({ root, target, run, budgetMs, now }) → Brief` (data-model §7); `formatImpactBrief(brief) → string`; `impactKey(root, file)`. `impact.mjs`: `main(args)` usando as mesmas funções
   - **DO_NOT_CHANGE**: formato §7.4; `lib/graphify.mjs` exports
   - **ACCEPT** (run falso devolvendo `affected-processfile.txt`):
-    - `brief de Services.cs`: `buildBrief({target:'Acme.Receive/Services.cs'})` → `callers.shown` contém `ReceiveController.Post`; `boundaries` contém `DI IFileProcessor->FileProcessor (Scoped)` e `publica: FileConverted`
-    - `formato`: `formatBrief` → 1ª linha começa com `IMPACT Services.cs`; ≤ 12 linhas; nenhuma linha contém `{` de corpo de código
+    - `brief de Services.cs`: `buildImpactBrief({target:'Acme.Receive/Services.cs'})` → `callers.shown` contém `ReceiveController.Post`; `boundaries` contém `DI IFileProcessor->FileProcessor (Scoped)` e `publica: FileConverted`
+    - `formato`: `formatImpactBrief` → 1ª linha começa com `IMPACT Services.cs`; ≤ 12 linhas; nenhuma linha contém `{` de corpo de código
     - `fonte ausente some`: sem `testmap.json` → nenhuma linha `testes:`; sem `lessons.md` → nenhuma `invariantes/lições:`
-    - `lições`: `.deviakit/lessons.md` com linha citando `Services.cs` → linha `invariantes/lições:` com o texto
+    - `lições`: `.deviakit/lessons.md` no formato da Fase 3 (`## 2026-11-12 · premissa-errada · path sempre absoluto` + bullet `aplicada em: teste Services.cs`, mais uma entrada que não cita o arquivo e uma dentro de comentário HTML) → `brief.lessons` = `['2026-11-12 premissa-errada — path sempre absoluto']` e linha `invariantes/lições:` com esse texto (via `parseLessonEntries` + `lessonsMentioning` + `formatLesson`)
+    - `idade com fmtAge`: `graphAge`/`boundariesAge` saem de `fmtAge` (mesma função do H6); mtime de 2 h → `2h`
+    - `testmap não é lido nesta fase`: com `.deviakit/testmap.json` presente, `brief.tests === null` e nenhuma linha `testes:` (a linha nasce na Fase 7 T018; o formato do testmap é dela)
     - `desatualizado`: mtime de `Services.cs` > mtime do `graph.merged.json` → 1ª linha contém `(desatualizado)`
     - `fallback`: sem mesclado, com `graphify-out/graph.json` → `run` recebe `--graph <root>/graphify-out/graph.json`
     - `orçamento`: run que demora 2 s com `budgetMs:300` → resolve em < 800 ms sem linha `chamadores`
-    - `CLI`: `impact Acme.Receive/Services.cs` exit 0, saída = `formatBrief` do mesmo brief (mesma função)
+    - `CLI`: `impact Acme.Receive/Services.cs` exit 0, saída = `formatImpactBrief` do mesmo brief (mesma função)
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/impact-brief.test.mjs cli/test/query/impact.test.mjs`
 
 - [ ] T023 [US4] Registrar comandos + reservar `tests-for` + aceites ponta a ponta
   - **Depende de**: T013, T020, T021, T022
   - **FILES**: editar `cli/bin/deviakit.mjs` (**só** acrescentar `'route','impl','flow','impact'` em `COMMANDS` e `const RESERVED = { 'tests-for': 'Fase 7' }` tratado antes do erro de comando desconhecido); criar `cli/test/query/acceptance.test.mjs`
-  - **DO_NOT_CHANGE**: despacho dinâmico; mensagem/exit 2 de comando desconhecido; a Fase 7 removerá `tests-for` de `RESERVED` ao adicioná-lo a `COMMANDS`
+  - **DO_NOT_CHANGE**: despacho dinâmico; mensagem/exit 2 de comando desconhecido; a Fase 7 (T012) removerá `tests-for` de `RESERVED` ao adicioná-lo a `COMMANDS` **e removerá o caso `tests-for reservado` de `acceptance.test.mjs`** (o caso só vale até lá)
   - **ACCEPT** (via `node cli/bin/deviakit.mjs`, cwd = tmp com fixtures indexadas):
     - `tests-for reservado`: `deviakit tests-for x` → exit 2, stderr contém `Fase 7`
     - `route/impl ponta a ponta`: mesmos aceites de T020 pela CLI
@@ -333,9 +335,9 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 ## Phase 7: User Story 5 — H8 impact-brief (P2)
 
 - [ ] T024 [US5] Hook H8 `impact-brief`
-  - **Depende de**: T006, T022
+  - **Depende de**: T006, T022; Fase 3 T002 (`validSessionId`, `kitHome(...)/state`)
   - **FILES**: criar `plugins/deviakit-core/hooks/impact-brief.mjs`, `plugins/deviakit-core/hooks/impact-brief.test.mjs`, `plugins/deviakit-core/hooks/fixtures/impact-brief/{edit-services.json, edit-other.json, invalid.txt}`; editar `plugins/deviakit-core/hooks/hooks.json` (**só** +1 entrada, contracts/h8-hook.md), `cli/test/plugin-manifest.test.mjs` (**só** acrescentar `'Edit|MultiEdit': node('impact-brief')` ao mapa esperado)
-  - **DO_NOT_CHANGE**: `runtime.mjs` (`runHook` e o protocolo de saída); entradas existentes de `hooks.json`; outras chaves do arquivo de estado da sessão
+  - **DO_NOT_CHANGE**: `runtime.mjs` (`runHook` e o protocolo de saída); entradas existentes de `hooks.json` (inclusão: Fases 2–4 já acrescentaram H12, H9/H10/H11, H6/H7); arquivos `<sid>.changed` e `<sid>.verify.json` (Fase 3)
   - **ACCEPT** (processo real `node impact-brief.mjs` com payload no stdin, `DEVIAKIT_HOME=<tmp>`, `cwd` do payload = tmp com fixture indexada, `DEVIAKIT_GRAPHIFY` apontando para executável inexistente quando o teste é de fail-open; para chamadores usar a injeção de `run` do handler exportado):
     - `1ª edição nega com resumo` (aceite §7.1): handler com `edit-services.json` → `{decision:'deny'}`, `reason` contém `ReceiveController.Post` e termina com `a próxima tentativa de edição deste arquivo passa.`
     - `2ª edição passa`: mesma sessão, mesmo arquivo → `undefined` (sem saída do processo)
@@ -344,8 +346,9 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `modo additionalContext`: config do projeto `{"impactBrief":{"mode":"additionalContext"}}` → stdout JSON com `hookSpecificOutput.additionalContext` contendo `IMPACT` e **sem** `permissionDecision`
     - `desligado`: `enabled:false` → sem saída
     - `fail-open`: stdin `invalid.txt` → exit 0, sem stdout, `hooks.log` com `impact-brief` e `error`; graphify ausente → ainda nega só se houver fronteira (via boundaries), senão libera; sem `.deviakit/` → sem saída
-    - `session id hostil`: `session_id:'../../x'` → arquivo de estado criado dentro de `<DEVIAKIT_HOME>/.claude/deviakit/state/` (nenhum arquivo fora)
-    - `estado preserva outras chaves`: estado pré-existente `{"verifyGate":{"rounds":1}}` → após o hook ainda contém `verifyGate`
+    - `session id hostil`: `session_id:'../../x'` → `validSessionId` falso: libera (sem `deny`), linha `error` no `hooks.log` e nenhum arquivo criado fora de `<DEVIAKIT_HOME>/.claude/deviakit/state/`
+    - `não toca o estado da Fase 3`: `<sid>.changed` e `<sid>.verify.json` pré-existentes ficam byte-idênticos; o H8 grava só `<sid>.impact.json` (`{version:1, seen:[...]}`)
+    - `lição nova invalida o cache`: `impact-cache.json` válido + `lessons.md` com mtime posterior ao `lessonsMtimeMs` gravado → brief recalculado (a lição aparece)
     - `latência`: 20 execuções sem `.deviakit/` → p95 ≤ p95 de `node -e 0` + 150 ms (mesmo método de `docs/components/hooks.md`); com índice e run falso instantâneo → p95 ≤ 1500 ms
     - `hooks.json`: `plugin-manifest.test.mjs` passa com o novo matcher
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/impact-brief.test.mjs cli/test/plugin-manifest.test.mjs`
@@ -358,7 +361,8 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **ACCEPT** (`commands-fase5.test.mjs`):
     - `skill S3`: frontmatter `name === 'impact-analysis'`; corpo ≤ 200 linhas; contém `deviakit impact`, `deviakit flow`, `find_referencing_symbols`
     - `comandos finos`: `dk-flow.md` contém `deviakit flow $ARGUMENTS`; `dk-impact.md` contém `deviakit impact $ARGUMENTS`; cada um ≤ 20 linhas
-    - `skills.test.mjs` continua verde (higiene + frontmatter)
+    - `higiene`: S3, `dk-flow.md` e `dk-impact.md` não casam `PRIVATE` nem termos de `loadDenylist()` (importados de `cli/test/helpers/privacy.mjs`, Fase 3 T015); `skills.test.mjs` só cobre as skills da lista dele, então a higiene destes 3 arquivos é verificada aqui
+    - `skills.test.mjs` continua verde
   - **VALIDATE**: `node --test cli/test/commands-fase5.test.mjs cli/test/skills.test.mjs`
 
 ---
@@ -377,7 +381,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **FILES**: criar `plugins/deviakit-dotnet/.claude-plugin/plugin.json`, `plugins/deviakit-ts/.claude-plugin/plugin.json` (mesmos campos do core: `name`, `version: "0.1.0"`, `description` pt-BR, `author: { "name": "DevIAKit contributors" }`, `license: "MIT"`); editar `.claude-plugin/marketplace.json` (**só** +2 entradas `{ name, source: "./plugins/<nome>", description }`), `cli/test/plugin-manifest.test.mjs` (**só** acrescentar teste)
   - **DO_NOT_CHANGE**: entrada `deviakit-core`; ids do manifest `deviakit-dotnet@deviakit` / `deviakit-ts@deviakit`
   - **ACCEPT**:
-    - `marketplace lista 3 plugins`: nomes deepEqual `['deviakit-core','deviakit-dotnet','deviakit-ts']`; cada `source` tem `.claude-plugin/plugin.json` com `name` igual, `version` semver, `license:'MIT'`
+    - `marketplace lista os 3 plugins`: nomes ⊇ `['deviakit-core','deviakit-dotnet','deviakit-ts']` (inclusão, não igualdade: a Fase 6 T014 acrescenta `deviakit-db`); cada `source` tem `.claude-plugin/plugin.json` com `name` igual, `version` semver, `license:'MIT'`
     - `manifest coerente`: todo `plugins[].id` `*@deviakit` de `deviakit.manifest.json` exceto `deviakit-db` tem pasta em `plugins/`
     - se `claude` existir: `claude plugin validate plugins/deviakit-dotnet` e `.../deviakit-ts` saem 0 (skip sem `claude`)
   - **VALIDATE**: `node --test cli/test/plugin-manifest.test.mjs cli/test/manifest.test.mjs`
@@ -395,15 +399,14 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `registro da Fase 4` (skip se `cli/src/init/registry.mjs` ausente): `loadSteps()` inclui `{id:'index', order:70}` entre `gitignore` (60) e `suggest` (80)
   - **VALIDATE**: `node --test cli/test/init/index-step.test.mjs`
 
-- [ ] T029 [US6] Fixar graphify 0.9.65 no manifest
-  - **Depende de**: T011 verde com graphify 0.9.65 na máquina
-  - **FILES**: editar `deviakit.manifest.json` (**só** `tools[name=graphify].pin` → `0.9.65` e `install.any` → `uv tool install graphifyy==0.9.65`)
-  - **DO_NOT_CHANGE**: demais ferramentas, ordem, `prereqs`
-  - **ACCEPT**: `manifest.test.mjs` verde; teste novo em `cli/test/manifest.test.mjs` (editar, só +1 caso): `graphify.pin === '0.9.65'` e `install.any` contém `graphifyy==0.9.65`
-  - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/doctor.test.mjs`
+- [ ] T029 [US6] Conferir o pin do graphify 0.9.65 (**sem editar o manifest**: o pin é da Fase 3 T021)
+  - **Depende de**: T011 verde com graphify 0.9.65 na máquina; Fase 3 T021
+  - **FILES**: nenhum (só verificação). Se `graphify.pin` ainda não for `0.9.65` (Fase 3 não aplicada), parar e executar a T021 da Fase 3 antes — não duplicar a edição
+  - **ACCEPT**: o teste `manifest: graphify fixado` da Fase 3 T021 passa; `graphify-contract.test.mjs` (T011) passa na máquina
+  - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/index/graphify-contract.test.mjs`
 
 - [ ] T030 [US6] Rodada completa de validação da fase
-  - **Depende de**: T001–T029
+  - **Depende de**: T001–T029 e T033
   - **FILES**: nenhum novo (só correções pontuais dentro dos FILES das tarefas de origem)
   - **ACCEPT**: `npm test` verde na raiz (com skips justificados listados no relatório); `dotnet build adapters/dotnet/src/Deviakit.Boundaries.Dotnet -c Release` sai 0; `git diff --stat` só toca arquivos listados nas tarefas; `graphify-out/` não aparece no diff
   - **VALIDATE**: `npm ci --prefix adapters/ts && npm test`
@@ -414,6 +417,16 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **DO_NOT_CHANGE**: seções de outras fases
   - **ACCEPT**: §13 Q2 marcado resolvido citando `code.claude.com/docs/en/hooks` e 2026-11-23; §9 mostra `"mode": "denyOnce"`; `repo-hygiene.test.mjs` verde
   - **VALIDATE**: `node --test cli/test/repo-hygiene.test.mjs`
+
+---
+
+- [ ] T033 [P] [US4] Roteamento: linha `deviakit flow` na skill `code-navigation` e no CLAUDE.md do kit
+  - **Depende de**: T023 (o comando existe); Fase 2 T005 (cria a skill) e T013 (cria `home/CLAUDE.md` com a tabela `Pergunta | Ferramenta`)
+  - **FILES**: editar `plugins/deviakit-core/skills/code-navigation/SKILL.md` (**só** +1 linha na tabela de roteamento e 1 parágrafo curto abaixo dela), `home/CLAUDE.md` (**só** +1 linha na tabela de roteamento), criar `cli/test/routing-fase5.test.mjs`
+  - **Linha** (mesma redação nos dois): ``| como A chega em B atravessando HTTP/fila/DI | `deviakit flow <origem> <destino>` (exige `deviakit index`; `/dk-flow`) |``. Parágrafo na skill: `deviakit route|impl|impact` e que DI com 0 ou várias implementações segue sendo Serena `find_implementations`.
+  - **DO_NOT_CHANGE**: o resto dos dois arquivos; os testes `skills-content`, `claude-md-budget` e `claude-md-migration` da Fase 2 seguem verdes; a tabela mantém **3 a 6** linhas de dados (Fase 2 D5; a Fase 6 T026 acrescenta ast-grep e Context7 → 6 no total)
+  - **ACCEPT** (`routing-fase5.test.mjs`): `skill cita deviakit flow` (SKILL.md casa `/deviakit flow/` e a linha está sob o cabeçalho de roteamento); `CLAUDE.md do kit cita deviakit flow` (mesmo); `tabela entre 3 e 6 linhas` em `home/CLAUDE.md`; `orçamento`: `measureClaudeMd` (Fase 2 T001) de `home/CLAUDE.md` ≤ 120 linhas e 6144 bytes
+  - **VALIDATE**: `node --test cli/test/routing-fase5.test.mjs cli/test/skills-content.test.mjs cli/test/claude-md-budget.test.mjs cli/test/claude-md-migration.test.mjs`
 
 ---
 
@@ -436,5 +449,5 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 - US1: T009 → T010 → T011; T012 em paralelo a T009–T011; T013 depois de T009, T010, T012.
 - US2 (T014 → T015 → T016 → T017) e US3 (T018 → T019) em paralelo entre si e com US1 (após T004/T007/T008).
 - US4: T020 e T022 em paralelo; T021 depois de T020; T023 por último.
-- US5: T024 depois de T022; T025 depois de T023. US6: T026 depois de T024; T027 depois de T024; T028 depois de T013; T029 depois de T011.
-- Arquivos compartilhados e quem os toca: `config.mjs`/`config.schema.json` (T006), `cli/bin/deviakit.mjs` (T013, T023), `hooks.json` (T024), `plugin-manifest.test.mjs` (T024, T027), `marketplace.json` (T027), `deviakit.manifest.json` (T029), `ci.yml` (T019), `.gitignore` (T014), `README.md` e `docs/components/hooks.md` (T026), spec de design (T031).
+- US5: T024 depois de T022; T025 depois de T023. US6: T026 depois de T024; T027 depois de T024; T028 depois de T013; T029 depois de T011. T033 depois de T023 (em paralelo com T024/T025).
+- Arquivos compartilhados e quem os toca: `config.mjs`/`config.schema.json` (T006), `cli/bin/deviakit.mjs` (T013, T023), `hooks.json` (T024), `plugin-manifest.test.mjs` (T024, T027), `marketplace.json` (T027), `code-navigation/SKILL.md` e `home/CLAUDE.md` (T033), `ci.yml` (T019), `.gitignore` (T014), `README.md` e `docs/components/hooks.md` (T026), spec de design (T031).
