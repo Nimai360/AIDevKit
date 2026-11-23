@@ -1,1 +1,7 @@
-{}
+{
+  "statusLine": {
+    "type": "command",
+    "command": "node \"$HOME/.claude/statusline/statusline.mjs\""
+  },
+  "outputStyle": "terse"
+}

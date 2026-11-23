@@ -150,6 +150,7 @@ export function previewSettings(ctx) {
 
 export function applySettings(ctx, merged = previewSettings(ctx)) {
   const { flags, rep, settings, settingsFile } = ctx;
+  for (const k of merged.skipped) rep.warn('settings', k, 'mantido (valor do usuário preservado)');
   if (!merged.changed) { rep.ok('settings', 'settings.json', 'inalterado'); return merged; }
   if (flags.dryRun) { rep.warn('settings', 'settings.json', 'dry-run'); return merged; }
   const detail = merged.removedHooks.length ? `hooks legados removidos: ${merged.removedHooks.map((h) => h.id).join(',')}` : undefined;

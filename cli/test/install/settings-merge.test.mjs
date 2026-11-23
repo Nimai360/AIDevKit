@@ -132,7 +132,7 @@ test('JSON inválido → InvalidJsonError, arquivo não muda', () => {
 });
 
 test('_deviakit.owned lista só chaves do fragment', () => {
-  const o = { fragment: { statusLine: { type: 'command', command: 'x' }, outputStyle: 'y' }, legacyHooks: [], kitVersion: '9.9.9' };
+  const o = { fragment: { statusLine: { type: 'command', command: 'node statusline/statusline.mjs' }, outputStyle: 'terse' }, legacyHooks: [], kitVersion: '9.9.9' };
   const r = mergeSettings({ theme: 'dark' }, o);
   assert.deepEqual(r.next._deviakit, { version: '9.9.9', owned: ['statusLine', 'outputStyle'] });
   assert.deepEqual(Object.keys(r.next), ['theme', 'statusLine', 'outputStyle', '_deviakit']);
@@ -177,4 +177,59 @@ test('writeAtomic escreve através de symlink e mantém o link', (t) => {
   writeAtomic(link, Buffer.from('new'));
   assert.ok(fs.lstatSync(link).isSymbolicLink());
   assert.equal(fs.readFileSync(real, 'utf8'), 'new');
+});
+
+// --- SOFT_KEYS: statusLine e outputStyle ---
+const realFragment = JSON.parse(fs.readFileSync(path.join(here, '..', '..', '..', 'home', 'settings.fragment.json'), 'utf8'));
+const softOpts = { fragment: realFragment, legacyHooks: [], kitVersion: '0.1.0' };
+
+test('soft: statusLine ausente → aplicado', () => {
+  const r = mergeSettings({ theme: 'dark' }, softOpts);
+  assert.deepEqual(r.next.statusLine, realFragment.statusLine);
+  assert.deepEqual(r.skipped, []);
+});
+
+test('soft: statusLine do usuário → preservado, skipped e fora de owned', () => {
+  const mine = { type: 'command', command: 'my.sh' };
+  const r = mergeSettings({ statusLine: mine }, softOpts);
+  assert.deepEqual(r.next.statusLine, mine);
+  assert.deepEqual(r.skipped, ['statusLine']);
+  assert.ok(!r.next._deviakit.owned.includes('statusLine'));
+  assert.equal(r.next.outputStyle, 'terse');
+  assert.equal(r.changed, true);
+});
+
+test('soft: statusLine já do kit → atualizado para o do fragment', () => {
+  const old = { type: 'command', command: 'node "$HOME/.claude/statusline/statusline.mjs" --old' };
+  const r = mergeSettings({ statusLine: old }, softOpts);
+  assert.deepEqual(r.next.statusLine, realFragment.statusLine);
+  assert.deepEqual(r.skipped, []);
+});
+
+test('soft: outputStyle "Explanatory" → preservado + skipped', () => {
+  const r = mergeSettings({ outputStyle: 'Explanatory' }, softOpts);
+  assert.equal(r.next.outputStyle, 'Explanatory');
+  assert.deepEqual(r.skipped, ['outputStyle']);
+  assert.ok(!r.next._deviakit.owned.includes('outputStyle'));
+});
+
+test('soft: outputStyle "terse" mantido; ausente → "terse"', () => {
+  const kept = mergeSettings({ outputStyle: 'terse' }, softOpts);
+  assert.equal(kept.next.outputStyle, 'terse');
+  assert.deepEqual(kept.skipped, []);
+  assert.equal(mergeSettings({}, softOpts).next.outputStyle, 'terse');
+});
+
+test('soft: idempotência merge(merge(x)) === merge(x), skipped vazio na 2a', () => {
+  const first = mergeSettings({ theme: 'dark' }, softOpts);
+  const second = mergeSettings(first.next, softOpts);
+  assert.deepEqual(second.next, first.next);
+  assert.equal(second.changed, false);
+  assert.deepEqual(second.skipped, []);
+});
+
+test('chave não-soft (model) continua sobrescrevendo', () => {
+  const r = mergeSettings({ model: 'a' }, { fragment: { model: 'b' }, legacyHooks: [], kitVersion: '0.1.0' });
+  assert.equal(r.next.model, 'b');
+  assert.deepEqual(r.skipped, []);
 });

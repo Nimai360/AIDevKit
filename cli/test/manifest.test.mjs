@@ -24,8 +24,11 @@ test('retire ∩ plugins = vazio', () => {
   assert.ok(!m.plugins.some((p) => p.id.includes('ercan-ermis')));
 });
 
-test('settings.fragment.json é {}', () => {
-  assert.deepEqual(JSON.parse(readFileSync(join(kitRoot, 'home', 'settings.fragment.json'), 'utf8')), {});
+test('settings.fragment.json é o do contrato statusline', () => {
+  assert.deepEqual(JSON.parse(readFileSync(join(kitRoot, 'home', 'settings.fragment.json'), 'utf8')), {
+    statusLine: { type: 'command', command: 'node "$HOME/.claude/statusline/statusline.mjs"' },
+    outputStyle: 'terse',
+  });
 });
 
 test('campo obrigatório ausente lança com caminho', () => {

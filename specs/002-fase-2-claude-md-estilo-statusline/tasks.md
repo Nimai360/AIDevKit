@@ -108,7 +108,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - o git real: `git` injetado padrão faz UMA chamada `status --porcelain=v2 --branch --untracked-files=no` (teste usa repo temporário `git init` com 1 commit e 1 arquivo alterado → branch + `*`)
   - **VALIDATE**: `node --test cli/test/statusline.test.mjs`
 
-- [ ] T011 `SOFT_KEYS` no merge de settings + fragment + aviso no install
+- [x] T011 `SOFT_KEYS` no merge de settings + fragment + aviso no install
   - **FILES**: editar `cli/src/install/settings-merge.mjs`, `cli/test/install/settings-merge.test.mjs`, `home/settings.fragment.json`, `cli/src/install.mjs` (somente onde o resultado do merge é reportado), `cli/test/manifest.test.mjs` (o teste `settings.fragment.json é {}`), `cli/test/install/e2e.test.mjs` e `cli/test/install/home-sync.test.mjs` (somente se `npm test` acusar contagem de arquivos de `home/`)
   - **DO_NOT_CHANGE**: assinatura `mergeSettings(current, {fragment, legacyHooks, kitVersion})` e os campos já devolvidos (`next`, `removedHooks`, `changed`) — só acrescenta `skipped: string[]`; tratamento de `hooks` e `_deviakit`; comportamento das chaves que NÃO são SOFT (sobrescrevem); formato `_deviakit.owned` (lista as chaves do fragment, inclusive as puladas? NÃO: lista só as efetivamente aplicadas/mantidas do kit)
   - **ACCEPT** (`settings-merge.test.mjs`, entrada com fragment real lido de `home/settings.fragment.json` num teste e sintético nos demais):
