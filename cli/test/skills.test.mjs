@@ -81,3 +81,34 @@ test("llm-bridge responde initialize sem GEMINI_API_KEY", async () => {
     p.kill();
   }
 });
+
+const NEW_SKILLS = [
+  "large-context-gemini", "code-navigation", "security-checklist",
+  "performance-checklist", "web-ui-checklist", "dotnet-gdrive-artifacts",
+];
+for (const s of NEW_SKILLS) {
+  const path = join(root, "skills", s, "SKILL.md");
+  const read = () => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+  test(`new skill ${s}: frontmatter`, () => {
+    assert.ok(existsSync(path), "SKILL.md ausente");
+    const m = read().match(/^---\n([\s\S]*?)\n---/);
+    assert.ok(m, "frontmatter ausente");
+    assert.ok(m[1].split("\n").includes(`name: ${s}`));
+    const d = m[1].match(/^description:\s*(.+)$/m);
+    assert.ok(d, "description ausente");
+    assert.match(d[1], /^["']?Use /);
+    assert.ok(d[1].length >= 40, "description curta");
+  });
+  test(`new skill ${s}: corpo <= 200 linhas`, () => {
+    assert.ok(existsSync(path), "SKILL.md ausente");
+    const body = read().replace(/^---\n[\s\S]*?\n---\n?/, "");
+    assert.ok(body.split("\n").length <= 200);
+  });
+  test(`new skill ${s}: higiene`, () => {
+    assert.ok(existsSync(path), "SKILL.md ausente");
+    const text = read();
+    for (const [re, label] of PRIVATE) assert.doesNotMatch(text, re, label);
+    assert.doesNotMatch(text, /\b[A-Z]:[\/]/, "caminho de unidade");
+    for (const term of denylist) assert.ok(!text.toLowerCase().includes(term.toLowerCase()), "termo da denylist local presente");
+  });
+}
