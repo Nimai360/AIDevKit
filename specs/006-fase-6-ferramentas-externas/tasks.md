@@ -301,7 +301,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `architecture-rules: fluxo`: SKILL.md contém os termos `revis` (revisão do usuário), `violação` (prova de que a regra pega) e `teste`
   - **VALIDATE**: `node --test cli/test/skills-fase6.test.mjs`
 
-- [ ] T020 [P] S9 `spec-driven`
+- [x] T020 [P] S9 `spec-driven`
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T019 (helper)
   - **FILES**: criar `plugins/deviakit-core/skills/spec-driven/SKILL.md`, `plugins/deviakit-core/skills/spec-driven/references/constitution-from-claude-md.md`; editar `cli/test/skills-fase6.test.mjs` (acrescentar casos)
