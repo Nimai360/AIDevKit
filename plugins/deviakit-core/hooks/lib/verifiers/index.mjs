@@ -5,10 +5,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { normPath } from '../paths.mjs';
+import dotnet from './dotnet.mjs';
 import node from './node.mjs';
 
 // Ordem = desempate entre verificadores que aceitam a mesma extensão.
-export const VERIFIERS = [node];
+export const VERIFIERS = [dotnet, node];
 
 function isInside(root, file) {
   const rel = path.relative(root, file);
