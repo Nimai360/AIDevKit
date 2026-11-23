@@ -98,7 +98,7 @@
     - `shim: estado com kitRoot inexistente` → status 1, stderr cita o caminho.
   - **VALIDATE**: `node --test cli/test/bin-shim.test.mjs`
 
-- [ ] T008 [P] Detecção de stacks + passo `stacks`
+- [x] T008 [P] Detecção de stacks + passo `stacks`
   - Ler: `contracts/init-steps.md`, `data-model.md` (Passo do init), spec §8 passo 1.
   - **FILES**: `cli/src/init/stacks.mjs`, `cli/src/init/steps/stacks.mjs`, `cli/test/init/stacks.test.mjs`
   - `detectStacks(root, { maxDepth = 3 }) → { stacks: ('dotnet'|'ts'|'python')[], evidence }`
