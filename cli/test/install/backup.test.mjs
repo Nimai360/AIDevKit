@@ -387,3 +387,25 @@ test('restore: sem permissão para symlink, link aninhado volta como conteúdo c
   assert.ok(warns.some((w) => w.file === backupLink && w.reason === 'link copiado como conteúdo: sem permissão para criar symlink'),
     JSON.stringify(warns));
 });
+
+// Manifest adulterado: rel/skill fora de ~/.claude é rejeitado antes de qualquer escrita.
+for (const [field, value] of [['existed', '../acme-out.txt'], ['missing', '../acme-out.txt'], ['skillsMoved', '../../acme-out.txt']]) {
+  test(`restore: manifest com ${field} "${value}" é rejeitado sem escrever nada`, () => {
+    const home = mkHome();
+    seed(home);
+    const dir = createBackup(home, { skills: [] });
+    const out = path.join(home, 'acme-out.txt');
+    put(out, 'original');
+    put(path.join(dir, 'acme-out.txt'), 'adulterado'); // files/../acme-out.txt
+    put(path.join(dir, 'skills', '..', '..', 'acme-out.txt'), 'adulterado');
+    const mf = path.join(dir, 'manifest.json');
+    const man = JSON.parse(fs.readFileSync(mf, 'utf8'));
+    man[field].push(value);
+    fs.writeFileSync(mf, JSON.stringify(man));
+    const before = hashTree(home);
+    assert.throws(() => restoreBackup(home, dir), (e) => e.message.includes(mf) && e.message.includes(value));
+    assert.equal(fs.readFileSync(out, 'utf8'), 'original');
+    assert.deepEqual(hashTree(home), before);
+    assert.ok(!fs.readdirSync(path.join(home, '.claude', 'backups')).some((n) => n.startsWith('pre-restore-')), 'sem pre-restore');
+  });
+}

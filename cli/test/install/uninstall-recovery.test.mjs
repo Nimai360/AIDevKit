@@ -117,3 +117,21 @@ test('uninstall: rerun após falha parcial termina com exit 0', async () => {
   assert.equal(fs.readFileSync(skillFile(home, SKILLS[1]), 'utf8'), `# Acme ${SKILLS[1]}\n`);
   assert.ok(!fs.existsSync(stateFile(home)), 'estado removido');
 });
+
+test('uninstall: manifest adulterado com "../" -> exit 1, erro cita o manifest e nada fora de ~/.claude muda', async () => {
+  const home = mkHome();
+  assert.equal((await run(install, [], home)).code, 0);
+  const backupDir = readStateFile(home).backupDir;
+  const out = path.join(home, 'acme-out.txt');
+  fs.writeFileSync(out, 'original');
+  fs.writeFileSync(path.join(backupDir, 'acme-out.txt'), 'adulterado');
+  const mf = path.join(backupDir, 'manifest.json');
+  const man = JSON.parse(fs.readFileSync(mf, 'utf8'));
+  man.existed.push('../acme-out.txt');
+  fs.writeFileSync(mf, JSON.stringify(man));
+  const r = await run(uninstall, [], home);
+  assert.equal(r.code, 1, r.all());
+  assert.ok(r.all().includes(mf) && r.all().includes('../acme-out.txt'), r.all());
+  assert.equal(fs.readFileSync(out, 'utf8'), 'original');
+  assert.ok(fs.existsSync(stateFile(home)), 'estado mantido');
+});

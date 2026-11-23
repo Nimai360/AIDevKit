@@ -98,9 +98,12 @@ function snapshot(home, dir, now, cjData, opts) {
   return manifest;
 }
 
+// Nome de skill é um único segmento: sem separador, sem '.'/'..' (não escapa de skills/).
+const validSkill = (s) => typeof s === 'string' && s !== '' && s !== '.' && s !== '..' && !/[\\/]/.test(s);
+
 export function createBackup(home, { skills = [], now = new Date(), ...opts } = {}) {
   for (const s of skills) {
-    if (!s || s === '.' || s === '..' || /[\\/]/.test(s)) throw new Error(`nome de skill inválido: ${s}`);
+    if (!validSkill(s)) throw new Error(`nome de skill inválido: ${s}`);
   }
   const claude = path.join(home, '.claude');
   const cj = path.join(home, '.claude.json');
@@ -158,16 +161,28 @@ export function restoreBackup(home, dir, opts = {}) {
   dir = path.resolve(dir);
   const man = readManifest(path.join(dir, 'manifest.json'));
 
+  // 1) VALIDAÇÃO: tudo antes de tocar em qualquer coisa.
+  // Manifest adulterado não pode apontar restore/remoção para fora de ~/.claude: só ITEMS e skills de um segmento.
+  const badManifest = (file, what) => new Error(`manifest inválido: ${file}: ${what}`);
+  const mfFile = path.join(dir, 'manifest.json');
+  for (const key of ['existed', 'missing']) {
+    for (const rel of man[key]) if (!ITEMS.includes(rel)) throw badManifest(mfFile, `${key} contém "${rel}" fora dos itens do kit`);
+  }
+
   // Skills: união de dir e backups posteriores (createdAt >=), cada uma do backup mais antigo que a guarda.
   const skillSrc = new Map();
   const corrupt = [];
+  const addSkills = (bdir, list) => {
+    for (const s of list) {
+      if (!validSkill(s)) throw badManifest(path.join(bdir, 'manifest.json'), `skillsMoved contém "${s}" inválido`);
+      if (!skillSrc.has(s)) skillSrc.set(s, path.join(bdir, 'skills', s));
+    }
+  };
   for (const b of listBackups(home, corrupt)) {
-    if (b.man.createdAt < man.createdAt) continue;
-    for (const s of b.man.skillsMoved) if (!skillSrc.has(s)) skillSrc.set(s, path.join(b.dir, 'skills', s));
+    if (b.man.createdAt >= man.createdAt) addSkills(b.dir, b.man.skillsMoved);
   }
-  for (const s of man.skillsMoved) if (!skillSrc.has(s)) skillSrc.set(s, path.join(dir, 'skills', s));
+  addSkills(dir, man.skillsMoved);
 
-  // 1) VALIDAÇÃO: tudo antes de tocar em qualquer coisa.
   for (const rel of man.existed) {
     if (!fs.existsSync(path.join(dir, 'files', rel))) throw new Error(`backup corrompido: falta files/${rel} em ${dir}`);
   }
