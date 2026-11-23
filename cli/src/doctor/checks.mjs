@@ -4,12 +4,11 @@ import { checkTools, compareVersions } from '../install/tools.mjs';
 import { normalizeCommand } from '../install/settings-merge.mjs';
 import { readJsonPreserving } from '../lib/fsx.mjs';
 import { mcpHandshake } from '../lib/mcp-handshake.mjs';
+import { MAX_LINES, MAX_BYTES, checkBudget, measureWithImports } from '../lib/claude-md-budget.mjs';
 import { loadConfig } from '../../../plugins/deviakit-core/hooks/lib/config.mjs';
 
 const CORE = 'deviakit-core@deviakit';
 const BRIDGE = 'llm-bridge';
-const MAX_LINES = 120;
-const MAX_BYTES = 6144;
 const ok = (id, message) => ({ id, status: 'ok', message });
 const warn = (id, message, fix) => ({ id, status: 'warn', message, ...(fix && { fix }) });
 const fail = (id, message, fix) => ({ id, status: 'fail', message, ...(fix && { fix }) });
@@ -160,14 +159,16 @@ function skillChecks(ctx, coreOn) {
 
 function claudeMdCheck(ctx) {
   const file = path.join(ctx.home, '.claude', 'CLAUDE.md');
-  let buf;
-  try { buf = fs.readFileSync(file); } catch { return ok('claude-md', 'ausente'); }
-  const text = buf.toString('utf8');
-  const lines = text.split(/\r?\n/).length - (/\n$/.test(text) ? 1 : 0);
-  if (lines > MAX_LINES || buf.length > MAX_BYTES) {
-    return warn('claude-md', `${lines} linhas, ${buf.length} bytes (limite ${MAX_LINES} linhas / ${MAX_BYTES} bytes)`, 'enxugue ~/.claude/CLAUDE.md');
+  let m;
+  try { m = measureWithImports(file); } catch { return ok('claude-md', 'ausente'); }
+  const { lines, bytes } = m.own;
+  const importBytes = m.imports.reduce((n, i) => n + i.bytes, 0);
+  const extra = m.imports.length ? `, imports ${importBytes} (efetivo ${m.effective.bytes} bytes)` : '';
+  const text = `${lines} linhas, ${bytes} bytes${extra}`;
+  if (!checkBudget(m.own).ok) {
+    return warn('claude-md', `${text} (limite ${MAX_LINES} linhas / ${MAX_BYTES} bytes)`, 'enxugue ~/.claude/CLAUDE.md');
   }
-  return ok('claude-md', `${lines} linhas, ${buf.length} bytes`);
+  return ok('claude-md', text);
 }
 
 const BUILTIN_STYLES = ['default', 'Explanatory', 'Learning'];

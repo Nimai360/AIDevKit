@@ -95,6 +95,19 @@ for (const [name, opts, id, status, fixRe] of cases) {
   });
 }
 
+test('claude-md: mensagem inclui "imports 500" quando há @RTK.md', async () => {
+  const r = await doctor({
+    args: ['--json'],
+    setup: (h) => {
+      write(path.join(h, '.claude', 'CLAUDE.md'), '@RTK.md\n\n# Acme\n');
+      write(path.join(h, '.claude', 'RTK.md'), 'x'.repeat(500));
+    },
+  });
+  const c = JSON.parse(r.text).checks.find((x) => x.id === 'claude-md');
+  assert.equal(c.status, 'ok');
+  assert.match(c.message, /imports 500/);
+});
+
 test('hook legado com plugin core desabilitado não é duplicata', async () => {
   const r = await doctor({ runner: machine({ edit: (l) => l.map((p) => (p.id.startsWith('deviakit-core') ? core(CORE_DIR, false) : p)) }), setup: legacySettings, args: ['--json'] });
   const c = JSON.parse(r.text).checks.find((x) => x.id === 'dup-hook:H1');

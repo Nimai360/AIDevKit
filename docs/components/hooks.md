@@ -18,3 +18,11 @@ Veredito: orçamento de 300 ms não é atingível por hook Node no Windows (node
 rtk ausente: toda chamada Bash mostra um erro de hook nao bloqueante (saida nao-zero diferente de 2 = no-op efetivo). `doctor` (Task 17) sinaliza rtk ausente.
 
 D4: a ordem entre hooks que casam o mesmo evento e irrelevante. O Claude Code os roda em paralelo e um `deny` de qualquer um prevalece; nao ha ordem H12 -> H3 -> H1 garantida.
+
+## H12 guard-dotnet-gdrive
+
+PreToolUse `Bash|PowerShell`, opcional e inerte por padrão. Bloqueia `dotnet build` e `dotnet test` sem `--artifacts-path` quando o diretório (ou o argumento de projeto) está numa pasta listada em `guards.syncedPaths` do `~/.claude/deviakit/config.json` (lista vazia por padrão: libera tudo). O motivo traz o comando corrigido com `--artifacts-path` em temp. Fail-open com log em `hooks.log`. Veja a skill `dotnet-gdrive-artifacts`.
+
+| hook | evento/matcher | bloqueia? |
+|---|---|---|
+| H12 guard-dotnet-gdrive | PreToolUse `Bash\|PowerShell` | sim (deny), só com `syncedPaths` configurado |

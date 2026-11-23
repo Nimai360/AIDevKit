@@ -91,6 +91,37 @@ AMBIGUITY POLICY: stop and report a blocker; do not broaden scope
 
 Never let Claude edit the same worktree while a Codex write job is live.
 
+## Contrato de delegação
+
+Todo prompt de tarefa declara `MODE: READ_ONLY` ou `MODE: WRITE` (só edita em `WRITE`) e
+mais quatro campos. Sem eles a entrega chega correta isolada e quebra na fronteira.
+
+- `FILES`: os arquivos que ele pode criar ou editar. Fora da lista é finding, não fix.
+- `DO_NOT_CHANGE`: assinatura, contrato, schema, formato de retorno ou invariante de que o
+  resto do código depende. É o que o compilador não protege.
+- `ACCEPT`: asserções de aceite, escritas por quem delega ANTES de delegar, em forma de
+  teste ou condição verificável. Nunca "faça funcionar". Se o executor escreve o teste e o
+  código, o teste prova o que ele fez, não o que foi pedido.
+- `VALIDATE`: os comandos exatos que ele roda até passar.
+
+Critério de aceite difícil de escrever = requisito ainda não decidido. Decida antes; não
+delegue para descobrir.
+
+Na volta, confira o diff contra `FILES` e `DO_NOT_CHANGE` primeiro e só depois leia o
+relatório. Arquivo tocado fora de `FILES` é rejeição, mesmo que a mudança seja boa.
+
+Regras de uso:
+
+- Respeite o limiar de custo (seção "cold-start threshold"): trabalho >= ~5 min, diagnóstico
+  que já falhou, ou segunda opinião que vale mais que o custo de verificá-la.
+- Review de diff: no máximo UMA vez, depois dos testes passarem, e só em mudança de alto
+  risco (segurança, concorrência, integridade de dados, migration, contrato de API).
+- NÃO delegue mudança óbvia de <= 3 arquivos, review de rotina, nem o que compilador,
+  lint ou teste já decidem.
+- Achados são consultivos: verifique antes de agir. Em divergência arquitetural não
+  resolvida, apresente as duas posições ao usuário em vez de escolher sozinho.
+- Não edite a mesma worktree enquanto um job de escrita está vivo.
+
 ## Invocation
 
 O script fica no plugin `codex@openai-codex`: `claude plugin list --json` → campo `installPath` do id `codex@openai-codex`; ou use os comandos `/codex:*`.
