@@ -184,7 +184,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `JSON inválido → allow`: stdin `lixo` → exit 0, stdout vazio, log `error`
     - `hooks.json registra Stop`: item com comando terminando em `verify-gate.mjs\"` e `timeout: 600`  - **VALIDATE**: `node --test plugins/deviakit-core/hooks/verify-gate.test.mjs`
 
-- [ ] T011 [US1] H10 em fixture .NET em `plugins/deviakit-core/hooks/verify-gate.dotnet.test.mjs`
+- [x] T011 [US1] H10 em fixture .NET em `plugins/deviakit-core/hooks/verify-gate.dotnet.test.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/verify-gate.dotnet.test.mjs`
   - **Comportamento**: `test(..., { skip: !hasDotnet || process.env.DEVIAKIT_SKIP_DOTNET === '1', timeout: 600000 })`; `hasDotnet` = `spawnSync('dotnet',['--version']).status === 0`. Copia a fixture de T008 (`.tpl` → nome real, `{{TFM}}`), roda `dotnet restore` uma vez no `before` (falha de restore = falha do teste, mensagem pt-BR "restore NuGet falhou; use DEVIAKIT_SKIP_DOTNET=1 sem rede").
   - **DO_NOT_CHANGE**: `verify-gate.mjs` (só consome).
