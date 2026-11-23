@@ -25,7 +25,19 @@
       "properties": {
         "enabled": { "type": "boolean", "default": true },
         "timeoutSec": { "type": "integer", "minimum": 1, "default": 180 },
-        "maxRounds": { "type": "integer", "minimum": 1, "default": 2 }
+        "maxRounds": { "type": "integer", "minimum": 1, "default": 2 },
+        "commands": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "typecheck": { "type": ["array", "null"], "items": { "type": "string" } },
+              "tests": { "type": ["array", "null"], "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          }
+        }
       }
     },
     "lessonNudge": {

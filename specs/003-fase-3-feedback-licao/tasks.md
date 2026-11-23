@@ -62,7 +62,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `entradas vazias`: `(undefined, ['x'])`, `('x', [])`, `('x', undefined)` false
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/correction.test.mjs`
 
-- [ ] T004 [P] Config `verifyGate.commands` em `plugins/deviakit-core/hooks/lib/config.mjs` e schema
+- [x] T004 [P] Config `verifyGate.commands` em `plugins/deviakit-core/hooks/lib/config.mjs` e schema
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/config.mjs` (só `DEFAULTS.verifyGate`: acrescentar `commands: {}`), `plugins/deviakit-core/hooks/lib/config.test.mjs`, `cli/schema/config.schema.json` (só `properties.verifyGate.properties`: acrescentar `commands`)
   - **Schema**: `commands: { type: object, default: {}, additionalProperties: { type: object, properties: { typecheck: { type: [array, null], items: { type: string } }, tests: { type: [array, null], items: { type: string } } }, additionalProperties: false } }`
   - **DO_NOT_CHANGE**: demais chaves de `DEFAULTS` e do schema; `loadConfig`/`merge`.

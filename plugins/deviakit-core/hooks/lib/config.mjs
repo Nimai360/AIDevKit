@@ -10,7 +10,7 @@ export const DEFAULTS = {
     syncedPaths: [],
   },
   impactBrief: { enabled: true, mode: 'additionalContext', minCallers: 1 },
-  verifyGate: { enabled: true, timeoutSec: 180, maxRounds: 2 },
+  verifyGate: { enabled: true, timeoutSec: 180, maxRounds: 2, commands: {} },
   lessonNudge: {
     enabled: true,
     correctionPatterns: ['não é isso', 'errado', 'de novo', 'não funcionou', 'wrong', 'broke'],
