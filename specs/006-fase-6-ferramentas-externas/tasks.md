@@ -289,7 +289,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 7: Skills (US6)
 
-- [ ] T019 S8 `architecture-rules` + helper de teste de skill
+- [x] T019 S8 `architecture-rules` + helper de teste de skill
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `plugins/deviakit-core/skills/architecture-rules/SKILL.md`, `plugins/deviakit-core/skills/architecture-rules/references/dotnet-netarchtest.md`, `plugins/deviakit-core/skills/architecture-rules/references/ts-dependency-cruiser.md`, `cli/test/helpers/skill-check.mjs`, `cli/test/skills-fase6.test.mjs`
   - **Conteúdo**: `description` de gatilho (`deviakit init`, "regras de arquitetura", camadas, dependência proibida); corpo ≤ 200 linhas: detectar camadas (estrutura do projeto, `deviakit index`/`boundaries.json` se existir), propor regras, **usuário revisa antes de commitar**, gravar como teste, provar que a regra pega (inserir violação de propósito → teste falha → desfazer), rodar no `verify-gate`. Referências: .NET → `NetArchTest.Rules` **1.3.2** (alternativa `TngTech.ArchUnitNET.xUnit` **0.13.5**) com exemplo `Acme.Domain`/`Acme.Infrastructure`; TS → `dependency-cruiser` **18.9.0** (`engines.node ^22||^24||>=26`; em Node 20 verificar `npm view dependency-cruiser@<major> engines` antes de fixar) com `.dependency-cruiser.cjs` de exemplo e script `npm run arch`.
