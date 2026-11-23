@@ -53,6 +53,11 @@ test('maxBytes corta', async () => {
   assert.equal(r.code, 0);
 });
 
+test('NODE_TEST_CONTEXT não vaza para o comando', async () => {
+  const r = await runCommand(js('console.log(String(process.env.NODE_TEST_CONTEXT))'), { timeoutMs: 10000, env: { ...process.env, NODE_TEST_CONTEXT: 'child-v8' } });
+  assert.equal(r.stdout, 'undefined\n');
+});
+
 const lines = (n, p) => Array.from({ length: n }, (_, i) => `${p}${i}`);
 
 test('summarize ≤ max', () => {

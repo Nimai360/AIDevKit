@@ -30,13 +30,21 @@ function capture(stream, maxBytes) {
   return () => clean(Buffer.concat(chunks).toString('utf8')).slice(0, maxBytes);
 }
 
+// NODE_TEST_CONTEXT herdado (hook rodando sob `node --test`) faz o `node --test` do projeto
+// falar o protocolo de subteste e sair 0 mesmo com falha: nunca repassar.
+function childEnv(env) {
+  const e = { ...(env ?? process.env) };
+  delete e.NODE_TEST_CONTEXT;
+  return e;
+}
+
 export function runCommand(cmd, { timeoutMs, maxBytes = 1048576, env } = {}) {
   const t0 = Date.now();
   return new Promise((resolve) => {
     let child;
     try {
       child = spawn(cmd.argv[0], cmd.argv.slice(1), {
-        cwd: cmd.cwd, env: env ?? process.env, windowsHide: true, shell: false, detached: !IS_WIN,
+        cwd: cmd.cwd, env: childEnv(env), windowsHide: true, shell: false, detached: !IS_WIN,
         stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch (e) {

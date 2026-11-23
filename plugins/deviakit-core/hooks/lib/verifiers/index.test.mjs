@@ -30,8 +30,8 @@ function fake(id = 'fake', ext = '.x') {
 
 const ctxOf = (root, commands = {}) => ({ root, artifactsDir: path.join(root, 'art'), config: { verifyGate: { commands } } });
 
-test('VERIFIERS é lista de verificadores', () => {
-  assert.ok(Array.isArray(VERIFIERS));
+test('VERIFIERS registra node', () => {
+  assert.ok(VERIFIERS.map((v) => v.id).includes('node'));
 });
 
 test('agrupa por projeto', () => {
