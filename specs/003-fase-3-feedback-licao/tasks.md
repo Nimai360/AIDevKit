@@ -39,7 +39,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - testes existentes de `runtime.test.mjs` continuam verdes sem alteração
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/runtime.test.mjs` e `node --test plugins/deviakit-core/hooks/guard-read.test.mjs plugins/deviakit-core/hooks/guard-throwaway.test.mjs`
 
-- [ ] T002 [P] Estado de sessão em `plugins/deviakit-core/hooks/lib/session-state.mjs`
+- [x] T002 [P] Estado de sessão em `plugins/deviakit-core/hooks/lib/session-state.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/session-state.mjs`, `plugins/deviakit-core/hooks/lib/session-state.test.mjs`
   - **Exporta** (`data-model.md`): `validSessionId(sid) -> boolean` (`^[A-Za-z0-9_-]{1,128}$`); `appendChanged(home, sid, file)`; `readChanged(home, sid) -> string[]` (linhas, tolera `\r\n`/BOM/sem `\n` final; ausente → `[]`); `readVerifyState(home, sid) -> {verifiedLines, round}` (ausente/ilegível → `{0,0}` + `{corrupt:true}` quando ilegível); `writeVerifyState(home, sid, state)` (atômico `.tmp`+`rename`, grava `updatedAt`). Diretório `kitHome(home)/state` criado sob demanda. sid inválido → `throw new Error('session_id inválido')`.
   - **DO_NOT_CHANGE**: `kitHome` em `lib/paths.mjs`.
