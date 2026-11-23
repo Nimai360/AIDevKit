@@ -142,7 +142,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `real` (`t.skip('specify ausente')` sem o binário; `timeout` 120 s): `git init` em tmp com `.claude/settings.json`, `CLAUDE.md`, `.gitignore`, `.mcp.json` (conteúdos `Acme`); `ensureSpecKit` com `createRunner()` → `installed`; os 4 arquivos têm bytes idênticos aos de antes; existem `.specify/memory/constitution.md` ou `.specify/templates/` e `.claude/skills/speckit-specify/SKILL.md`; 2ª chamada → `present`
   - **VALIDATE**: `node --test cli/test/init/spec-kit.test.mjs`
 
-- [ ] T009 [P] Oferta de ingestão de documentos (passo 4b)
+- [x] T009 [P] Oferta de ingestão de documentos (passo 4b)
   - **MODELO**: Haiku (baixo)
   - **FILES**: criar `cli/src/init/docs-offer.mjs`, `cli/test/init/docs-offer.test.mjs`
   - **Contrato**: `findHeavyDocs({ root, extensions, outDir }) -> string[]` (relativos com `/`, ordenados; recursivo até profundidade 6; ignora `node_modules`, `.git`, `bin`, `obj`, `outDir`, symlinks; ignora fontes já presentes em `<outDir>/.ingest.json`); `offerDocsIngest({ root, config }) -> { id:'docs-offer', status:'offer'|'skipped', files, message }`. Nunca converte.
