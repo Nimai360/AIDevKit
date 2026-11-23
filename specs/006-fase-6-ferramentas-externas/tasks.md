@@ -40,7 +40,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `schema fase 6`: `config.schema.json` tem `properties.docsIngest.properties.maxLines.minimum === 20` e `properties.mcpHygiene.properties.deny.items.type === 'string'`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/config.test.mjs`
 
-- [ ] T003 [P] Helper de fixture `.docx` sem binário versionado
+- [x] T003 [P] Helper de fixture `.docx` sem binário versionado
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `cli/test/helpers/make-docx.mjs`, `cli/test/helpers/make-docx.test.mjs`
   - **Contrato**: `makeDocx(sections) -> Buffer`, `sections = [{ heading: string, paragraphs: string[] }]`; `writeDocx(file, sections)`. Zip com 5 entradas (`[Content_Types].xml`, `_rels/.rels`, `word/_rels/document.xml.rels`, `word/styles.xml`, `word/document.xml`), deflate via `node:zlib`, CRC32 próprio (tabela; Node 20 não tem `zlib.crc32`), campos de data do zip zerados (determinístico). `styles.xml` define `w:styleId="Heading1"` com `<w:name w:val="heading 1"/>` (sem isso o MarkItDown não emite `#`). Texto ASCII.
@@ -52,7 +52,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `markitdown real` (`t.skip('markitdown ausente')` se `spawnSync('markitdown',['--version'])` falhar): `writeDocx(tmp/'acme.docx', [Visao geral, Requisitos, Riscos])` e `markitdown tmp/acme.docx` → stdout casa `/^# Visao geral$/m`, `/^# Requisitos$/m`, `/^# Riscos$/m`
   - **VALIDATE**: `node --test cli/test/helpers/make-docx.test.mjs`
 
-- [ ] T004 [P] Divisão de Markdown por heading (puro)
+- [x] T004 [P] Divisão de Markdown por heading (puro)
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `cli/src/docs-ingest/split.mjs`, `cli/test/docs-ingest/split.test.mjs`
   - **Exporta** (ver `contracts/docs-ingest.md`): `slugify(s)`, `splitMarkdown(md, { maxLines, fallbackTitle })`, `summarize(lines)`. `splitMarkdown → [{ title, body, lines }]`; `lines` = nº de linhas de `body`; algoritmo de `research.md` D11 (menor nível presente → desce um nível se > maxLines → corta por parágrafo; heading em cerca ``` ignorado; texto antes do 1º heading = parte `Preâmbulo` só se não vazio; sem heading = 1 parte com `fallbackTitle`; título de sub-seção = `Pai / Filho`; parte cortada = `Título (parte N)`).
