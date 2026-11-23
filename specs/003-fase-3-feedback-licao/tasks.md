@@ -27,7 +27,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 1: Setup (infra compartilhada)
 
-- [ ] T001 [P] Runtime: decisões `block`, `allow` com `message` e `log` extra em `plugins/deviakit-core/hooks/lib/runtime.mjs`
+- [x] T001 [P] Runtime: decisões `block`, `allow` com `message` e `log` extra em `plugins/deviakit-core/hooks/lib/runtime.mjs`
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/runtime.mjs`, `plugins/deviakit-core/hooks/lib/runtime.test.mjs`, `plugins/deviakit-core/hooks/lib/fixtures/hook-fixture.mjs` (modos novos `block`, `allowMessage`, `allowLog`, `denyLog`)
   - **Mudança** (`research.md` D1, `contracts/hook-io.md`): `{decision:'block', reason}` → stdout `{"decision":"block","reason":…}`; `{decision:'allow', message}` → stdout `{"systemMessage":…}`; campo opcional `log` (objeto) mesclado na linha do `hooks.log` em qualquer decisão; `allow` com `log` gera linha `decision:'allow'`. `runHook(name, handler, { timeoutMs })` mantém assinatura.
   - **DO_NOT_CHANGE**: saída de `deny`/`ask`/`context` byte a byte; `allow` sem `message`/`log` = stdout vazio e sem log; campos `ts, hook, event, decision, reason` da linha; watchdog e fail-open; rotação 1 MiB; exit 0 sempre.

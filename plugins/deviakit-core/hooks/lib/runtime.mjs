@@ -38,7 +38,9 @@ function write(s) {
 export async function runHook(name, handler, { timeoutMs = 8000 } = {}) {
   const home = process.env.DEVIAKIT_HOME || os.homedir();
   let event;
-  const log = (decision, reason) => appendLog(home, {
+  // `extra` (campo `log` da decisão) entra na linha sem sobrescrever os campos base.
+  const log = (decision, reason, extra) => appendLog(home, {
+    ...(extra && typeof extra === 'object' ? extra : {}),
     ts: new Date().toISOString(), hook: name, event, decision, ...(reason ? { reason } : {}),
   });
   // Watchdog cobre o corpo inteiro (stdin, config, handler): fail-open se algo travar.
@@ -54,12 +56,20 @@ export async function runHook(name, handler, { timeoutMs = 8000 } = {}) {
     const { config, errors } = loadConfig({ cwd, home });
     if (errors.length) log('error', `config: ${errors.join('; ')}`);
     const d = await withTimeout(Promise.resolve().then(() => handler(payload, { config, home, cwd })), timeoutMs);
-    if (!d || d.decision === 'allow') return;
-    if (d.decision === 'deny' || d.decision === 'ask') {
-      log(d.decision, d.reason);
+    if (!d) return;
+    if (d.decision === 'allow') {
+      if (d.log) log('allow', undefined, d.log);
+      if (d.message) await write(JSON.stringify({ systemMessage: d.message }));
+      return;
+    }
+    if (d.decision === 'block') {
+      log('block', d.reason, d.log);
+      await write(JSON.stringify({ decision: 'block', reason: d.reason }));
+    } else if (d.decision === 'deny' || d.decision === 'ask') {
+      log(d.decision, d.reason, d.log);
       await write(JSON.stringify({ hookSpecificOutput: { hookEventName: event ?? 'PreToolUse', permissionDecision: d.decision, permissionDecisionReason: d.reason } }));
     } else if (d.decision === 'context') {
-      log('context');
+      log('context', undefined, d.log);
       await write(JSON.stringify({ hookSpecificOutput: { hookEventName: event ?? 'PreToolUse', additionalContext: d.text } }));
     } else {
       throw new Error(`decision desconhecida: ${d.decision}`);
