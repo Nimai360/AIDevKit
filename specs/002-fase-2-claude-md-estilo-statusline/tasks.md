@@ -193,7 +193,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase G — Latência dos guards (decisão medida)
 
-- [ ] T020 Medir latência e decidir "1 processo Node" (D12)
+- [x] T020 Medir latência e decidir "1 processo Node" (D12)
   - **FILES**: criar `scripts/bench-hooks.mjs`, `docs/components/hook-latency.md`
   - **DO_NOT_CHANGE**: qualquer hook ou `hooks.json`; nenhuma dependência
   - **ACCEPT**:
@@ -202,7 +202,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - o script roda em < 5 min com N=30 e sai 0
   - **VALIDATE**: `node scripts/bench-hooks.mjs --n 5` (smoke) e `node --test cli/test/repo-hygiene.test.mjs`; números finais com `node scripts/bench-hooks.mjs --n 30` colados no doc
 
-- [ ] T021 (CONDICIONAL: só se T020 concluir ADOTAR) Dispatcher único para os guards
+- [x] T021 (CONDICIONAL: só se T020 concluir ADOTAR) Dispatcher único para os guards — N/A: decisão NÃO ADOTAR (hook-latency.md)
   - **FILES**: criar `plugins/deviakit-core/hooks/guards-dispatch.mjs`, `plugins/deviakit-core/hooks/guards-dispatch.test.mjs`; editar `plugins/deviakit-core/hooks/hooks.json`, `docs/components/hook-latency.md`
   - **DO_NOT_CHANGE**: comportamento (decisão/motivo) de cada guard; `rtk hook claude`; os `*.test.mjs` dos guards (continuam rodando cada guard isolado)
   - **ACCEPT**: para cada caso de `fixtures/*-cases.json`, `dispatch(payload)` devolve a mesma decisão do guard isolado; fail-open por guard (exceção em um não impede os outros); `p95` medido pelo bench cai conforme a regra da D12; se T020 = NÃO ADOTAR, marcar `[x]` com "N/A: decisão NÃO ADOTAR (hook-latency.md)" sem criar arquivos
