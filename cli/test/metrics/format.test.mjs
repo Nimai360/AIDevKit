@@ -43,3 +43,13 @@ test('contexto inicial: baseline antigo sem o campo → (baseline n/d), sem lan�
   const lines = formatText({ ...mk(0.5, 1), initialContextTokens: 12000 }, { since, baseline }).split('\n');
   assert.ok(lines.includes('contexto inicial (tokens/sessão): 12,000   (baseline n/d)'));
 });
+
+test('format mostra verify-gate', () => {
+  const vr = { runs: 10, failures: 4, fixedInTurn: 2, giveUps: 1, timeouts: 1 };
+  const lines = formatText({ ...mk(0.5, 1), verifyRounds: vr }, { since }).split('\n');
+  const i = lines.findIndex((l) => l.startsWith('bytes de Bash:'));
+  assert.equal(lines[i + 1], 'verify-gate: 10 verificações | 4 falhas pegas | 2 corrigidas no turno | 1 liberadas com aviso');
+  assert.ok(formatText({ ...mk(0.5, 1), verifyRounds: null }, { since }).split('\n').includes('verify-gate: n/d'));
+  const oldBase = { ...baseline, report: { ...mk(0.5, 1), verifyRounds: null } };
+  assert.doesNotThrow(() => formatText({ ...mk(0.5, 1), verifyRounds: vr }, { since, baseline: oldBase }));
+});

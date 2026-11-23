@@ -27,7 +27,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 1: Setup (infra compartilhada)
 
-- [ ] T001 [P] Runtime: decisões `block`, `allow` com `message` e `log` extra em `plugins/deviakit-core/hooks/lib/runtime.mjs`
+- [x] T001 [P] Runtime: decisões `block`, `allow` com `message` e `log` extra em `plugins/deviakit-core/hooks/lib/runtime.mjs`
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/runtime.mjs`, `plugins/deviakit-core/hooks/lib/runtime.test.mjs`, `plugins/deviakit-core/hooks/lib/fixtures/hook-fixture.mjs` (modos novos `block`, `allowMessage`, `allowLog`, `denyLog`)
   - **Mudança** (`research.md` D1, `contracts/hook-io.md`): `{decision:'block', reason}` → stdout `{"decision":"block","reason":…}`; `{decision:'allow', message}` → stdout `{"systemMessage":…}`; campo opcional `log` (objeto) mesclado na linha do `hooks.log` em qualquer decisão; `allow` com `log` gera linha `decision:'allow'`. `runHook(name, handler, { timeoutMs })` mantém assinatura.
   - **DO_NOT_CHANGE**: saída de `deny`/`ask`/`context` byte a byte; `allow` sem `message`/`log` = stdout vazio e sem log; campos `ts, hook, event, decision, reason` da linha; watchdog e fail-open; rotação 1 MiB; exit 0 sempre.
@@ -39,7 +39,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - testes existentes de `runtime.test.mjs` continuam verdes sem alteração
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/runtime.test.mjs` e `node --test plugins/deviakit-core/hooks/guard-read.test.mjs plugins/deviakit-core/hooks/guard-throwaway.test.mjs`
 
-- [ ] T002 [P] Estado de sessão em `plugins/deviakit-core/hooks/lib/session-state.mjs`
+- [x] T002 [P] Estado de sessão em `plugins/deviakit-core/hooks/lib/session-state.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/session-state.mjs`, `plugins/deviakit-core/hooks/lib/session-state.test.mjs`
   - **Exporta** (`data-model.md`): `validSessionId(sid) -> boolean` (`^[A-Za-z0-9_-]{1,128}$`); `appendChanged(home, sid, file)`; `readChanged(home, sid) -> string[]` (linhas, tolera `\r\n`/BOM/sem `\n` final; ausente → `[]`); `readVerifyState(home, sid) -> {verifiedLines, round}` (ausente/ilegível → `{0,0}` + `{corrupt:true}` quando ilegível); `writeVerifyState(home, sid, state)` (atômico `.tmp`+`rename`, grava `updatedAt`). Diretório `kitHome(home)/state` criado sob demanda. sid inválido → `throw new Error('session_id inválido')`.
   - **DO_NOT_CHANGE**: `kitHome` em `lib/paths.mjs`.
@@ -52,7 +52,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `sid inválido lança e não cria arquivo`: `appendChanged(home,'../x','f')` lança; `state/` sem arquivos
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/session-state.test.mjs`
 
-- [ ] T003 [P] Detecção de correção comum em `plugins/deviakit-core/hooks/lib/correction.mjs`
+- [x] T003 [P] Detecção de correção comum em `plugins/deviakit-core/hooks/lib/correction.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/correction.mjs`, `plugins/deviakit-core/hooks/lib/correction.test.mjs`
   - **Exporta**: `matchesCorrection(text, patterns) -> boolean`: substring sem diferenciar maiúsculas (`toLowerCase`), igual ao critério atual de `cli/src/metrics/aggregate.mjs`; `patterns` vazio/ausente → false; `text` não-string → false.
   - **DO_NOT_CHANGE**: semântica atual de detecção do metrics (substring, case-insensitive).
@@ -62,7 +62,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `entradas vazias`: `(undefined, ['x'])`, `('x', [])`, `('x', undefined)` false
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/correction.test.mjs`
 
-- [ ] T004 [P] Config `verifyGate.commands` em `plugins/deviakit-core/hooks/lib/config.mjs` e schema
+- [x] T004 [P] Config `verifyGate.commands` em `plugins/deviakit-core/hooks/lib/config.mjs` e schema
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/config.mjs` (só `DEFAULTS.verifyGate`: acrescentar `commands: {}`), `plugins/deviakit-core/hooks/lib/config.test.mjs`, `cli/schema/config.schema.json` (só `properties.verifyGate.properties`: acrescentar `commands`)
   - **Schema**: `commands: { type: object, default: {}, additionalProperties: { type: object, properties: { typecheck: { type: [array, null], items: { type: string } }, tests: { type: [array, null], items: { type: string } } }, additionalProperties: false } }`
   - **DO_NOT_CHANGE**: demais chaves de `DEFAULTS` e do schema; `loadConfig`/`merge`.
@@ -79,7 +79,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 2: Foundational — contrato de verificador (bloqueia US1)
 
-- [ ] T005 Execução de comandos com orçamento em `plugins/deviakit-core/hooks/lib/verifiers/run.mjs`
+- [x] T005 Execução de comandos com orçamento em `plugins/deviakit-core/hooks/lib/verifiers/run.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/verifiers/run.mjs`, `plugins/deviakit-core/hooks/lib/verifiers/run.test.mjs`
   - **Exporta** (`contracts/verifier.md` §run.mjs): `runCommand(cmd, {timeoutMs, maxBytes=1048576, env}) -> Promise<{code, stdout, stderr, timedOut, skipped, durationMs}>`; `summarize(header, blocks, max=30) -> string` (blocks = `[{title, lines}]`). `spawn` sem shell, `windowsHide`, `detached` só no POSIX; timeout mata árvore (Windows `taskkill /pid <pid> /T /F`; POSIX `process.kill(-pid,'SIGKILL')`); `ENOENT` → `skipped:true`; remove ANSI (`/\x1b\[[0-9;]*[A-Za-z]/g`) e `\r`; corta captura em `maxBytes`.
   - **DO_NOT_CHANGE**: forma de `Command` (`contracts/verifier.md`).
@@ -94,7 +94,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `summarize cabe inteiro`: header + 1 bloco de 3 linhas → 1 + 1 (título) + 3 linhas, sem "omitidas"
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/verifiers/run.test.mjs`
 
-- [ ] T006 Registro e resolução de grupos em `plugins/deviakit-core/hooks/lib/verifiers/index.mjs`
+- [x] T006 Registro e resolução de grupos em `plugins/deviakit-core/hooks/lib/verifiers/index.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/verifiers/index.mjs`, `plugins/deviakit-core/hooks/lib/verifiers/index.test.mjs`
   - **Exporta** (`contracts/verifier.md` §Núcleo): `VERIFIERS` (por ora `[]`; T007/T008 acrescentam `dotnet`, `node` nessa ordem), `resolveGroups(files, {root, verifiers})`, `typecheckCommands(groups, ctx)`, `fallbackTestCommands(groups, ctx)`, `expandOverride(argv, {projectDir, files, artifactsDir})`, `normalizeCommand(cmd)` (aceita a forma `Selection.commands` da Fase 7: `kind` ausente → `'tests'`, `label` ausente → `argv.slice(0,2).join(' ')`; o H10 normaliza todo comando antes de rodar), `artifactsDirFor(root)` (= `os.tmpdir()/deviakit-artifacts/<sha1(root) 12 hex>`).
   - Regras: arquivo fora de `root` (comparação case-insensitive no Windows) → ignorado; arquivo inexistente → ignorado; extensão (minúscula) define candidatos; `detect` do candidato → `projectDir`; empate entre verificadores = ordem de `verifiers`; duplicatas removidas; grupos por `verifier.id + projectDir`, `files` ordenados. Override `ctx.config.verifyGate.commands[id][kind]`: array → 1 comando com `argv` expandido e `reason:'config'`; `null` → nenhum comando; ausente → comandos do verificador.
@@ -110,7 +110,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `artifactsDirFor estável`: mesmo root → mesmo caminho; roots diferentes → caminhos diferentes; começa com `os.tmpdir()`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/verifiers/index.test.mjs`
 
-- [ ] T007 Verificador Node/TS em `plugins/deviakit-core/hooks/lib/verifiers/node.mjs`
+- [x] T007 Verificador Node/TS em `plugins/deviakit-core/hooks/lib/verifiers/node.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/verifiers/node.mjs`, `plugins/deviakit-core/hooks/lib/verifiers/node.test.mjs`, `plugins/deviakit-core/hooks/fixtures/verify/node/package.json.tpl`, `.../verify/node/src/sum.mjs.tpl`, `.../verify/node/test/sum.test.mjs.tpl`; editar `plugins/deviakit-core/hooks/lib/verifiers/index.mjs` (só acrescentar `node` em `VERIFIERS`)
   - **Fixture** (nome `acme-calc`, `"type":"module"`, `"scripts":{"test":"node --test"}`; `sum.mjs`: `export const sum = (a, b) => a + b;`; teste `soma 2+2` e `soma 0`). Sufixo `.tpl` evita a descoberta do `npm test` do repo; o teste copia para `fs.mkdtempSync` removendo `.tpl`.
   - **Regras** (`research.md` D5): `extensions` `.js .mjs .cjs .jsx .ts .tsx .mts .cts`; `detect` = diretório do `package.json` mais próximo até `root`; `typecheck`: tsconfig mais próximo dentro do projeto + `node_modules/typescript/package.json` com `bin.tsc` → `[execPath, <tsc>, '--noEmit', '-p', <tsconfig>]`; senão `[execPath, '--check', <arquivo>]` por arquivo `.js/.mjs/.cjs`; `tests`: `vitest` local → `[execPath, <bin vitest>, 'related', ...files, '--run']`; `jest` local → `[execPath, <bin jest>, '--findRelatedTests', ...files, '--ci']`; `scripts.test` começando com `node --test` → `[execPath, '--test', '--test-reporter=spec']` em `projectDir`; nenhum → `[]`. Bin resolvido pelo campo `bin` do `package.json` do pacote por `localBin(projectDir, pkgName)` (export nomeado, contrato público de `verifier.md`; a Fase 7 o reutiliza). `failures`: para `node --test`, linhas a partir de `✖ failing tests:` (ou, se ausente, cada linha `✖ …` + até 3 seguintes), sem linhas `^\s+at ` e sem bloco `{ … }` de propriedades do erro; para tsc, linhas `error TS\d+`; para `--check`, `SyntaxError` + linha anterior; outros, últimas 30 linhas não vazias.
@@ -128,7 +128,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `failures extrai nome do teste` (caminho de produção): quebrar `sum.mjs` (`a - b`), rodar o comando de `tests` com `runCommand` (T005), passar o resultado a `failures` → alguma linha contém `soma 2+2`; nenhuma linha casa `/^\s+at /`; ≤ 15 linhas
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/verifiers/node.test.mjs plugins/deviakit-core/hooks/lib/verifiers/index.test.mjs`
 
-- [ ] T008 Verificador .NET em `plugins/deviakit-core/hooks/lib/verifiers/dotnet.mjs`
+- [x] T008 Verificador .NET em `plugins/deviakit-core/hooks/lib/verifiers/dotnet.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/verifiers/dotnet.mjs`, `plugins/deviakit-core/hooks/lib/verifiers/dotnet.test.mjs`, `plugins/deviakit-core/hooks/fixtures/verify/dotnet/` (`src/Acme.Calc/Acme.Calc.csproj.tpl`, `src/Acme.Calc/Calc.cs.tpl`, `tests/Acme.Calc.Tests/Acme.Calc.Tests.csproj.tpl`, `tests/Acme.Calc.Tests/CalcTests.cs.tpl` — 4 arquivos), `plugins/deviakit-core/hooks/fixtures/verify/dotnet-test-failed.txt` (saída real gravada); editar `plugins/deviakit-core/hooks/lib/verifiers/index.mjs` (só acrescentar `dotnet` antes de `node` em `VERIFIERS`)
   - **Fixture**: `.csproj.tpl` com `<TargetFramework>{{TFM}}</TargetFramework>` (o teste troca por `net<major>.0` de `dotnet --version`); teste com `PackageReference` `Microsoft.NET.Test.Sdk 17.14.1`, `xunit 2.9.3`, `xunit.runner.visualstudio 3.1.4` e `ProjectReference` para `Acme.Calc`; `Calc.Add(a,b) => a + b`; testes xUnit `Add_TwoAndTwo_ReturnsFour` e `Add_Zeros_ReturnsZero`. `dotnet-test-failed.txt`: gerar rodando `dotnet test` na fixture quebrada e trocar o caminho absoluto por `<root>` (sem caminho de usuário).
   - **Regras** (`research.md` D6; export nomeado `testArgv(testProject, artifactsDir)` = o argv base de `tests`, contrato público de `verifier.md`): `extensions` `.cs .csproj .razor .cshtml`; `detect` = diretório do `*.csproj` mais próximo; `typecheck` → `['dotnet','build',<csproj>,'-nologo','-v','q','-clp:ErrorsOnly','--artifacts-path',artifactsDir]`; `tests` → para cada csproj de teste (contém `Microsoft.NET.Test.Sdk`) que é o próprio ou tem `ProjectReference` (normalizar `\`→`/`, resolver relativo) ao csproj do grupo, busca sob `root` até profundidade 6 ignorando `bin obj node_modules .git` → `['dotnet','test',<testproj>,'-nologo','--artifacts-path',artifactsDir,'--logger','console;verbosity=minimal']`; `failures`: linhas `error CS\d+`/`error MSB\d+` (deduplicadas) e `Failed <nome>` + até 3 linhas seguintes.
@@ -154,7 +154,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 **Independent Test**: `verify-gate.test.mjs` na fixture Node (bloqueia/libera/3ª falha).
 
-- [ ] T009 [US1] H9 change-tracker em `plugins/deviakit-core/hooks/change-tracker.mjs`
+- [x] T009 [US1] H9 change-tracker em `plugins/deviakit-core/hooks/change-tracker.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/change-tracker.mjs`, `plugins/deviakit-core/hooks/change-tracker.test.mjs`; editar `plugins/deviakit-core/hooks/hooks.json` (só acrescentar a chave `PostToolUse` de `contracts/hook-io.md`; se já existir por outra fase, acrescentar o item no array)
   - **Comportamento**: `runHook('change-tracker', …)`: sem `tool_input.file_path` → allow; `appendChanged(home, session_id, path.resolve(file_path))` (T002); sempre `{decision:'allow'}`.
   - **DO_NOT_CHANGE**: entradas `PreToolUse` do `hooks.json`; `runtime.mjs`.
@@ -167,7 +167,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `hooks.json registra H9`: `JSON.parse(hooks.json).hooks.PostToolUse` tem item com matcher `Edit|Write|MultiEdit` e comando terminando em `change-tracker.mjs\"`, timeout 10; as entradas de `PreToolUse` que existiam antes da tarefa (lidas do `hooks.json` no início da tarefa e coladas como literal no teste, Fase 1 + H12 da Fase 2) continuam presentes e na mesma ordem relativa — verificação por inclusão, não por igualdade do array (Fases 4/5 acrescentarão mais)
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/change-tracker.test.mjs`
 
-- [ ] T010 [US1] H10 verify-gate em `plugins/deviakit-core/hooks/verify-gate.mjs`
+- [x] T010 [US1] H10 verify-gate em `plugins/deviakit-core/hooks/verify-gate.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/verify-gate.mjs`, `plugins/deviakit-core/hooks/verify-gate.test.mjs`; editar `plugins/deviakit-core/hooks/hooks.json` (só acrescentar a chave `Stop` de `contracts/hook-io.md`, timeout 600)
   - **Comportamento** (`plan.md` Fluxo, `data-model.md` transições, `contracts/hook-io.md`): `runHook('verify-gate', handler, {timeoutMs: 590000})`; raiz = `process.env.CLAUDE_PROJECT_DIR ?? payload.cwd`; `verifyGate.enabled === false` → allow; pendentes = `readChanged` a partir de `verifiedLines`; `resolveGroups` → sem grupos: grava `verifiedLines=N`, allow; orçamento = `min(timeoutSec, 570) * 1000`, repartido sequencialmente; typecheck do grupo antes dos testes; testes obtidos só por `testCommandsFor([group], ctx)` — UM grupo por chamada (função local que devolve `fallbackTestCommands`; ponto de troca da Fase 7, `contracts/verifier.md` §Alinhamento; aceita `Command` sem `kind`/`label`; `ctx = { root, artifactsDir, config }`); comando `skipped` não é falha; falha → `summarize` com cabeçalho `verify-gate: falhou (rodada r/M). Corrija e termine de novo.` e blocos `[<stack> <kind>] <label> em <projectDir relativo>`; give-up → `message` `verify-gate: ${r}ª falha seguida; turno liberado sem passar. Pendências ficam para o próximo turno.`; timeout → `message` `verify-gate: tempo esgotado (${s}s); turno liberado sem verificar.`; `log: {outcome, round, stacks, durationMs}`. Env `DEVIAKIT_VERIFY_TIMEOUT_MS` (só teste) substitui o orçamento.
   - **DO_NOT_CHANGE**: contratos `verifier.md`/`hook-io.md`; `runtime.mjs`; entradas existentes do `hooks.json`.
@@ -184,7 +184,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `JSON inválido → allow`: stdin `lixo` → exit 0, stdout vazio, log `error`
     - `hooks.json registra Stop`: item com comando terminando em `verify-gate.mjs\"` e `timeout: 600`  - **VALIDATE**: `node --test plugins/deviakit-core/hooks/verify-gate.test.mjs`
 
-- [ ] T011 [US1] H10 em fixture .NET em `plugins/deviakit-core/hooks/verify-gate.dotnet.test.mjs`
+- [x] T011 [US1] H10 em fixture .NET em `plugins/deviakit-core/hooks/verify-gate.dotnet.test.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/verify-gate.dotnet.test.mjs`
   - **Comportamento**: `test(..., { skip: !hasDotnet || process.env.DEVIAKIT_SKIP_DOTNET === '1', timeout: 600000 })`; `hasDotnet` = `spawnSync('dotnet',['--version']).status === 0`. Copia a fixture de T008 (`.tpl` → nome real, `{{TFM}}`), roda `dotnet restore` uma vez no `before` (falha de restore = falha do teste, mensagem pt-BR "restore NuGet falhou; use DEVIAKIT_SKIP_DOTNET=1 sem rede").
   - **DO_NOT_CHANGE**: `verify-gate.mjs` (só consome).
@@ -195,7 +195,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `dotnet: artefatos fora do projeto`: após rodar, não existe `<tmp>/src/Acme.Calc/bin`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/verify-gate.dotnet.test.mjs` (sem SDK: resultado `skip`)
 
-- [ ] T012 [US1] Grafo sujo → `graphify update .` em `plugins/deviakit-core/hooks/lib/graph-refresh.mjs`
+- [x] T012 [US1] Grafo sujo → `graphify update .` em `plugins/deviakit-core/hooks/lib/graph-refresh.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/graph-refresh.mjs`, `plugins/deviakit-core/hooks/lib/graph-refresh.test.mjs`; editar `plugins/deviakit-core/hooks/verify-gate.mjs` (só chamar `refreshGraphIfDirty` no início do handler, antes de `enabled`), `plugins/deviakit-core/hooks/verify-gate.test.mjs` (1 teste novo)
   - **Exporta**: `findProjectRoot(start, maxUp = 8) -> string|null` (sobe de `start` procurando diretório `.deviakit`; mesma regra do H7 em `specs/004-fase-4-contexto-sessao/contracts/graph-dirty.md`; a Fase 4 T003 re-exporta esta função em vez de reimplementar); `refreshGraphIfDirty(root, { spawnFn = spawn, log }) -> Promise<'none'|'started'|'missing'|'error'>` (o H10 passa `findProjectRoot(root) ?? root`): marcador `<root>/.deviakit/state/graph-dirty` ausente → `'none'` sem spawn; presente → `unlinkSync` e `spawnFn('graphify', ['update', '.'], { cwd: root, detached: true, stdio: 'ignore', windowsHide: true })`, espera evento `spawn` ou `error` (≤ 500 ms), `unref()`; `ENOENT` → `'missing'`; nunca lança. H10 loga `{outcome:'graph-refresh', result}` só quando ≠ `'none'` (via `log` da decisão final ou linha própria).
   - **DO_NOT_CHANGE**: marcador da Fase 4 (`specs/004-fase-4-contexto-sessao/spec.md` US4); comportamento do H10 de T010.
@@ -213,7 +213,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 4: User Story 2 — Correção vira lição (P2)
 
-- [ ] T013 [US2] H11 lesson-nudge em `plugins/deviakit-core/hooks/lesson-nudge.mjs`
+- [x] T013 [US2] H11 lesson-nudge em `plugins/deviakit-core/hooks/lesson-nudge.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lesson-nudge.mjs`, `plugins/deviakit-core/hooks/lesson-nudge.test.mjs`; editar `plugins/deviakit-core/hooks/hooks.json` (só acrescentar a chave `UserPromptSubmit` de `contracts/hook-io.md`)
   - **Comportamento**: `lessonNudge.enabled === false` → allow; `prompt` começa com `/` → allow; `readChanged(home, sid).length === 0` → allow; `matchesCorrection(prompt, config.lessonNudge.correctionPatterns)` (T003) → `{decision:'context', text:'Correção detectada: ao terminar, aplicar skill `lesson-loop`'}`.
   - **DO_NOT_CHANGE**: `runtime.mjs` (saída `context` já existe); outras chaves do `hooks.json`.
@@ -253,7 +253,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 5: User Story 3 — Medição do ganho (P2)
 
-- [ ] T016 [US3] `verifyRounds`, `rework.nudges` e padrões da config em `cli/src/metrics/aggregate.mjs`
+- [x] T016 [US3] `verifyRounds`, `rework.nudges` e padrões da config em `cli/src/metrics/aggregate.mjs`
   - **FILES**: editar `cli/src/metrics/aggregate.mjs`, `cli/src/metrics/format.mjs`, `cli/src/metrics.mjs`, `cli/test/metrics/aggregate.test.mjs`, `cli/test/metrics/format.test.mjs`
   - **Mudança** (`contracts/metrics-verify.md`, `research.md` D10): `readHookLog(hookLog)` lê `hookLog + '.1'` e `hookLog` (o que existir) → linhas JSON válidas; `countGuardBlocks` passa a usá-la; `countVerifyRounds(lines, since)` e contagem de `nudges`; `aggregate` usa `matchesCorrection` (T003) no lugar do `includes` inline; `metrics.mjs` troca `CORRECTION_PATTERNS` por `loadConfig({ home: o.home, cwd: o.project }).config.lessonNudge.correctionPatterns` (erros de config ignorados aqui); `format.mjs` acrescenta a linha `verify-gate: …` logo após a de bloqueios.
   - **DO_NOT_CHANGE**: demais campos do relatório e fórmulas; flags do CLI; saída ≤ 40 linhas; `countGuardBlocks` conta só `decision:'deny'`.
@@ -295,7 +295,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
   - **ACCEPT**: `repo-hygiene.test.mjs` verde (sem caminho de usuário nos números medidos); `hooks.md` tem 3 linhas novas com valores numéricos de p95; `verify-gate.md` ≤ 80 linhas
   - **VALIDATE**: `node --test cli/test/repo-hygiene.test.mjs`
 
-- [ ] T019 Verificação final da fase
+- [x] T019 Verificação final da fase
   - **FILES**: nenhum (só corrigir regressões nos arquivos das tarefas acima, dentro dos FILES delas)
   - **ACCEPT**: `npm test` verde em Windows (local) com `DEVIAKIT_SKIP_DOTNET` não definido (dotnet presente: o teste .NET roda; sem rede: registrar e rodar com `DEVIAKIT_SKIP_DOTNET=1`); `claude plugin validate plugins/deviakit-core` → `Validation passed` (warnings listados no relatório); `git diff --stat` só toca arquivos listados nas tarefas
   - **VALIDATE**: `npm test` e `claude plugin validate plugins/deviakit-core`
@@ -312,14 +312,14 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ---
 
-- [ ] T021 [P] Fixar graphify 0.9.65 no manifest (dona do pin; Fases 4/5 só consomem)
+- [x] T021 [P] Fixar graphify 0.9.65 no manifest (dona do pin; Fases 4/5 só consomem)
   - **Por quê aqui**: `graphify update .` (T012) e `graphify save-result` (T014) só foram conferidos em 0.9.65; o manifest fixa 0.9.63 e o PyPI tem 0.9.65 (verificado 2026-11-23). As Fases 4 e 5 também verificaram contra 0.9.65 e **não** editam o pin.
   - **FILES**: editar `deviakit.manifest.json` (**só** `tools[name=graphify].pin` → `0.9.65` e `install.any` → `uv tool install graphifyy==0.9.65`), `cli/test/manifest.test.mjs` (+1 caso), `cli/test/doctor.test.mjs` e `cli/test/install/e2e.test.mjs` (**só** a constante `TOOLS`: `graphify: '0.9.65'`)
   - **DO_NOT_CHANGE**: demais ferramentas, ordem, `prereqs`, `retire`, `plugins`, `legacyHooks`; `loadManifest`
   - **ACCEPT**: `manifest: graphify fixado`: `graphify.pin === '0.9.65'` e `install.any` contém `graphifyy==0.9.65`; `doctor.test.mjs` e `e2e.test.mjs` verdes com a `TOOLS` nova (o runner falso devolve `graphify 0.9.65`)
   - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/doctor.test.mjs cli/test/install/e2e.test.mjs`
 
-- [ ] T022 [P] [US2] Parser único de `lessons.md` em `plugins/deviakit-core/hooks/lib/lessons.mjs`
+- [x] T022 [P] [US2] Parser único de `lessons.md` em `plugins/deviakit-core/hooks/lib/lessons.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/lessons.mjs`, `plugins/deviakit-core/hooks/lib/lessons.test.mjs`
   - **Exporta** (`contracts/lessons-format.md`): `LESSON_CLASSES` (as 6 classes), `LESSON_HEADER_RE` (regex do contrato), `parseLessonEntries(text) -> [{date, cls, title, causa, aplicadaEm, escopo, text}]` (ordem do arquivo; `text` = cabeçalho + bullets; bullet ausente → `null`; ignora comentários HTML inclusive multilinha, BOM/CRLF e linhas fora do formato; nunca lança), `formatLesson(entry, max = 160) -> 'AAAA-MM-DD classe — título'` (trunca com `…`), `lessonsMentioning(entries, needles) -> entries` (substring sem diferenciar maiúsculas em `text`; `needles` vazio → `[]`).
   - **DO_NOT_CHANGE**: o formato do contrato; só stdlib

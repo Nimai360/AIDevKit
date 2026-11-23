@@ -104,3 +104,39 @@ test('falha de log não quebra o hook (fail-open)', () => {
   assert.equal(r.status, 0);
   assert.equal(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision, 'deny');
 });
+
+const stopPayload = JSON.stringify({ hook_event_name: 'Stop', cwd: os.tmpdir(), session_id: 's1' });
+
+test('block → decision/reason no topo', () => {
+  const r = run('block', stopPayload);
+  assert.equal(r.status, 0);
+  assert.deepEqual(JSON.parse(r.stdout), { decision: 'block', reason: 'falhou X' });
+  assert.equal(r.log.length, 1);
+  const { ts, event, ...rest } = r.log[0];
+  assert.ok(ts); assert.equal(event, 'Stop');
+  assert.deepEqual(rest, { decision: 'block', reason: 'falhou X', hook: 'fixture-hook' });
+});
+
+test('allow com message → systemMessage', () => {
+  const r = run('allowMessage', stopPayload);
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, '{"systemMessage":"aviso X"}');
+  assert.deepEqual(r.log, []);
+});
+
+test('allow com log → linha allow com extras', () => {
+  const r = run('allowLog', stopPayload);
+  assert.equal(r.status, 0); assert.equal(r.stdout, '');
+  assert.equal(r.log.length, 1);
+  assert.equal(r.log[0].decision, 'allow');
+  assert.equal(r.log[0].outcome, 'pass');
+  assert.equal(r.log[0].round, 1);
+});
+
+test('log extra não sobrescreve campos base', () => {
+  const r = run('denyLog', payload);
+  assert.equal(r.log.length, 1);
+  assert.equal(r.log[0].decision, 'deny');
+  assert.equal(r.log[0].hook, 'fixture-hook');
+  assert.equal(r.log[0].extra, 1);
+});

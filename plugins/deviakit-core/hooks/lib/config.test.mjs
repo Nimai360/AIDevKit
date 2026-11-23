@@ -77,3 +77,29 @@ test('normPath("C:\\Users\\Acme User\\x\\") === "c:/Users/Acme User/x"', () => {
 test('kitHome', () => {
   assert.equal(normPath(kitHome('/h')), '/h/.claude/deviakit');
 });
+
+test('default verifyGate.commands = {}', () => {
+  assert.deepEqual(loadConfig({ home: tmp() }).config.verifyGate, { enabled: true, timeoutSec: 180, maxRounds: 2, commands: {} });
+});
+
+test('verifyGate.commands: override por projeto', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { verifyGate: { commands: { node: { tests: ['npm', 'test'] } } } });
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.deepEqual(config.verifyGate.commands.node.tests, ['npm', 'test']);
+  assert.deepEqual(errors, []);
+});
+
+test('verifyGate.commands: tipo errado cai no default', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { verifyGate: { commands: [] } });
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.deepEqual(config.verifyGate.commands, {});
+  assert.equal(errors.length, 1);
+});
+
+test('schema aceita verifyGate.commands', () => {
+  const schemaPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../../cli/schema/config.schema.json');
+  const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+  assert.equal(schema.properties.verifyGate.properties.commands.type, 'object');
+});
