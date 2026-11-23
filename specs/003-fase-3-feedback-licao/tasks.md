@@ -319,7 +319,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
   - **ACCEPT**: `manifest: graphify fixado`: `graphify.pin === '0.9.65'` e `install.any` contém `graphifyy==0.9.65`; `doctor.test.mjs` e `e2e.test.mjs` verdes com a `TOOLS` nova (o runner falso devolve `graphify 0.9.65`)
   - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/doctor.test.mjs cli/test/install/e2e.test.mjs`
 
-- [ ] T022 [P] [US2] Parser único de `lessons.md` em `plugins/deviakit-core/hooks/lib/lessons.mjs`
+- [x] T022 [P] [US2] Parser único de `lessons.md` em `plugins/deviakit-core/hooks/lib/lessons.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/lessons.mjs`, `plugins/deviakit-core/hooks/lib/lessons.test.mjs`
   - **Exporta** (`contracts/lessons-format.md`): `LESSON_CLASSES` (as 6 classes), `LESSON_HEADER_RE` (regex do contrato), `parseLessonEntries(text) -> [{date, cls, title, causa, aplicadaEm, escopo, text}]` (ordem do arquivo; `text` = cabeçalho + bullets; bullet ausente → `null`; ignora comentários HTML inclusive multilinha, BOM/CRLF e linhas fora do formato; nunca lança), `formatLesson(entry, max = 160) -> 'AAAA-MM-DD classe — título'` (trunca com `…`), `lessonsMentioning(entries, needles) -> entries` (substring sem diferenciar maiúsculas em `text`; `needles` vazio → `[]`).
   - **DO_NOT_CHANGE**: o formato do contrato; só stdlib
