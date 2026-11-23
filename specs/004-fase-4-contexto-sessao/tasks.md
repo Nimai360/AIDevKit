@@ -120,7 +120,7 @@
       sem flag → detecção; nenhum stack → Outcome `warn`, `ctx.stacks === []`.
   - **VALIDATE**: `node --test cli/test/init/stacks.test.mjs`
 
-- [ ] T016 [P] Checks `project:*` do `doctor`
+- [x] T016 [P] Checks `project:*` do `doctor`
   - Ler: spec §5.5 "no diretório atual", spec.md US5.
   - **FILES**: `cli/src/doctor/project-checks.mjs`, `cli/src/doctor/checks.mjs`, `cli/test/doctor-project.test.mjs`
   - Depende de T001 (runner `cwd`). `projectChecks(ctx) → Check[]` (ctx = `{ runner, cwd }`); em
