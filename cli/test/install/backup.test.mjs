@@ -354,3 +354,36 @@ test('restore: dst existe e src presente continua em failed', () => {
   assert.ok(fs.existsSync(path.join(dir, 'skills', 'acme-skill', 'SKILL.md')), 'backup da skill preservado');
   assert.equal(fs.readFileSync(path.join(home, '.claude', 'skills', 'acme-skill', 'SKILL.md'), 'utf8'), 'recriada');
 });
+
+// Windows sem Developer Mode: criar symlink lança EPERM. Injetado pelo parâmetro de produção `symlink`.
+const noSymlink = () => { throw Object.assign(new Error('operation not permitted'), { code: 'EPERM' }); };
+
+test('backup: sem permissão para symlink, link aninhado é copiado pelo conteúdo com aviso', (t) => {
+  const home = mkHome();
+  seed(home);
+  const link = path.join(home, '.claude', 'output-styles', 'link.md');
+  if (!symlinkOrSkip(t, 'x.md', link, 'file')) return;
+  const warns = [];
+  const dir = createBackup(home, { skills: [], symlink: noSymlink, onWarn: (w) => warns.push(w) });
+  const inBackup = path.join(dir, 'files', 'output-styles', 'link.md');
+  assert.ok(!fs.lstatSync(inBackup).isSymbolicLink());
+  assert.equal(fs.readFileSync(inBackup, 'utf8'), 'style');
+  assert.deepEqual(warns, [{ file: link, reason: 'link copiado como conteúdo: sem permissão para criar symlink' }]);
+});
+
+test('restore: sem permissão para symlink, link aninhado volta como conteúdo com aviso', (t) => {
+  const home = mkHome();
+  seed(home);
+  const link = path.join(home, '.claude', 'output-styles', 'link.md');
+  if (!symlinkOrSkip(t, 'x.md', link, 'file')) return;
+  const dir = createBackup(home, { skills: [] });
+  fs.rmSync(link);
+  const warns = [];
+  const r = restoreBackup(home, dir, { symlink: noSymlink, onWarn: (w) => warns.push(w) });
+  assert.ok(r.restored.includes('output-styles'));
+  assert.ok(!fs.lstatSync(link).isSymbolicLink());
+  assert.equal(fs.readFileSync(link, 'utf8'), 'style');
+  const backupLink = path.join(dir, 'files', 'output-styles', 'link.md');
+  assert.ok(warns.some((w) => w.file === backupLink && w.reason === 'link copiado como conteúdo: sem permissão para criar symlink'),
+    JSON.stringify(warns));
+});

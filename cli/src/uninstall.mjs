@@ -67,7 +67,7 @@ export function main(argv, ioIn) {
         rep.ok('restore', res.dir, `já feito em ${state.restored.at}; pulado`);
       } else {
         try {
-          res = restoreBackup(home, target);
+          res = restoreBackup(home, target, { onWarn: (w) => rep.warn('restore', w.file, w.reason) });
           rep.ok('restore', res.dir, `${res.restored.length} item(ns)`);
           rep.ok('pre-restore', res.preRestoreDir, 'estado anterior ao restore, com edições feitas após o install');
           for (const f of res.failed) rep.fail('restore', f.item, f.reason);
