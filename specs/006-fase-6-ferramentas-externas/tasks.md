@@ -87,7 +87,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 2: docs-ingest (US1)
 
-- [ ] T005 Orquestrador de ingestão (hash, conversão, escrita idempotente, INDEX)
+- [x] T005 Orquestrador de ingestão (hash, conversão, escrita idempotente, INDEX)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T002, T004
   - **FILES**: criar `cli/src/docs-ingest/ingest.mjs`, `cli/test/docs-ingest/ingest.test.mjs`
