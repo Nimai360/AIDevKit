@@ -312,7 +312,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ---
 
-- [ ] T021 [P] Fixar graphify 0.9.65 no manifest (dona do pin; Fases 4/5 só consomem)
+- [x] T021 [P] Fixar graphify 0.9.65 no manifest (dona do pin; Fases 4/5 só consomem)
   - **Por quê aqui**: `graphify update .` (T012) e `graphify save-result` (T014) só foram conferidos em 0.9.65; o manifest fixa 0.9.63 e o PyPI tem 0.9.65 (verificado 2026-11-23). As Fases 4 e 5 também verificaram contra 0.9.65 e **não** editam o pin.
   - **FILES**: editar `deviakit.manifest.json` (**só** `tools[name=graphify].pin` → `0.9.65` e `install.any` → `uv tool install graphifyy==0.9.65`), `cli/test/manifest.test.mjs` (+1 caso), `cli/test/doctor.test.mjs` e `cli/test/install/e2e.test.mjs` (**só** a constante `TOOLS`: `graphify: '0.9.65'`)
   - **DO_NOT_CHANGE**: demais ferramentas, ordem, `prereqs`, `retire`, `plugins`, `legacyHooks`; `loadManifest`

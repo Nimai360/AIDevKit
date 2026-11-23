@@ -59,3 +59,9 @@ test('pin inválido lança com campo', () => {
 test('arquivo ausente lança', () => {
   assert.throws(() => loadManifest(join(tmpdir(), 'acme-inexistente-dir')), /manifest/i);
 });
+
+test('manifest: graphify fixado', () => {
+  const t = loadManifest(kitRoot).tools.find((x) => x.name === 'graphify');
+  assert.equal(t.pin, '0.9.65');
+  assert.ok(t.install.any.includes('graphifyy==0.9.65'));
+});
