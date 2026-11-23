@@ -34,7 +34,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - com dotnet presente: `dotnet build <cópia temp da fixture> -v q` sai 0 (`skip` sem dotnet)
   - **VALIDATE**: `node --test adapters/dotnet/test/fixture.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T003 [P] Fixture de projeto TS `acme-web` (cliente fetch/axios)
+- [x] T003 [P] Fixture de projeto TS `acme-web` (cliente fetch/axios)
   - **FILES**: criar `adapters/ts/test/fixtures/acme-web/{package.json, tsconfig.json, src/api/receive.ts, src/upload.ts, src/files.ts}`
   - **Conteúdo**: `package.json` `{"name":"acme-web","private":true,"type":"module"}` (sem deps); `tsconfig.json` `{"compilerOptions":{"target":"ES2022","module":"ESNext","strict":true},"include":["src"]}`; `receive.ts`: `export async function sendReceive(path: string) { return fetch('/api/receive', { method: 'POST', body: JSON.stringify({ path }) }); }`; `upload.ts`: `import axios from 'axios'; const BASE = import.meta.env?.API ?? ''; export async function uploadAll(paths: string[]) { for (const p of paths) await axios.post(\`${BASE}/api/receive\`, { path: p }); }`; `files.ts`: `export function getFile(id: number) { return fetch(\`/api/files/${id}\`); }` e `export function dynamicCall(url: string) { return fetch(url); }`
   - **DO_NOT_CHANGE**: `cli/test/repo-hygiene.test.mjs`
