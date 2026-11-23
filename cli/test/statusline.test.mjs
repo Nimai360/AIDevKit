@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { render, defaultGit } from '../../home/statusline/statusline.mjs';
+const mod = await import(new URL(['..', '..', 'home', 'statusline', 'statusline.mjs'].join('/'), import.meta.url).href);
+const { render, defaultGit } = mod;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(HERE, '..', '..', 'home', 'statusline', 'statusline.mjs');
@@ -103,7 +104,7 @@ test('processo: stdin lixo → exit 0', () => {
 
 test('git real: repo temporário sujo → branch + "*"', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dk statusline '));
-  const g = (...a) => spawnSync('git', ['-C', dir, '-c', 'user.name=Acme', '-c', 'user.email=dev@acme.example', ...a], { encoding: 'utf8' });
+  const g = (...a) => spawnSync('git', ['-C', dir, '-c', 'user.name=Acme', '-c', 'user.email=noreply@acme.example', ...a], { encoding: 'utf8' });
   if (g('init', '-b', 'main').status !== 0) return t.skip('git indisponível');
   fs.writeFileSync(path.join(dir, 'a.txt'), 'um\n');
   g('add', 'a.txt');

@@ -35,7 +35,7 @@ test('budget: ambos', () => assert.deepEqual(checkBudget({ lines: 121, bytes: 61
 
 test('imports: @RTK.md irmão de 500 bytes', () => {
   const d = tmp();
-  fs.writeFileSync(path.join(d, 'CLAUDE.md'), '@RTK.md\n\n# Acme\n');
+  fs.writeFileSync(path.join(d, 'CLAUDE.md'), '@RTK.md' + '\n\n# Acme\n');
   fs.writeFileSync(path.join(d, 'RTK.md'), 'x'.repeat(500));
   const r = measureWithImports(path.join(d, 'CLAUDE.md'));
   assert.deepEqual(r.imports.map((i) => ({ file: i.file, bytes: i.bytes })), [{ file: 'RTK.md', bytes: 500 }]);
@@ -44,7 +44,7 @@ test('imports: @RTK.md irmão de 500 bytes', () => {
 
 test('imports: @x dentro de cerca de código é ignorado', () => {
   const d = tmp();
-  fs.writeFileSync(path.join(d, 'CLAUDE.md'), '```\n@RTK.md\n```\n');
+  fs.writeFileSync(path.join(d, 'CLAUDE.md'), ['```', '@RTK.md', '```', ''].join('\n'));
   fs.writeFileSync(path.join(d, 'RTK.md'), 'x'.repeat(500));
   assert.deepEqual(measureWithImports(path.join(d, 'CLAUDE.md')).imports, []);
 });
