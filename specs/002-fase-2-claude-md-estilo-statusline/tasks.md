@@ -216,7 +216,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
   - **ACCEPT**: `node --test cli/test/repo-hygiene.test.mjs` verde; `output-style.md` documenta D1 (por que `home/`), case-sensitive, troca no meio da sessão custa cache; `statusline.md` documenta campos, cores, orçamento D3, `NO_COLOR`; `hooks.md` descreve H12 (config `guards.syncedPaths`, inerte por padrão)
   - **VALIDATE**: `node --test cli/test/repo-hygiene.test.mjs`
 
-- [ ] T023 Sincronizar a spec de design com as decisões da fase
+- [x] T023 Sincronizar a spec de design com as decisões da fase
   - **FILES**: editar `docs/specs/2026-11-17-deviakit-design.md` (somente os pontos abaixo)
   - **DO_NOT_CHANGE**: qualquer outra seção; numeração de §/Q
   - **ACCEPT**: Q1 marcada ~~resolvida~~ com a decisão D1 e fonte; Q6 com versão `1.4.3` e nomes `/speckit-*` verificados; §6.1: tabela de roteamento "até 6 linhas (hoje 3; D5)" e destino do bloco "G:\ Drive" = skill genérica + H12; §6.2: nota `name: terse`/case-sensitive; §6.3: orçamento de latência D3; §8.1: nota "regra DI corrigida na Fase 2 (skill `code-navigation`)"; §11 Fase 2: critério de medição = `initialContextTokens` (D13)
@@ -227,7 +227,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
   - **ACCEPT**: `npm test` verde (saída em mãos); `git diff --stat` contra `FILES` de todas as tarefas: nenhum arquivo fora da união; `git status` sem arquivos soltos; `home/CLAUDE.md` <= 6144 bytes; nenhuma menção a conta/launcher/`G:\` em `home/`, `plugins/`, `docs/`; `node cli/bin/deviakit.mjs install --dry-run --home <tmp>` sai 0 e lista `output-styles/terse.md` e `statusline/statusline.mjs` entre os arquivos copiados
   - **VALIDATE**: `npm test`; `node cli/bin/deviakit.mjs install --dry-run --home "$TEMP/acme-home"`
 
-- [ ] T025 Revisão final via `/speckit-converge`
+- [x] T025 Revisão final via `/speckit-converge`
   - **FILES**: nenhum (subagente de revisão, READ_ONLY)
   - **ACCEPT**: relatório de convergência sem item crítico pendente; achados convertidos em tarefas ou rejeitados com motivo em `research.md`. Review do Codex dispensado (sem segurança/concorrência/migration; ver plan.md)
   - **VALIDATE**: leitura do relatório
@@ -257,3 +257,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 - F: T016 ∥ T019; T017 depois de T011; T018 depois de T017.
 - G: T020 depois de T008 (mede o H12) ; T021 só se ADOTAR.
 - H: T022-T023 [P] depois de B/C/D; T024 depois de tudo; T025 depois de T024; T026-T027 por último, pelo usuário.
+
+## Convergência (T025, 2026-11-23)
+
+Convergido: código atual satisfaz FR-001..FR-011 e SC-001/002/004/005 (npm test 490 pass / 0 fail; home/CLAUDE.md 84 linhas / 4059 bytes; dry-run lista terse.md e statusline.mjs); nenhum trabalho novo, sem T028+. Restam só os MANUAIS T026/T027 (SC-003, `<owner>` do README, push/CI).

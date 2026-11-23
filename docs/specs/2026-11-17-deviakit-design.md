@@ -242,7 +242,7 @@ Saída em ≤ 40 linhas; `--json` para máquina.
 - Verificação: teste > script; teste exercita o caminho de produção; build+teste+lint antes de "pronto".
 - Diagnóstico: hipótese refutável; 2 tentativas sem hipótese nova = parar; teste que falha antes do fix.
 - Premissas explícitas antes de implementar (nova, §7.3 S6).
-- Roteamento de ferramentas em **1 tabela de 6 linhas** (Serena / graphify path / ast-grep / deviakit flow / Explore / Context7).
+- Roteamento de ferramentas em **1 tabela de até 6 linhas** (Serena / graphify path / ast-grep / deviakit flow / Explore / Context7). **Hoje só 3 ferramentas** (Serena, `graphify path`, Explore): `deviakit flow` nasce na Fase 5 e ast-grep/Context7 na Fase 6; as fases acrescentam as suas, máx. 6 (Fase 2, D5).
 - Ponteiros de uma linha para as skills ("delegação ao Codex → skill `codex-collaboration`").
 - Engineering/Architecture/Config/Secrets: **condensar** para bullets de 1 linha (hoje são seções inteiras).
 
@@ -257,7 +257,7 @@ Saída em ≤ 40 linhas; `--json` para máquina.
 | RTK (lista de comandos) | `RTK.md` já existe; o hook reescreve sozinho. Do CLAUDE.md sai a lista inteira |
 | Security Review / Performance Review | skills `security-checklist` / `performance-checklist` |
 | UI/UX, SEO | skill `web-ui-checklist` |
-| Projetos .NET no Google Drive | skill `dotnet-gdrive-artifacts` + hook opcional que detecta `dotnet build` em pasta de `guards.syncedPaths` sem `--artifacts-path` e bloqueia com a correção |
+| Projetos .NET no Google Drive (bloco de pasta sincronizada) | skill genérica `dotnet-gdrive-artifacts` (pasta sincronizada = Drive/OneDrive/Dropbox, lista `guards.syncedPaths`) + hook H12 (Fase 2, D6): hook opcional que detecta `dotnet build` em pasta de `guards.syncedPaths` sem `--artifacts-path` e bloqueia com a correção |
 
 **Aceite:** nenhuma regra é perdida. Cada regra removida aparece numa skill, hook ou teste, e há uma tabela de rastreio em `docs/components/claude-md-migration.md`.
 
@@ -268,13 +268,14 @@ Saída em ≤ 40 linhas; `--json` para máquina.
 - Mantém as seções do system prompt de engenharia (não usar estilo que remova instruções de código).
 - **Verificar:** suporte a `keep-coding-instructions` (ou equivalente) no frontmatter do output style.
 - Ativado via `settings.json` → `outputStyle: "terse"`.
+- **Fase 2 (D1):** arquivo em `home/output-styles/terse.md` (nível usuário, não no plugin). `name: terse` explícito; `outputStyle` é **case-sensitive** (valor sem match cai no Default em silêncio). Estilos são lidos na inicialização; trocar no meio da sessão invalida o prompt cache da 1ª mensagem seguinte.
 
 ### 6.3 Statusline
 
 Uma linha: `branch* | ctx 43% | $0.82 | model | dossiê: <feature>`.
 - Fonte: JSON de entrada da statusline (modelo, custo, transcript) + `git` + `.deviakit/active-dossier`.
 - Cor de alerta para ctx ≥ 60% (sugerir `/compact`) e ≥ 80% (sugerir `/clear` + dossiê).
-- Executa em < 150 ms; sem rede.
+- Executa em < 150 ms; sem rede. **Orçamento de latência (Fase 2, D3):** "< 150 ms" = trabalho próprio ≤ 150 ms, fora o startup do Node; o Claude Code debounça (300 ms) e cancela execuções em andamento, então a statusline não bloqueia. 1 única chamada git (D4). O dispatcher único de hooks foi avaliado e **não adotado** (`docs/components/hook-latency.md`, D12).
 
 ---
 
@@ -471,7 +472,7 @@ Serena responde "onde" e "quem referencia" dentro de uma linguagem. Graphify res
 | `path` com id cru como argumento | ⚠ resolveu mal um id; com label resolveu certo. Usar label único ou validar a resolução no `flow` |
 
 **O que o graphify já cobre e não precisa ser refeito:**
-- **C# interface → implementação:** o resolver `csharp_dispatch` cria `dispatches_to` (INFERRED) quando há **exatamente 1** implementação (23 arestas no grafo testado). O adapter DI só precisa cobrir o resto: várias implementações, registro explícito/Scrutor, lifetime, `AddHostedService`, factories. A regra do CLAUDE.md global "DI não vira aresta" está **parcialmente desatualizada** e deve ser corrigida na Fase 2.
+- **C# interface → implementação:** o resolver `csharp_dispatch` cria `dispatches_to` (INFERRED) quando há **exatamente 1** implementação (23 arestas no grafo testado). O adapter DI só precisa cobrir o resto: várias implementações, registro explícito/Scrutor, lifetime, `AddHostedService`, factories. A regra do CLAUDE.md global "DI não vira aresta" está **parcialmente desatualizada** e deve ser corrigida na Fase 2. *Regra DI corrigida na Fase 2 (skill `code-navigation`, D11): 1 implementação → `graphify path` atravessa via `dispatches_to [INFERRED]`; demais casos → Serena `find_implementations`.*
 - **Impacto reverso:** `graphify affected X --depth N`. O H8/`deviakit impact` **usa** esse comando em vez de reimplementar a travessia.
 - **Ciclo de feedback do grafo:** `graphify save-result --outcome useful|dead_end|corrected` + `graphify reflect` → `LESSONS.md`. Avaliar na Fase 3 se o S4 `lesson-loop` grava aqui também (lições ligadas a nós do grafo).
 - **Schema Postgres:** `graphify extract --postgres DSN` (tabelas, views, funções, FKs; sem colunas). Complementa, sem substituir, o MCP de schema (§7.5).
@@ -598,6 +599,7 @@ Cada fase termina com `deviakit metrics` comparado ao baseline. Componente sem g
 ### Fase 2 — CLAUDE.md enxuto + estilo + statusline
 - CLAUDE.md ≤ orçamento; tabela de rastreio de migração; output style; statusline.
 - **Aceite:** nenhuma regra perdida (tabela 100% preenchida); tokens de system/contexto inicial por sessão caem (medido); cache hit não piora.
+- **Critério de medição (D13):** `initialContextTokens` = média, sobre sessões principais com ≥ 1 usage, de `input + cacheRead + cacheWrite` do 1º `usage` da sessão; queda ≥ 1500 tokens e `cacheHitRate` não pior que −0,01 (T026, manual).
 
 ### Fase 3 — Assertividade I (feedback + lição)
 - H9, H10 (verify-gate), H11, skills S4 `lesson-loop`, S6 `assumptions-first`, S5 `characterization-test`.
@@ -641,12 +643,12 @@ Cada fase termina com `deviakit metrics` comparado ao baseline. Componente sem g
 
 | # | Questão | Fase |
 |---|---|---|
-| Q1 | Plugins aceitam `output-styles/`? Se não, vai em `home/` | 2 |
+| Q1 | ~~Plugins aceitam `output-styles/`?~~ **Resolvido (Fase 2, D1):** aceitam (doc "Output styles"), mas o `terse` fica em `home/output-styles/terse.md`: o nome de referência de estilo de plugin não é documentado, `force-for-plugin` sobrepõe a escolha do usuário e o instalador/backup já cobrem `home/`. Fonte: `specs/002-fase-2-claude-md-estilo-statusline/research.md` | 2 |
 | Q2 | PreToolUse aceita `additionalContext`? (define o modo do H8) | 5 |
 | Q3 | ~~Graphify aceita arestas externas?~~ **Resolvido:** injeção numa cópia do graph.json com relations conhecidas; `merge-graphs` não serve (§8.1) | 5 |
 | Q4 | Mecanismo suportado para desligar MCP por projeto | 6 |
 | Q5 | ~~CLI vs escrita de `enabledPlugins`~~ **Resolvido (2026-11-17, Claude Code 2.1.278):** usar o CLI. Existem `claude plugin marketplace add <path\|owner/repo> --scope user`, `marketplace list --json`, `marketplace update`, `marketplace remove`, `claude plugin install <id> --scope user --json`, `list --json` (campos `id, version, scope, enabled, installPath`), `enable`, `disable`, `uninstall`, `update`, `validate <path>`. O CLI grava `enabledPlugins`/`extraKnownMarketplaces` e `~/.claude/plugins/{installed_plugins,known_marketplaces}.json`; escrever só `settings.json` deixaria esses dois dessincronizados. Não passar `-y` por padrão (aceita comando declarado pelo marketplace sem mostrar) | 1 |
-| Q6 | ~~SDD~~ **Resolvido:** GitHub Spec Kit integrado (S9, §8 passo 4a). Pendente: fixar versão do `specify` e conferir os nomes dos comandos | 2 |
+| Q6 | ~~SDD~~ **Resolvido:** GitHub Spec Kit integrado (S9, §8 passo 4a). **Versão `1.4.3`** (tag `v1.4.3`, D2; `optional: true` até a Fase 6) e nomes verificados: `/speckit-{analyze,checklist,clarify,constitution,converge,implement,plan,specify,tasks}` (`invoke_separator: "-"`) | 2 |
 | Q7 | ~~`remind-serena.sh` ainda é usado?~~ **Resolvido: morto.** Não é referenciado em `settings.json` nem em `~/.claude.json`; o cabeçalho de `guard-shell-grep-serena.js` diz que o substitui. Não migra | 1 |
 | Q8 | Dossiês versionados no git do projeto ou locais? | 4 |
 | Q9 | ~~Público ou privado?~~ **Resolvido: público** → gitleaks + teste de dado pessoal no CI (§10) | 1 |
