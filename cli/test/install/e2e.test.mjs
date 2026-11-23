@@ -1,3 +1,4 @@
+import { toolPins } from '../helpers/tool-pins.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ import { main as uninstall } from '../../src/uninstall.mjs';
 
 const KIT = fileURLToPath(new URL('../../../', import.meta.url));
 const FIXTURE = fileURLToPath(new URL('../fixtures/settings/settings.crlf.json', import.meta.url));
-const TOOLS = { rtk: '0.42.3', uv: '0.11.21', serena: '1.6.2.dev0', graphify: '0.9.65', codex: '0.149.1' };
+const TOOLS = toolPins({ include: ['codex'] });
 
 function mkHome({ settings = true, skill = true, claudeMd = true, claudeJson = true } = {}) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dk e2e '));

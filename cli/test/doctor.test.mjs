@@ -1,3 +1,4 @@
+import { toolPins } from './helpers/tool-pins.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ import { loadManifest } from '../src/lib/manifest.mjs';
 const KIT = fileURLToPath(new URL('../../', import.meta.url));
 const CORE_DIR = path.join(KIT, 'plugins', 'deviakit-core');
 const SECRET = 'sk-acme-secret-value-123';
-const TOOLS = { rtk: '0.42.3', uv: '0.11.21', serena: '1.6.2.dev0', graphify: '0.9.65', codex: '0.149.1', specify: '1.4.3' };
+const TOOLS = toolPins({ include: ['codex', 'specify'] });
 const manifest = loadManifest(KIT);
 const SILENT = "process.stdin.on('data', () => {}); setInterval(() => {}, 1000);\n";
 
