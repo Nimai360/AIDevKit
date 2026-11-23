@@ -15,7 +15,7 @@
 
 ## Onda 1 — Fundações (todas `[P]`)
 
-- [ ] T001 [P] Runner com opção `cwd`
+- [x] T001 [P] Runner com opção `cwd`
   - Ler: `research.md` D4.
   - **FILES**: `cli/src/lib/exec.mjs`, `cli/test/exec.test.mjs`, `cli/test/helpers/fake-runner.mjs`
   - **Nota de fase**: o `cwd` do runner é **desta** tarefa; a Fase 6 (Spec Kit) o consome e não o reimplementa.
