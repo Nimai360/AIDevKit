@@ -79,7 +79,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 2: Foundational — contrato de verificador (bloqueia US1)
 
-- [ ] T005 Execução de comandos com orçamento em `plugins/deviakit-core/hooks/lib/verifiers/run.mjs`
+- [x] T005 Execução de comandos com orçamento em `plugins/deviakit-core/hooks/lib/verifiers/run.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/verifiers/run.mjs`, `plugins/deviakit-core/hooks/lib/verifiers/run.test.mjs`
   - **Exporta** (`contracts/verifier.md` §run.mjs): `runCommand(cmd, {timeoutMs, maxBytes=1048576, env}) -> Promise<{code, stdout, stderr, timedOut, skipped, durationMs}>`; `summarize(header, blocks, max=30) -> string` (blocks = `[{title, lines}]`). `spawn` sem shell, `windowsHide`, `detached` só no POSIX; timeout mata árvore (Windows `taskkill /pid <pid> /T /F`; POSIX `process.kill(-pid,'SIGKILL')`); `ENOENT` → `skipped:true`; remove ANSI (`/\x1b\[[0-9;]*[A-Za-z]/g`) e `\r`; corta captura em `maxBytes`.
   - **DO_NOT_CHANGE**: forma de `Command` (`contracts/verifier.md`).
