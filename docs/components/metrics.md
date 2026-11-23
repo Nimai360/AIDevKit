@@ -27,3 +27,20 @@ Achados da conferência:
 - **O `ccusage daily` sem subcomando soma todos os agentes detectados** (Codex, etc.): deu input 3,0 M contra 33 k só do Claude. Para comparar, use `ccusage claude daily`.
 - **Bug corrigido:** o `deviakit metrics` filtrava só o arquivo pelo `--since` (mtime) e somava todo o histórico de um transcript tocado depois da data (+2,7% de cacheRead na janela medida). Agora uso e eventos são filtrados pelo `timestamp` de cada linha. Teste: `cli/test/metrics/aggregate.test.mjs` ("since filtra uso e eventos por ts").
 - `--since AAAA-MM-DD` é meia-noite **UTC**; o ccusage usa a data local. Para janelas iguais, passe o ISO com fuso (`2026-11-02T03:00:00Z` = 00:00 BRT).
+
+## Contexto inicial (`initialContextTokens`)
+
+Média, sobre as sessões principais (subagentes ignorados), do primeiro `usage` dentro da janela `--since`:
+`input + cacheRead + cacheWrite`. Mede quanto contexto cada sessão carrega antes de qualquer trabalho
+(CLAUDE.md, lista de skills, MCP, prompt inicial). Sem sessões, vale 0. Aparece como
+`contexto inicial (tokens/sessão)`, com Δ contra o baseline; baseline antigo sem o campo mostra `(baseline n/d)`.
+
+Ruído: o 1o request inclui a lista de skills/MCP e o prompt do usuário, que variam de sessão para sessão.
+Compare médias de várias sessões, nunca uma sessão isolada.
+
+Procedimento antes/depois (D13):
+
+1. Antes da mudança (ex.: enxugar o `CLAUDE.md`): `deviakit metrics --baseline --since <data>` numa janela com sessões suficientes.
+2. Aplique a mudança e use o Claude Code normalmente por alguns dias.
+3. `deviakit metrics --since <data da mudança>`: leia o Δ de `contexto inicial` junto com `tokens/sessão` e `cache hit rate`.
+4. Só conclua com mais de ~10 sessões em cada lado; abaixo disso o ruído domina.

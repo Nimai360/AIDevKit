@@ -13,6 +13,7 @@ const METRICS = [
   ['retrabalho (rework.rate)', (r) => r.rework.rate, pct, pp],
   ['Read grande sem offset', (r) => r.largeReadsNoOffset, num, signed],
   ['tokens/sessão', tokensPerSession, num, signed],
+  ['contexto inicial (tokens/sessão)', (r) => r.initialContextTokens, num, signed],
 ];
 
 export function formatText(report, { since, baseline } = {}) {
@@ -21,8 +22,13 @@ export function formatText(report, { since, baseline } = {}) {
   const t = report.totals;
   L.push(`tokens: in ${num(t.input)} | out ${num(t.output)} | cache lido ${num(t.cacheRead)} | cache escrito ${num(t.cacheWrite)}`);
   for (const [label, get, fmt, fmtD] of METRICS) {
-    let line = `${label}: ${fmt(get(report))}`;
-    if (baseline) line += `   Δ ${fmtD(get(report) - get(baseline.report))} (baseline ${fmt(get(baseline.report))})`;
+    const cur = get(report);
+    if (cur === undefined) continue;
+    let line = `${label}: ${fmt(cur)}`;
+    if (baseline) {
+      const base = get(baseline.report);
+      line += base === undefined ? '   (baseline n/d)' : `   Δ ${fmtD(cur - base)} (baseline ${fmt(base)})`;
+    }
     L.push(line);
   }
   L.push(`bytes de Bash: ${num(report.bashBytes)} | bloqueios de guard: ${report.guardBlocks ?? 'n/d'}`);

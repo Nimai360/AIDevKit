@@ -137,7 +137,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
   - **ACCEPT**: `manifest.test.mjs`: `tools` = `rtk, uv, serena, graphify, codex, ccusage, specify` (nessa ordem); `specify.pin === "1.4.3"`, `optional === true`, `check === "specify --version"`, `install.any` contém `specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3`; `loadManifest` valida; doctor continua com todos os checks ✓ na máquina "pós-install" do teste (specify presente com 1.4.3) e com `specify` ausente vira `warn` (opcional), nunca `fail`
   - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/doctor.test.mjs cli/test/install/tools.test.mjs cli/test/install/e2e.test.mjs`
 
-- [ ] T015 [P] Métrica `initialContextTokens`
+- [x] T015 [P] Métrica `initialContextTokens`
   - **FILES**: editar `cli/src/metrics/aggregate.mjs`, `cli/src/metrics/format.mjs`, `cli/test/metrics/aggregate.test.mjs`, `cli/test/metrics/format.test.mjs`, `docs/components/metrics.md`; (fixture: acrescentar sessão a `cli/test/fixtures/transcripts/` somente se necessário, nomes `Acme`)
   - **DO_NOT_CHANGE**: campos existentes do relatório (`totals`, `cacheHitRate` = cacheRead/(input+cacheRead+cacheWrite), `rework`, `groups`...) e seus valores nas fixtures atuais; formato do `baseline.json` (campos novos são aditivos); flags do CLI
   - **ACCEPT**:
