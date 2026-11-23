@@ -45,7 +45,7 @@
       `sessionBrief.enabled` boolean default true, `sessionBrief.compactDossierMaxLines` integer mínimo 1 default 120).
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/config.test.mjs`
 
-- [ ] T003 [P] Lib do dossiê (slug, template, parse, ponteiro ativo, raiz do projeto)
+- [x] T003 [P] Lib do dossiê (slug, template, parse, ponteiro ativo, raiz do projeto)
   - Ler: `data-model.md`, `contracts/active-dossier.md`.
   - **FILES**: `plugins/deviakit-core/hooks/lib/dossier.mjs`, `plugins/deviakit-core/hooks/lib/dossier.test.mjs`
   - Exporta: `slugifyDossier(nome) → string|null`, `isValidSlug(s)`, `dossierTemplate(slug)`,
