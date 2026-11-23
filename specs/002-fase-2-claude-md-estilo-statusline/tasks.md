@@ -9,7 +9,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase A — Base e testes RED
 
-- [ ] T001 [P] Biblioteca de orçamento do CLAUDE.md + doctor usa a mesma função
+- [x] T001 [P] Biblioteca de orçamento do CLAUDE.md + doctor usa a mesma função
   - **FILES**: criar `cli/src/lib/claude-md-budget.mjs`, `cli/test/claude-md-budget.test.mjs`; editar `cli/src/doctor/checks.mjs` (somente `claudeMdCheck` e as constantes `MAX_LINES`/`MAX_BYTES`), `cli/test/doctor.test.mjs` (+1 teste)
   - **DO_NOT_CHANGE**: id do check `claude-md`; semântica atual (`ok` "ausente"; `ok` dentro do limite; `warn` acima, com `fix` `enxugue ~/.claude/CLAUDE.md`); demais checks e ids; assinatura `runChecks(ctx)`
   - **ACCEPT** (`cli/test/claude-md-budget.test.mjs`, exporta do lib `MAX_LINES=120`, `MAX_BYTES=6144`, `measureClaudeMd(text)`, `checkBudget({lines,bytes})`, `measureWithImports(file)`):
@@ -19,7 +19,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - `doctor.test.mjs`: `claude-md: mensagem inclui "imports 500" quando há @RTK.md` (home temporária com `.claude/CLAUDE.md` + `.claude/RTK.md`); os testes `claude-md` existentes seguem verdes
   - **VALIDATE**: `node --test cli/test/claude-md-budget.test.mjs cli/test/doctor.test.mjs`
 
-- [ ] T002 [P] Testes RED de conteúdo das skills novas (anexados à higiene existente)
+- [x] T002 [P] Testes RED de conteúdo das skills novas (anexados à higiene existente)
   - **FILES**: editar `cli/test/skills.test.mjs`; criar `cli/test/skills-content.test.mjs`
   - **DO_NOT_CHANGE**: os testes atuais das 4 skills migradas (nomes e asserções); a lista `PRIVATE` existente para elas; `.test.mjs` não lê arquivo fora de `plugins/deviakit-core/skills/`
   - **ACCEPT**:
@@ -34,7 +34,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
       - codex-collaboration: contém o heading `## Contrato de delegação`; a seção (até o próximo `## `) casa `/MODE/`, `/FILES/`, `/DO_NOT_CHANGE/`, `/ACCEPT/`, `/VALIDATE/`, `/antes de delegar/i`, `/consultiv/i`; o arquivo todo casa `/no máximo (UMA|uma|1) vez/` e `/N[ÃA]O delegue/i`
   - **VALIDATE**: `node --test cli/test/skills.test.mjs cli/test/skills-content.test.mjs` — **RED esperado**: falham só os testes `new skill ...`/conteúdo (as skills não existem); os testes das 4 skills antigas seguem verdes. Anexar a lista de falhas ao relatório.
 
-- [ ] T012 [P] Inventário das regras originais + testes RED de migração e de orçamento do repo
+- [x] T012 [P] Inventário das regras originais + testes RED de migração e de orçamento do repo
   - **FILES**: criar `cli/test/fixtures/claude-md/original-rules.json`, `cli/test/claude-md-migration.test.mjs`; editar `cli/test/claude-md-budget.test.mjs` (acrescentar testes; criado na T001 — rodar T001 antes ou criar o arquivo se ausente e deixar a T001 mesclar)
   - **DO_NOT_CHANGE**: `home/CLAUDE.md` (esta tarefa NÃO o edita); o histórico git (commit `bc14603` é a fonte)
   - **ACCEPT**:
@@ -45,31 +45,31 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase B — Skills e guard (paralelas entre si; [P] = arquivos disjuntos)
 
-- [ ] T003 [P] Skill `large-context-gemini`
+- [x] T003 [P] Skill `large-context-gemini`
   - **FILES**: criar `plugins/deviakit-core/skills/large-context-gemini/SKILL.md`
   - **DO_NOT_CHANGE**: `mcp-servers/llm-bridge/*`, `plugins/deviakit-core/.mcp.json`; nome da tool `ask_gemini`
   - **ACCEPT**: `skills-content: large-context-gemini` e `new skill large-context-gemini: *` (T002) verdes. Conteúdo = bloco "Gemini (contexto grande)" do original `bc14603:home/CLAUDE.md` reescrito como skill: único uso (entrada grande demais para ler direto), recall medido 170k, não usar para review/diagnóstico/segunda opinião (Codex), 503 do free tier = tentar de novo ou fatiar, `context` + `prompt` com pergunta fechada, chave só por `GEMINI_API_KEY` (env)
   - **VALIDATE**: `node --test cli/test/skills.test.mjs cli/test/skills-content.test.mjs`
 
-- [ ] T004 [P] `codex-collaboration` absorve o contrato de delegação
+- [x] T004 [P] `codex-collaboration` absorve o contrato de delegação
   - **FILES**: editar `plugins/deviakit-core/skills/codex-collaboration/SKILL.md`
   - **DO_NOT_CHANGE**: frontmatter (`name`, `description`); tabela de roteamento de modelos/esforço; regras de write-lease existentes; nada removido, só acrescentado/reorganizado (a skill é "migrada sem mudança de comportamento", spec §7.3)
   - **ACCEPT**: teste `skills-content: codex-collaboration` (T002) verde. Seção `## Contrato de delegação` com: MODE (READ_ONLY|WRITE; só edita em WRITE), FILES, DO_NOT_CHANGE, ACCEPT (escrito por quem delega ANTES, "nunca 'faça funcionar'"; requisito difícil de escrever = não decidido), VALIDATE (comandos exatos), conferência na volta (diff contra FILES/DO_NOT_CHANGE primeiro; arquivo fora de FILES = rejeição); achados são consultivos, divergência arquitetural → apresentar as duas posições; limiar de custo; review de diff no máximo UMA vez em mudança de alto risco; NÃO delegar mudança óbvia <= 3 arquivos, review de rotina, o que compilador/lint/teste decidem; não editar a mesma worktree com job de escrita vivo
   - **VALIDATE**: `node --test cli/test/skills.test.mjs cli/test/skills-content.test.mjs`
 
-- [ ] T005 [P] Skill `code-navigation` (+ correção "DI não vira aresta")
+- [x] T005 [P] Skill `code-navigation` (+ correção "DI não vira aresta")
   - **FILES**: criar `plugins/deviakit-core/skills/code-navigation/SKILL.md`
   - **DO_NOT_CHANGE**: nada existente
   - **ACCEPT**: `skills-content: code-navigation` verde (inclui `dispatches_to` e AUSÊNCIA de "DI não vira aresta"). Conteúdo: regra Serena (proibição de grep/Read/Glob para símbolo; Serena fora do ar = parar e pedir autorização; exceções de arquivos não indexados: Dockerfile, yaml, csproj, appsettings, package.json, locales, logs, texto literal; reindexar após criar/mover/renomear) + o "porquê" condensado em <= 4 linhas; tabela de roteamento (Serena find_symbol / find_referencing_symbols / find_implementations; `graphify path` com `[EXTRACTED]`/`[INFERRED]`; `GRAPH_REPORT.md`; subagente Explore para varredura ampla); `graphify query` com `--budget`/`context_filter=['call']` e o motivo medido; **DI corrigida** conforme `research.md` D11 (1 implementação → `dispatches_to [INFERRED]` atravessável por `graphify path`; 0/várias, registro explícito, lifetime, `AddHostedService`, factories → Serena `find_implementations`; DI via contêiner continua opaca ao AST); `graphify update .` após mudar código; bloco "projeto novo" (`graphify install --project`, `graphify . --code-only`, `graphify hook install`). Nota: ferramentas `deviakit flow`/ast-grep/Context7 NÃO citadas (ainda não existem)
   - **VALIDATE**: `node --test cli/test/skills.test.mjs cli/test/skills-content.test.mjs`
 
-- [ ] T006 [P] Skills `security-checklist`, `performance-checklist`, `web-ui-checklist`
+- [x] T006 [P] Skills `security-checklist`, `performance-checklist`, `web-ui-checklist`
   - **FILES**: criar `plugins/deviakit-core/skills/security-checklist/SKILL.md`, `plugins/deviakit-core/skills/performance-checklist/SKILL.md`, `plugins/deviakit-core/skills/web-ui-checklist/SKILL.md`
   - **DO_NOT_CHANGE**: skill `pentest-protection` e `security-audit` (não tocar)
   - **ACCEPT**: os três `skills-content:` verdes. Conteúdo fiel aos blocos originais: Security Review (validação server-side, authn/authz, IDOR/ownership, mass-assignment, CSRF, XSS/encoding, SSRF, upload seguro, sessão, JWT, rate limiting em endpoint crítico, headers/CSP, scan de dependência, segredos/rotação; "nunca confie na validação do frontend"); Performance Review (N+1/índices, chamadas bloqueantes em hot path, round-trips, pool, paginação, cache justificado, compressão/minificação/lazy, `EXPLAIN ANALYZE`, medir antes de otimizar); UI/UX (normalizar entrada, máscaras, feedback de erro/estado, desktop/mobile, contraste claro/escuro, WCAG 2.1 AA, ícones nunca no lugar de texto claro, UI otimista segura, skeleton em vez de spinner genérico) + SEO (só páginas públicas; painéis autenticados `noindex`; title/description únicos, um H1, headings, alt, URLs limpas, canonical, robots.txt, sitemap.xml, status/redirects, Open Graph, JSON-LD, Core Web Vitals; não adicionar SEO a telas autenticadas). `description` de cada uma com gatilho claro ("Use ao revisar/planejar ... ")
   - **VALIDATE**: `node --test cli/test/skills.test.mjs cli/test/skills-content.test.mjs`
 
-- [ ] T007 [P] Skill `dotnet-gdrive-artifacts` (genérica)
+- [x] T007 [P] Skill `dotnet-gdrive-artifacts` (genérica)
   - **FILES**: criar `plugins/deviakit-core/skills/dotnet-gdrive-artifacts/SKILL.md`
   - **DO_NOT_CHANGE**: nada existente
   - **ACCEPT**: `skills-content: dotnet-gdrive-artifacts` verde (inclui ausência de "Meu Drive"/"My Drive" e de caminho de unidade). Conteúdo: pasta sincronizada (Drive/OneDrive/Dropbox) trava `obj/…/apphost.exe` (`UnauthorizedAccessException` em CreateAppHost); nunca compilar/testar com `obj`/`bin` dentro dela; sempre `--artifacts-path` em temp (exemplos com `"$TEMP/<projeto>-artifacts"` para `dotnet build` e `dotnet test`); "não diagnostique de novo: é ambiente, não código"; como configurar `guards.syncedPaths` em `~/.claude/deviakit/config.json` (por máquina; vazio por padrão) e que o guard H12 (`guard-dotnet-gdrive`) bloqueia com o comando corrigido
@@ -89,13 +89,13 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase C — Output style, statusline e merge de settings
 
-- [ ] T009 [P] Output style `terse`
+- [x] T009 [P] Output style `terse`
   - **FILES**: criar `home/output-styles/terse.md`, `cli/test/output-style.test.mjs`
   - **DO_NOT_CHANGE**: `home/settings.fragment.json` (T011), `home/CLAUDE.md` (T013)
   - **ACCEPT** (`output-style.test.mjs`, lê o arquivo real e parseia o frontmatter): `frontmatter: name === "terse"`; `frontmatter: keep-coding-instructions === true`; `frontmatter: description não vazia`; `corpo <= 30 linhas`; `corpo exige: bullets e diffs no lugar de prosa`, `corpo exige exceções explícitas: casa /risco/i, /bloqueio/i, /tradeoff/i, /n[ãa]o [óo]bvia/i`; `corpo proíbe resumo repetido (casa /resum/i)`; `corpo não contém caminho de máquina nem e-mail` (reuso das regras do repo-hygiene via regex locais iguais); `corpo não reduz instruções de código: não contém "sem testes"`. Conteúdo = bloco "Communication" do CLAUDE.md original (4 bullets) em forma de estilo, mais as exceções da spec §6.2. Em pt-BR ou inglês (manter as palavras-chave que o teste procura; se em inglês o teste aceita `/risk|blocker|tradeoff|non-obvious/i` também)
   - **VALIDATE**: `node --test cli/test/output-style.test.mjs`
 
-- [ ] T010 [P] Statusline
+- [x] T010 [P] Statusline
   - **FILES**: criar `home/statusline/statusline.mjs`, `cli/test/statusline.test.mjs`, `cli/test/fixtures/statusline/full.json`, `cli/test/fixtures/statusline/minimal.json`
   - **DO_NOT_CHANGE**: `home/settings.fragment.json` (T011); nada em `plugins/`
   - **ACCEPT**: contrato completo em `contracts/statusline.md`. Testes (chamam `render` real, `git`/`readFile` injetados; `NO_COLOR=1` nos de texto):
@@ -122,7 +122,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase D — CLAUDE.md enxuto + rastreio (GREEN da T012)
 
-- [ ] T013 Reescrever `home/CLAUDE.md` e preencher a tabela de rastreio
+- [x] T013 Reescrever `home/CLAUDE.md` e preencher a tabela de rastreio
   - **FILES**: editar `home/CLAUDE.md`; criar `docs/components/claude-md-migration.md`
   - **DO_NOT_CHANGE**: `home/RTK.md`; `cli/test/fixtures/claude-md/original-rules.json` e os testes da T012 (se um teste estiver errado, reporte como finding, não edite); o conteúdo das skills (T003-T007, T009) — se faltar âncora lá, reporte
   - **DEPENDE**: T001-T012 concluídas (skills e estilo existem; testes RED prontos)
@@ -210,7 +210,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase H — Documentação, sincronização da spec e fecho
 
-- [ ] T022 [P] Docs de componente e README
+- [x] T022 [P] Docs de componente e README
   - **FILES**: criar `docs/components/output-style.md`, `docs/components/statusline.md`; editar `docs/components/hooks.md` (+H12), `README.md` (seção "Estilo, statusline e CLAUDE.md enxuto": o que muda, como voltar ao estilo default, onde pôr conteúdo pessoal)
   - **DO_NOT_CHANGE**: seções existentes de `hooks.md`/`README.md` (só acrescentar); `<owner>` (T019)
   - **ACCEPT**: `node --test cli/test/repo-hygiene.test.mjs` verde; `output-style.md` documenta D1 (por que `home/`), case-sensitive, troca no meio da sessão custa cache; `statusline.md` documenta campos, cores, orçamento D3, `NO_COLOR`; `hooks.md` descreve H12 (config `guards.syncedPaths`, inerte por padrão)
