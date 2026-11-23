@@ -146,7 +146,7 @@
 
 ## Onda 2 — Hooks (sequencial: compartilham `hooks.json`)
 
-- [ ] T005 H6: lógica do brief
+- [x] T005 H6: lógica do brief
   - Ler: `contracts/session-brief.md`, `contracts/lessons-format.md`, `data-model.md`. Depende de T002, T003.
   - **FILES**: `plugins/deviakit-core/hooks/lib/session-brief.mjs`, `plugins/deviakit-core/hooks/lib/session-brief.test.mjs`
   - Exporta `buildBrief`, `parseLessons`, `fmtAge`, `defaultGit`. `parseLessons` = `parseLessonEntries(...).slice(-n).map(formatLesson)` importados de `hooks/lib/lessons.mjs` (Fase 3 T022); **sem regex própria**. `fmtAge` é reutilizada pela Fase 5 (impact-brief).
