@@ -4,27 +4,14 @@ import { readFileSync, existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { homedir } from "node:os";
+import { PRIVATE, loadDenylist } from "./helpers/privacy.mjs";
 
 const root = fileURLToPath(new URL("../../plugins/deviakit-core/", import.meta.url));
 const SKILLS = ["codex-collaboration", "codex-review-gate", "parallel-worktrees", "pentest-protection"];
-const PRIVATE = [
-  [/C:[\\/]+Users/i, "caminho de usuário Windows"],
-  [/\/home\/[^\s/]+/, "caminho /home/<x>"],
-  [/\/Users\/[^\s/]+/, "caminho /Users/<x>"],
-  [/[\w.+-]+@[\w-]+\.[\w.-]+/, "e-mail"],
-  [/~\/\.claude\/skills\//, "referência a ~/.claude/skills/"],
-  [/Ap[êe]ndice [CD]\b/, "apêndices de engajamento real removidos"],
-];
+const AUTHORED = ["lesson-loop", "characterization-test", "assumptions-first"];
+const denylist = loadDenylist();
 
-// Denylist local opcional (fora do repo): um termo por linha.
-let denylist = [];
-try {
-  denylist = readFileSync(join(homedir(), ".claude", "deviakit", "denylist.txt"), "utf8")
-    .split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-} catch {}
-
-for (const s of SKILLS) {
+for (const s of [...SKILLS, ...AUTHORED]) {
   const path = join(root, "skills", s, "SKILL.md");
   test(`skill ${s}: frontmatter name e description`, () => {
     assert.ok(existsSync(path));
@@ -39,6 +26,22 @@ for (const s of SKILLS) {
     for (const term of denylist) assert.ok(!text.toLowerCase().includes(term.toLowerCase()), "termo da denylist local presente");
   });
 }
+
+for (const s of AUTHORED) {
+  test(`skill ${s}: corpo ≤ 200 linhas`, () => {
+    const text = readFileSync(join(root, "skills", s, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+    const body = text.replace(/^---\n[\s\S]*?\n---\n?/, "");
+    assert.ok(body.split("\n").length <= 200);
+  });
+}
+
+test("lesson-loop cita as 6 classes e o formato", () => {
+  const skill = readFileSync(join(root, "skills", "lesson-loop", "SKILL.md"), "utf8");
+  for (const c of ["falta-de-contexto", "contrato-mal-entendido", "api-errada", "premissa-errada", "regra-ignorada", "requisito-ambíguo"]) assert.ok(skill.includes(c), c);
+  assert.ok(skill.includes(".deviakit/lessons.md"));
+  const ref = readFileSync(join(root, "skills", "lesson-loop", "references", "lessons-format.md"), "utf8");
+  assert.ok(ref.includes(String.raw`^## (\d{4}-\d{2}-\d{2}) · (falta-de-contexto|contrato-mal-entendido|api-errada|premissa-errada|regra-ignorada|requisito-ambíguo) · (.+)$`));
+});
 
 for (const rel of ["mcp-servers/llm-bridge/server.mjs", ".mcp.json"]) {
   test(`higiene: ${rel}`, () => {

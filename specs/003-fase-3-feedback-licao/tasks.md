@@ -228,14 +228,14 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
     - `hooks.json registra H11`: item `UserPromptSubmit` com comando terminando em `lesson-nudge.mjs\"`, timeout 10
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lesson-nudge.test.mjs`
 
-- [ ] T014 [P] [US2] Skill S4 `lesson-loop` em `plugins/deviakit-core/skills/lesson-loop/SKILL.md`
+- [x] T014 [P] [US2] Skill S4 `lesson-loop` em `plugins/deviakit-core/skills/lesson-loop/SKILL.md`
   - **FILES**: criar `plugins/deviakit-core/skills/lesson-loop/SKILL.md`, `plugins/deviakit-core/skills/lesson-loop/references/lessons-format.md` (cópia de `contracts/lessons-format.md`, seção Formato), `plugins/deviakit-core/skills/lesson-loop/references/strongest-place.md` (tabela "classe → lugar mais forte típico" com 1 exemplo `Acme` por linha)
   - **Conteúdo** (§7.3 S4): frontmatter `name: lesson-loop`, `description` com gatilhos ("usuário corrigiu a IA", "Correção detectada", `/dk-lesson`, "não é isso", "you broke"); passos 1–5 exatamente na ordem de §7.3; classes fechadas (6); ordem de força `teste > regra de lint/arquitetura > hook > CLAUDE.md do módulo > memória Serena > .deviakit/lessons.md`; registro sempre em `.deviakit/lessons.md` no formato (arquivo ausente → cria com `# Lições do projeto`; presente → append no fim sem reescrever o resto, preservando o comentário inicial criado pelo `deviakit init`); lição global → propor PR ao DevIAKit, não aplicar; passo opcional `graphify save-result --question "<causa>" --outcome corrected --correction "<lição>" --nodes <nós>` quando houver `graphify-out/` (`research.md` D11); "teste que falha antes do fix" quando o lugar é teste.
   - **DO_NOT_CHANGE**: `contracts/lessons-format.md`.
   - **ACCEPT**: coberto por T017 (`skill lesson-loop: …`) + teste novo em T017 `lesson-loop cita as 6 classes e o formato`: SKILL.md contém as 6 classes literais e `.deviakit/lessons.md`; `references/lessons-format.md` contém a regex do cabeçalho
   - **VALIDATE**: `node --test cli/test/skills.test.mjs` (após T017)
 
-- [ ] T015 [P] [US2] Comandos `/dk-lesson` e `/dk-metrics` em `plugins/deviakit-core/commands/`
+- [x] T015 [P] [US2] Comandos `/dk-lesson` e `/dk-metrics` em `plugins/deviakit-core/commands/`
   - **FILES**: criar `plugins/deviakit-core/commands/dk-lesson.md`, `plugins/deviakit-core/commands/dk-metrics.md`, `cli/test/plugin-commands.test.mjs`, `cli/test/helpers/privacy.mjs` (exporta `PRIVATE` e `loadDenylist()` com o mesmo conteúdo de `cli/test/skills.test.mjs`; T017 passa `skills.test.mjs` a importá-lo)
   - **Conteúdo**: exatamente `contracts/commands.md`.
   - **DO_NOT_CHANGE**: `plugins/deviakit-core/.claude-plugin/plugin.json` (não declarar `commands`: o default `commands/` é escaneado e declarar substituiria o scan).
@@ -272,7 +272,7 @@ entrada e saída esperada. Testes de hook spawnam o script real (`spawnSync(proc
 
 ## Phase 6: User Story 4 — Roteiros de assertividade (P3)
 
-- [ ] T017 [P] [US4] Skills S5 `characterization-test` e S6 `assumptions-first` + testes de skill
+- [x] T017 [P] [US4] Skills S5 `characterization-test` e S6 `assumptions-first` + testes de skill
   - **FILES**: criar `plugins/deviakit-core/skills/characterization-test/SKILL.md`, `plugins/deviakit-core/skills/assumptions-first/SKILL.md`; editar `cli/test/skills.test.mjs` (acrescentar lista `AUTHORED = ['lesson-loop','characterization-test','assumptions-first']` com os mesmos testes de frontmatter/higiene + `corpo ≤ 200 linhas` + o teste de T014; trocar a definição local de `PRIVATE`/denylist pelo import de `cli/test/helpers/privacy.mjs`, criado em T015)
   - **Conteúdo**: S5 (§7.3): gatilho "refatorar/alterar código legado sem teste"; passos: localizar comportamento público (Serena), escrever testes golden/snapshot do comportamento **atual** (inclusive bugs, marcados), rodar e ver passar, só então alterar; não "corrigir" o golden sem decisão explícita. S6 (§7.3): gatilho "antes de implementar tarefa não trivial"; lista de premissas no formato `premissa → como verificar → resultado (✓/✗/não verificada)`; cada uma verificada por ferramenta (Serena, teste, schema, doc via Context7); não verificada → pergunta ao usuário ou marca risco; exemplo `Acme`.
   - **DO_NOT_CHANGE**: testes existentes das 4 skills migradas (mesmo comportamento após a extração do helper); `SKILLS` continua com as 4 migradas.
