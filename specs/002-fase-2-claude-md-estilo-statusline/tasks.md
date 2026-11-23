@@ -172,7 +172,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - `doctor: main com 60 checks colapsa ok em <= 40 linhas` via `main` com runner falso (não o `formatText` sintético)
   - **VALIDATE**: `node --test cli/test/doctor.test.mjs cli/test/install/e2e.test.mjs cli/test/exec.test.mjs`
 
-- [ ] T018 Doctor: checks `output-style` e `statusline` (depois da T017; mesmo arquivo)
+- [x] T018 Doctor: checks `output-style` e `statusline` (depois da T017; mesmo arquivo)
   - **FILES**: editar `cli/src/doctor/checks.mjs`, `cli/test/doctor.test.mjs`
   - **DO_NOT_CHANGE**: checks e ids existentes; limite de 40 linhas; `readJson` (settings inválido já vira fail em `settings`)
   - **ACCEPT** (home temporária; `runChecks` real):

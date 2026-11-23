@@ -265,3 +265,62 @@ test('doctor: main com 60 checks colapsa ok em <= 40 linhas', async () => {
   assert.ok(out.length <= 40, `${out.length} linhas`);
   assert.match(out[0], /^✓ \d+ checks ok$/);
 });
+
+// --- T018: output-style e statusline (arquivos em HOME temporário) ---
+const withSettings = (settings, files = []) => (h) => {
+  write(path.join(h, '.claude', 'settings.json'), JSON.stringify(settings));
+  for (const f of files) write(path.join(h, '.claude', ...f.split('/')), 'x\n');
+};
+const KIT_STATUSLINE = { type: 'command', command: 'node "$HOME/.claude/statusline/statusline.mjs"' };
+async function checkOf(id, setup) {
+  const r = await doctor({ setup, args: ['--json'] });
+  return JSON.parse(r.text).checks.find((c) => c.id === id);
+}
+
+test('output-style: terse + arquivo existe → ok', async () => {
+  assert.equal((await checkOf('output-style', withSettings({ outputStyle: 'terse' }, ['output-styles/terse.md']))).status, 'ok');
+});
+test('output-style: terse sem arquivo → fail, fix deviakit sync', async () => {
+  const c = await checkOf('output-style', withSettings({ outputStyle: 'terse' }));
+  assert.equal(c.status, 'fail');
+  assert.match(c.fix, /deviakit sync/);
+});
+test('output-style: ausente → warn "nenhum estilo (default)"', async () => {
+  const c = await checkOf('output-style', withSettings({}));
+  assert.equal(c.status, 'warn');
+  assert.match(c.message, /nenhum estilo \(default\)/);
+});
+test('output-style: outro valor → ok "personalizado: <valor>"', async () => {
+  const c = await checkOf('output-style', withSettings({ outputStyle: 'Acme Style' }));
+  assert.equal(c.status, 'ok');
+  assert.match(c.message, /personalizado: Acme Style/);
+});
+test('output-style: built-in canônico → ok; caixa diferente → warn case-sensitive', async () => {
+  assert.equal((await checkOf('output-style', withSettings({ outputStyle: 'Explanatory' }))).status, 'ok');
+  const c = await checkOf('output-style', withSettings({ outputStyle: 'explanatory' }));
+  assert.equal(c.status, 'warn');
+  assert.match(c.message, /case-sensitive: use Explanatory/);
+});
+
+test('statusline: do kit + arquivo existe → ok', async () => {
+  assert.equal((await checkOf('statusline', withSettings({ statusLine: KIT_STATUSLINE }, ['statusline/statusline.mjs']))).status, 'ok');
+});
+test('statusline: do kit sem arquivo → fail, fix deviakit sync', async () => {
+  const c = await checkOf('statusline', withSettings({ statusLine: KIT_STATUSLINE }));
+  assert.equal(c.status, 'fail');
+  assert.match(c.fix, /deviakit sync/);
+});
+test('statusline: ausente → warn; outro comando → ok "personalizada"', async () => {
+  assert.equal((await checkOf('statusline', withSettings({}))).status, 'warn');
+  const c = await checkOf('statusline', withSettings({ statusLine: { type: 'command', command: 'my.sh' } }));
+  assert.equal(c.status, 'ok');
+  assert.match(c.message, /personalizada/);
+});
+
+test('doctor: máquina pós-install → os 2 checks novos ✓', async () => {
+  const setup = withSettings({ outputStyle: 'terse', statusLine: KIT_STATUSLINE }, ['output-styles/terse.md', 'statusline/statusline.mjs']);
+  const r = JSON.parse((await doctor({ setup, args: ['--json'] })).text);
+  assert.equal(r.checks.find((c) => c.id === 'output-style').status, 'ok');
+  assert.equal(r.checks.find((c) => c.id === 'statusline').status, 'ok');
+  assert.ok(r.checks.every((c) => c.status !== 'fail'));
+});

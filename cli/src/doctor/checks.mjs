@@ -169,6 +169,34 @@ function claudeMdCheck(ctx) {
   return ok('claude-md', `${lines} linhas, ${buf.length} bytes`);
 }
 
+const BUILTIN_STYLES = ['default', 'Explanatory', 'Learning'];
+const KIT_STYLE = 'terse';
+const KIT_STATUSLINE = 'statusline/statusline.mjs';
+
+function outputStyleCheck(ctx, settings) {
+  if (settings.error) return []; // o check 'settings' já reporta o JSON inválido
+  const style = settings.data.outputStyle;
+  if (style === undefined) return [warn('output-style', 'nenhum estilo (default)', 'defina outputStyle ou rode deviakit install')];
+  if (style === KIT_STYLE) {
+    return fs.existsSync(path.join(ctx.home, '.claude', 'output-styles', `${KIT_STYLE}.md`))
+      ? [ok('output-style', KIT_STYLE)]
+      : [fail('output-style', `${KIT_STYLE} configurado, mas output-styles/${KIT_STYLE}.md ausente`, 'deviakit sync')];
+  }
+  const canonical = BUILTIN_STYLES.find((b) => b.toLowerCase() === String(style).toLowerCase());
+  if (canonical && canonical !== style) return [warn('output-style', `case-sensitive: use ${canonical}`, `defina outputStyle como ${canonical}`)];
+  return [ok('output-style', canonical ? style : `personalizado: ${style}`)];
+}
+
+function statuslineCheck(ctx, settings) {
+  if (settings.error) return [];
+  const sl = settings.data.statusLine;
+  if (!sl) return [warn('statusline', 'sem statusLine configurada', 'deviakit install')];
+  if (!normalizeCommand(sl.command ?? '').includes(KIT_STATUSLINE)) return [ok('statusline', 'personalizada')];
+  return fs.existsSync(path.join(ctx.home, '.claude', 'statusline', 'statusline.mjs'))
+    ? [ok('statusline', 'kit')]
+    : [fail('statusline', 'statusline.mjs ausente em ~/.claude/statusline', 'deviakit sync')];
+}
+
 function configCheck(ctx) {
   const { errors } = loadConfig({ cwd: ctx.cwd, home: ctx.home });
   return errors.length
@@ -190,7 +218,9 @@ export async function runChecks(ctx) {
   checks.push(await mcpCheck(ctx, byId));
   checks.push(...envChecks(ctx));
   const coreOn = Boolean(byId?.get(CORE) && byId.get(CORE).enabled !== false);
-  checks.push(...hookChecks(ctx, readJson(path.join(ctx.home, '.claude', 'settings.json')), coreOn));
+  const settings = readJson(path.join(ctx.home, '.claude', 'settings.json'));
+  checks.push(...hookChecks(ctx, settings, coreOn));
+  checks.push(...outputStyleCheck(ctx, settings), ...statuslineCheck(ctx, settings));
   checks.push(bridgeCheck(ctx, coreOn));
   checks.push(...skillChecks(ctx, coreOn));
   checks.push(claudeMdCheck(ctx));
