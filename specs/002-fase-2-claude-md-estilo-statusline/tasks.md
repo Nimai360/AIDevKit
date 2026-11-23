@@ -160,7 +160,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - `restore: skill já restaurada (dst existe, src ausente) conta como restaurada`; `restore: dst existe e src presente continua em failed`; `uninstall: rerun após falha parcial termina com exit 0` (1a execução com 1 skill em `failed` por dst preexistente; usuário remove o dst; rerun conclui) 
   - **VALIDATE**: `node --test cli/test/install/backup.test.mjs cli/test/install/e2e.test.mjs` (+ o arquivo novo se criado) e `npm test`
 
-- [ ] T017 Doctor: minors do ledger T17 (depois da T011; mesmo `install.mjs`)
+- [x] T017 Doctor: minors do ledger T17 (depois da T011; mesmo `install.mjs`)
   - **FILES**: editar `cli/src/doctor/checks.mjs`, `cli/src/doctor.mjs`, `cli/src/lib/mcp-handshake.mjs`, `cli/src/install.mjs` (somente a função/ trecho de dica de env var), `cli/test/doctor.test.mjs`
   - **DO_NOT_CHANGE**: ids de checks; `--json` e o limite de 40 linhas; saída de segredo (só presença); códigos de saída do doctor/install; assinatura de `mcpHandshake(command,args,env,{timeoutMs})`
   - **ACCEPT**:

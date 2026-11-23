@@ -13,6 +13,10 @@ const MAX_BYTES = 6144;
 const ok = (id, message) => ({ id, status: 'ok', message });
 const warn = (id, message, fix) => ({ id, status: 'warn', message, ...(fix && { fix }) });
 const fail = (id, message, fix) => ({ id, status: 'fail', message, ...(fix && { fix }) });
+// Dica de definição de variável de ambiente; única para doctor e install.
+export function envHint(osName, name) {
+  return ['win', 'win32', 'windows'].includes(osName) ? `setx ${name} "<valor>"` : `export ${name}=<valor> (no profile do shell)`;
+}
 const firstLine = (s) => String(s ?? '').trim().split(/\r?\n/)[0].slice(0, 160);
 
 function parseArray(stdout) {
@@ -39,7 +43,8 @@ async function toolChecks(ctx) {
 
 async function claudeCheck(ctx) {
   const r = await ctx.runner.run('claude', ['--version']);
-  if (r.notFound || r.code !== 0) return fail('claude', 'claude não encontrado', 'instale o Claude Code');
+  if (r.notFound) return fail('claude', 'claude não encontrado', 'instale o Claude Code');
+  if (r.code !== 0) return fail('claude', `claude falhou (código ${r.code})`, 'reinstale o Claude Code');
   const ver = String(r.stdout).match(/\d+\.\d+\.\d+/)?.[0];
   const min = String(ctx.manifest.prereqs?.claudeCode ?? '').replace(/^[^\d]*/, '');
   if (!ver) return fail('claude', 'versão ilegível', 'reinstale o Claude Code');
@@ -84,7 +89,8 @@ const subst = (s, root, env) => String(s).replaceAll('${CLAUDE_PLUGIN_ROOT}', ()
   .replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_, n) => env[n] ?? '');
 
 async function mcpCheck(ctx, byId) {
-  const core = byId?.get(CORE);
+  if (!byId) return fail('mcp:core', 'lista de plugins indisponível', 'deviakit install');
+  const core = byId.get(CORE);
   if (!core?.installPath) return fail('mcp:core', 'deviakit-core não instalado', 'deviakit install');
   let cfg;
   try { cfg = JSON.parse(fs.readFileSync(path.join(core.installPath, '.mcp.json'), 'utf8')); } catch (e) {
@@ -108,7 +114,7 @@ function envChecks(ctx) {
   return ctx.manifest.envVars.map((v) => {
     const id = `env:${v.name}`;
     if (ctx.env[v.name]) return ok(id, 'definida');
-    const fix = ['win', 'win32', 'windows'].includes(ctx.os) ? `setx ${v.name} "<valor>"` : `export ${v.name}=<valor>`;
+    const fix = envHint(ctx.os, v.name);
     const msg = `ausente${v.usedBy ? `, usada por ${v.usedBy}` : ''}`;
     return v.required === false ? warn(id, msg, fix) : fail(id, msg, fix);
   });

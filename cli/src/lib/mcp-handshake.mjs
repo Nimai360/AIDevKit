@@ -1,7 +1,12 @@
 import { spawn } from 'node:child_process';
 
+// Só o necessário para achar executáveis; o resto do ambiente do filho vem de `env`.
+const BASE_ENV_KEYS = ['PATH', 'Path', 'PATHEXT', 'SystemRoot', 'ComSpec', 'HOME', 'USERPROFILE', 'TEMP', 'TMP', 'TMPDIR'];
+const baseEnv = () => Object.fromEntries(BASE_ENV_KEYS.filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]));
+
 // JSON-RPC `initialize` via stdio (newline-delimited). Mata o filho ao terminar.
 export function mcpHandshake(command, args = [], env = {}, { timeoutMs = 5000 } = {}) {
+  if (command !== 'node' && /\.(cmd|bat)$/i.test(command)) return Promise.resolve({ ok: false, error: 'comando não suportado no handshake' });
   return new Promise((resolve) => {
     let done = false;
     let child;
@@ -16,7 +21,7 @@ export function mcpHandshake(command, args = [], env = {}, { timeoutMs = 5000 } 
     const timer = setTimeout(() => finish({ ok: false, error: `sem resposta em ${timeoutMs} ms` }), timeoutMs);
     try {
       const cmd = command === 'node' ? process.execPath : command;
-      child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, env: { ...process.env, ...env } });
+      child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, env: { ...baseEnv(), ...env } });
     } catch (e) {
       return finish({ ok: false, error: e.message });
     }

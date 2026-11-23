@@ -189,3 +189,79 @@ test('specify: presente 1.4.3 → ok; ausente → warn (opcional), nunca fail', 
   assert.equal(JSON.parse(r.text).checks.find((c) => c.id === 'tool:specify').status, 'warn');
   assert.equal(r.code, 0);
 });
+
+// --- T017: minors do ledger ---
+import { envHint } from '../src/doctor/checks.mjs';
+import { main as installMain } from '../src/install.mjs';
+
+const withPrereqs = (r) => ({ ...r, run: async (cmd, args) => ({ node: { stdout: 'v22.13.0' }, git: { stdout: 'git version 2.45.0' }, python: { stdout: 'Python 3.12.0' } }[cmd] ? { code: 0, stderr: '', notFound: false, stdout: { node: 'v22.13.0', git: 'git version 2.45.0', python: 'Python 3.12.0' }[cmd] } : r.run(cmd, args)) });
+
+test('env: dica de variável é a mesma no doctor e no install (win e unix)', async () => {
+  for (const osName of ['win32', 'linux']) {
+    const name = manifest.envVars[0].name;
+    const home = tmp('dk envhint ');
+    const dOut = [];
+    await main(['--json', '--home', home], { out: (l) => dOut.push(l), err() {}, runner: machine(), env: {}, os: osName, cwd: home });
+    const fix = JSON.parse(dOut.join('\n')).checks.find((c) => c.id === `env:${name}`).fix;
+    assert.equal(fix, envHint(osName, name));
+    const iOut = [];
+    await installMain(['--dry-run', '--home', tmp('dk envhint2 ')], { out: (l) => iOut.push(l), err: (l) => iOut.push(l), runner: withPrereqs(machine()), env: {}, os: osName });
+    assert.ok(iOut.join('\n').includes(envHint(osName, name)), iOut.join('\n'));
+  }
+});
+
+test('mcp-handshake: filho recebe o env passado, não o process.env', async () => {
+  const script = path.join(tmp('dk envecho '), 'echo.mjs');
+  write(script, [
+    "process.stdin.on('data', () => {",
+    "  const name = (process.env.DK_PASSED ?? '-') + '|' + (process.env.DK_AMBIENT ?? '-');",
+    "  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { serverInfo: { name } } }) + String.fromCharCode(10));",
+    '});',
+  ].join(String.fromCharCode(10)));
+  process.env.DK_AMBIENT = 'vazou';
+  try {
+    const r = await mcpHandshake('node', [script], { DK_PASSED: 'ok' });
+    assert.deepEqual(r, { ok: true, serverName: 'ok|-' });
+  } finally { delete process.env.DK_AMBIENT; }
+});
+
+test('mcp-handshake: comando .cmd/.bat não-node → erro claro, sem shell', async () => {
+  for (const cmd of ['server.cmd', 'C:/x/server.BAT']) {
+    const r = await mcpHandshake(cmd, [], {});
+    assert.deepEqual(r, { ok: false, error: 'comando não suportado no handshake' });
+  }
+});
+
+test('claude: exit != 0 → "claude falhou (código N)"; ausente → "claude não encontrado"', async () => {
+  const bad = machine();
+  const orig = bad.run.bind(bad);
+  bad.run = async (cmd, args) => (cmd === 'claude' && args.join(' ') === '--version' ? { code: 3, stdout: '', stderr: '', notFound: false } : orig(cmd, args));
+  const c1 = JSON.parse((await doctor({ runner: bad, args: ['--json'] })).text).checks.find((c) => c.id === 'claude');
+  assert.equal(c1.message, 'claude falhou (código 3)');
+  const c2 = JSON.parse((await doctor({ runner: fakeRunner({}), args: ['--json'] })).text).checks.find((c) => c.id === 'claude');
+  assert.equal(c2.message, 'claude não encontrado');
+});
+
+test('mcp:core: plugin list falhou → "lista de plugins indisponível", não "não instalado"', async () => {
+  const r = machine();
+  const orig = r.run.bind(r);
+  r.run = async (cmd, args) => (args.join(' ') === 'plugin list --json' ? { code: 1, stdout: '', stderr: 'boom', notFound: false } : orig(cmd, args));
+  const c = JSON.parse((await doctor({ runner: r, args: ['--json'] })).text).checks.find((x) => x.id === 'mcp:core');
+  assert.match(c.message, /lista de plugins indisponível/);
+  assert.doesNotMatch(c.message, /não instalado/);
+});
+
+test('doctor: main com 60 checks colapsa ok em <= 40 linhas', async () => {
+  const kit = tmp('dk kit60 ');
+  const m = JSON.parse(fs.readFileSync(path.join(KIT, 'deviakit.manifest.json'), 'utf8'));
+  const names = Array.from({ length: 60 }, (_, i) => `ACME_VAR_${i}`);
+  m.envVars = [...m.envVars, ...names.map((name) => ({ name, required: false }))];
+  write(path.join(kit, 'deviakit.manifest.json'), JSON.stringify(m));
+  const home = tmp('dk doctor60 ');
+  const env = Object.fromEntries([...m.envVars.map((v) => [v.name, 'x'])]);
+  const out = [];
+  const code = await main(['--home', home], { out: (l) => out.push(l), err() {}, runner: machine(), env, os: 'linux', cwd: home, kitRoot: kit });
+  assert.equal(code, 0, out.join('\n'));
+  assert.ok(out.length <= 40, `${out.length} linhas`);
+  assert.match(out[0], /^✓ \d+ checks ok$/);
+});

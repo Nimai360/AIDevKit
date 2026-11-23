@@ -1,4 +1,3 @@
-import os from 'node:os';
 import { makeIo, parseFlags, UsageError } from './install.mjs';
 import { loadManifest } from './lib/manifest.mjs';
 import { makeSanitizer } from './lib/sanitize.mjs';
@@ -49,7 +48,7 @@ export async function main(argv, ioIn) {
     io.err(`doctor abortado: ${e.message}`);
     return 1;
   }
-  const checks = await collect(io, flags.home ?? os.homedir(), manifest, ioIn?.cwd);
+  const checks = await collect(io, flags.home, manifest, ioIn?.cwd);
   if (flags.json) io.out(JSON.stringify({ checks, ok: !hasFail(checks) }));
   else formatText(checks).forEach((l) => io.out(l));
   return hasFail(checks) ? 1 : 0;
