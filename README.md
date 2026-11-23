@@ -46,6 +46,13 @@ Atenção: se você colocar a chave inline em `mcpServers.<nome>.env` de `~/.cla
 - Hooks falham abertos: erro vira linha em `~/.claude/deviakit/logs/hooks.log`, não bloqueio.
 - Dúvida sobre o estado da instalação: `deviakit doctor`.
 
+## Estilo, statusline e CLAUDE.md enxuto
+
+- O `install`/`sync` instala o output style `terse` e uma statusline (branch, contexto, custo, modelo, cache). Detalhes em `docs/components/output-style.md` e `docs/components/statusline.md`.
+- Para voltar ao estilo padrão: `/output-style Default` ou remova `outputStyle` do `~/.claude/settings.json`. Um `outputStyle` ou `statusLine` seu nunca é sobrescrito; o install só avisa.
+- O `CLAUDE.md` do kit é enxuto (máx. 120 linhas e 6144 bytes); o detalhe vive em skills. A tabela de rastreio está em `docs/components/claude-md-migration.md`.
+- Conteúdo pessoal ou de máquina (conta, launcher, pastas) fica em `~/.claude/rules/personal.md`, fora do kit.
+
 ## Desenvolvimento
 
 ```bash
