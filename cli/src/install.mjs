@@ -8,6 +8,7 @@ import { makeSanitizer } from './lib/sanitize.mjs';
 import { loadManifest } from './lib/manifest.mjs';
 import { readJsonPreserving, writeJsonPreserving, InvalidJsonError } from './lib/fsx.mjs';
 import { checkTools, installTool, compareVersions } from './install/tools.mjs';
+import { envHint } from './doctor/checks.mjs';
 import { mergeSettings } from './install/settings-merge.mjs';
 import { createBackup } from './install/backup.mjs';
 import { syncHome } from './install/home-sync.mjs';
@@ -150,6 +151,7 @@ export function previewSettings(ctx) {
 
 export function applySettings(ctx, merged = previewSettings(ctx)) {
   const { flags, rep, settings, settingsFile } = ctx;
+  for (const k of merged.skipped) rep.warn('settings', k, 'mantido (valor do usuário preservado)');
   if (!merged.changed) { rep.ok('settings', 'settings.json', 'inalterado'); return merged; }
   if (flags.dryRun) { rep.warn('settings', 'settings.json', 'dry-run'); return merged; }
   const detail = merged.removedHooks.length ? `hooks legados removidos: ${merged.removedHooks.map((h) => h.id).join(',')}` : undefined;
@@ -224,10 +226,9 @@ async function applyTools(ctx) {
 
 function reportEnvVars(ctx) {
   const { io, rep, manifest } = ctx;
-  const win = ['win', 'win32', 'windows'].includes(io.os);
   for (const v of manifest.envVars) {
     if (io.env[v.name]) { rep.ok('env', v.name, 'definida'); continue; }
-    const how = win ? `setx ${v.name} "<valor>"` : `export ${v.name}=<valor> (no profile do shell)`;
+    const how = envHint(io.os, v.name);
     rep.warn('env', v.name, `ausente${v.usedBy ? `, usada por ${v.usedBy}` : ''}; defina com: ${how}`);
   }
 }

@@ -19,7 +19,9 @@
     { "name": "codex", "check": "codex --version", "pin": "0.149.1", "optional": true,
       "install": { "any": "npm i -g @openai/codex@0.149.1" } },
     { "name": "ccusage", "check": "npx -y ccusage@20.0.51 --version", "pin": "20.0.51", "optional": true, "install": null,
-      "note": "referência cruzada do deviakit metrics; usar `ccusage claude daily` (o default soma Codex e outros agentes)" }
+      "note": "referência cruzada do deviakit metrics; usar `ccusage claude daily` (o default soma Codex e outros agentes)" },
+    { "name": "specify", "check": "specify --version", "pin": "1.4.3", "optional": true,
+      "install": { "any": "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3" } }
   ],
   "marketplaces": [
     { "name": "claude-plugins-official", "source": "builtin" },

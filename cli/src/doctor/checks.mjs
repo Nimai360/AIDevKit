@@ -13,6 +13,10 @@ const MAX_BYTES = 6144;
 const ok = (id, message) => ({ id, status: 'ok', message });
 const warn = (id, message, fix) => ({ id, status: 'warn', message, ...(fix && { fix }) });
 const fail = (id, message, fix) => ({ id, status: 'fail', message, ...(fix && { fix }) });
+// Dica de definição de variável de ambiente; única para doctor e install.
+export function envHint(osName, name) {
+  return ['win', 'win32', 'windows'].includes(osName) ? `setx ${name} "<valor>"` : `export ${name}=<valor> (no profile do shell)`;
+}
 const firstLine = (s) => String(s ?? '').trim().split(/\r?\n/)[0].slice(0, 160);
 
 function parseArray(stdout) {
@@ -39,7 +43,8 @@ async function toolChecks(ctx) {
 
 async function claudeCheck(ctx) {
   const r = await ctx.runner.run('claude', ['--version']);
-  if (r.notFound || r.code !== 0) return fail('claude', 'claude não encontrado', 'instale o Claude Code');
+  if (r.notFound) return fail('claude', 'claude não encontrado', 'instale o Claude Code');
+  if (r.code !== 0) return fail('claude', `claude falhou (código ${r.code})`, 'reinstale o Claude Code');
   const ver = String(r.stdout).match(/\d+\.\d+\.\d+/)?.[0];
   const min = String(ctx.manifest.prereqs?.claudeCode ?? '').replace(/^[^\d]*/, '');
   if (!ver) return fail('claude', 'versão ilegível', 'reinstale o Claude Code');
@@ -84,7 +89,8 @@ const subst = (s, root, env) => String(s).replaceAll('${CLAUDE_PLUGIN_ROOT}', ()
   .replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_, n) => env[n] ?? '');
 
 async function mcpCheck(ctx, byId) {
-  const core = byId?.get(CORE);
+  if (!byId) return fail('mcp:core', 'lista de plugins indisponível', 'deviakit install');
+  const core = byId.get(CORE);
   if (!core?.installPath) return fail('mcp:core', 'deviakit-core não instalado', 'deviakit install');
   let cfg;
   try { cfg = JSON.parse(fs.readFileSync(path.join(core.installPath, '.mcp.json'), 'utf8')); } catch (e) {
@@ -108,7 +114,7 @@ function envChecks(ctx) {
   return ctx.manifest.envVars.map((v) => {
     const id = `env:${v.name}`;
     if (ctx.env[v.name]) return ok(id, 'definida');
-    const fix = ['win', 'win32', 'windows'].includes(ctx.os) ? `setx ${v.name} "<valor>"` : `export ${v.name}=<valor>`;
+    const fix = envHint(ctx.os, v.name);
     const msg = `ausente${v.usedBy ? `, usada por ${v.usedBy}` : ''}`;
     return v.required === false ? warn(id, msg, fix) : fail(id, msg, fix);
   });
@@ -163,6 +169,34 @@ function claudeMdCheck(ctx) {
   return ok('claude-md', `${lines} linhas, ${buf.length} bytes`);
 }
 
+const BUILTIN_STYLES = ['default', 'Explanatory', 'Learning'];
+const KIT_STYLE = 'terse';
+const KIT_STATUSLINE = 'statusline/statusline.mjs';
+
+function outputStyleCheck(ctx, settings) {
+  if (settings.error) return []; // o check 'settings' já reporta o JSON inválido
+  const style = settings.data.outputStyle;
+  if (style === undefined) return [warn('output-style', 'nenhum estilo (default)', 'defina outputStyle ou rode deviakit install')];
+  if (style === KIT_STYLE) {
+    return fs.existsSync(path.join(ctx.home, '.claude', 'output-styles', `${KIT_STYLE}.md`))
+      ? [ok('output-style', KIT_STYLE)]
+      : [fail('output-style', `${KIT_STYLE} configurado, mas output-styles/${KIT_STYLE}.md ausente`, 'deviakit sync')];
+  }
+  const canonical = BUILTIN_STYLES.find((b) => b.toLowerCase() === String(style).toLowerCase());
+  if (canonical && canonical !== style) return [warn('output-style', `case-sensitive: use ${canonical}`, `defina outputStyle como ${canonical}`)];
+  return [ok('output-style', canonical ? style : `personalizado: ${style}`)];
+}
+
+function statuslineCheck(ctx, settings) {
+  if (settings.error) return [];
+  const sl = settings.data.statusLine;
+  if (!sl) return [warn('statusline', 'sem statusLine configurada', 'deviakit install')];
+  if (!normalizeCommand(sl.command ?? '').includes(KIT_STATUSLINE)) return [ok('statusline', 'personalizada')];
+  return fs.existsSync(path.join(ctx.home, '.claude', 'statusline', 'statusline.mjs'))
+    ? [ok('statusline', 'kit')]
+    : [fail('statusline', 'statusline.mjs ausente em ~/.claude/statusline', 'deviakit sync')];
+}
+
 function configCheck(ctx) {
   const { errors } = loadConfig({ cwd: ctx.cwd, home: ctx.home });
   return errors.length
@@ -184,7 +218,9 @@ export async function runChecks(ctx) {
   checks.push(await mcpCheck(ctx, byId));
   checks.push(...envChecks(ctx));
   const coreOn = Boolean(byId?.get(CORE) && byId.get(CORE).enabled !== false);
-  checks.push(...hookChecks(ctx, readJson(path.join(ctx.home, '.claude', 'settings.json')), coreOn));
+  const settings = readJson(path.join(ctx.home, '.claude', 'settings.json'));
+  checks.push(...hookChecks(ctx, settings, coreOn));
+  checks.push(...outputStyleCheck(ctx, settings), ...statuslineCheck(ctx, settings));
   checks.push(bridgeCheck(ctx, coreOn));
   checks.push(...skillChecks(ctx, coreOn));
   checks.push(claudeMdCheck(ctx));

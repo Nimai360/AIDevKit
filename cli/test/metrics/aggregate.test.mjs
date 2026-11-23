@@ -60,3 +60,32 @@ test('since filtra uso e eventos por ts, não só o arquivo (bate com ccusage)',
   assert.deepEqual(r.toolCalls, { Bash: 1 });
   assert.deepEqual(r.groups.map((g) => g.key), ['2026-11-03']);
 });
+
+// --- initialContextTokens ---
+const mkSession = (usage, isSubagent = false) => ({
+  sessionId: 's', project: 'p', isSubagent, skippedLines: 0, events: [],
+  usage: usage.map((u, i) => ({ key: String(i), output: 0, input: 0, cacheRead: 0, cacheWrite: 0, ...u })),
+});
+
+test('aggregate: initialContextTokens = média do 1o usage das sessões principais, ignora subagente', () => {
+  const r = aggregate([
+    mkSession([{ ts: '2026-11-03T10:00:00Z', input: 10, cacheRead: 9000, cacheWrite: 990 }, { ts: '2026-11-03T10:01:00Z', input: 500 }]),
+    mkSession([{ ts: '2026-11-03T11:00:00Z', input: 4000, cacheRead: 10000 }]),
+    mkSession([{ ts: '2026-11-03T11:00:00Z', input: 99999 }], true),
+  ], { groupBy: 'session' });
+  assert.equal(r.initialContextTokens, 12000);
+  assert.equal(r.sessions, 2);
+});
+
+test('aggregate: usage fora da janela since não conta como 1o', () => {
+  const r = aggregate([
+    mkSession([{ ts: '2026-11-01T10:00:00Z', input: 99999 }, { ts: '2026-11-03T10:00:00Z', input: 7000 }]),
+  ], { groupBy: 'session', since: new Date('2026-11-02T00:00:00Z') });
+  assert.equal(r.initialContextTokens, 7000);
+});
+
+test('aggregate: sem sessões → initialContextTokens 0 e sessions 0', () => {
+  const r = aggregate([], o);
+  assert.equal(r.initialContextTokens, 0);
+  assert.equal(r.sessions, 0);
+});

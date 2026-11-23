@@ -46,9 +46,18 @@ export function aggregate(sessions, opts) {
   let skippedLines = 0;
   let promptsAfterEdit = 0;
   let corrections = 0;
+  let mainSessions = 0;
+  let firstContextSum = 0;
+  let firstContextCount = 0;
 
   for (const s of sessions) {
     skippedLines += s.skippedLines || 0;
+    if (!s.isSubagent) {
+      mainSessions++;
+      // 1o request na janela: carrega a lista de skills/MCP e o prompt inicial
+      const first = s.usage.find((u) => inWindow(u.ts, since));
+      if (first) { firstContextSum += first.input + first.cacheRead + first.cacheWrite; firstContextCount++; }
+    }
     for (const u of s.usage) {
       if (!inWindow(u.ts, since)) continue;
       const key = groupKey(s, u, groupBy);
@@ -83,6 +92,8 @@ export function aggregate(sessions, opts) {
 
   return {
     totals: withRate(totals),
+    sessions: mainSessions,
+    initialContextTokens: rate(firstContextSum, firstContextCount),
     toolCalls,
     largeReadsNoOffset,
     bashBytes,

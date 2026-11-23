@@ -26,3 +26,20 @@ test('Δ positivo de Read grande e queda de cache hit', () => {
   assert.ok(lines.includes('cache hit rate: 25.0%   Δ -25.0 pp (baseline 50.0%)'));
   assert.ok(lines.includes('Read grande sem offset: 8   Δ +2 (baseline 6)'));
 });
+
+test('contexto inicial: valor e Δ com baseline que tem o campo', () => {
+  const cur = { ...mk(0.5, 1), initialContextTokens: 12000 };
+  const base = { ...baseline, report: { ...mk(0.5, 1), initialContextTokens: 14000 } };
+  const lines = formatText(cur, { since, baseline: base }).split('\n');
+  assert.ok(lines.includes('contexto inicial (tokens/sessão): 12,000   Δ -2,000 (baseline 14,000)'));
+});
+
+test('contexto inicial: sem baseline mostra só o valor', () => {
+  const lines = formatText({ ...mk(0.5, 1), initialContextTokens: 12000 }, { since }).split('\n');
+  assert.ok(lines.includes('contexto inicial (tokens/sessão): 12,000'));
+});
+
+test('contexto inicial: baseline antigo sem o campo → (baseline n/d), sem lançar', () => {
+  const lines = formatText({ ...mk(0.5, 1), initialContextTokens: 12000 }, { since, baseline }).split('\n');
+  assert.ok(lines.includes('contexto inicial (tokens/sessão): 12,000   (baseline n/d)'));
+});

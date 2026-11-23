@@ -75,7 +75,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
   - **ACCEPT**: `skills-content: dotnet-gdrive-artifacts` verde (inclui ausência de "Meu Drive"/"My Drive" e de caminho de unidade). Conteúdo: pasta sincronizada (Drive/OneDrive/Dropbox) trava `obj/…/apphost.exe` (`UnauthorizedAccessException` em CreateAppHost); nunca compilar/testar com `obj`/`bin` dentro dela; sempre `--artifacts-path` em temp (exemplos com `"$TEMP/<projeto>-artifacts"` para `dotnet build` e `dotnet test`); "não diagnostique de novo: é ambiente, não código"; como configurar `guards.syncedPaths` em `~/.claude/deviakit/config.json` (por máquina; vazio por padrão) e que o guard H12 (`guard-dotnet-gdrive`) bloqueia com o comando corrigido
   - **VALIDATE**: `node --test cli/test/skills.test.mjs cli/test/skills-content.test.mjs`
 
-- [ ] T008 [P] Hook H12 `guard-dotnet-gdrive` (opcional, inerte por padrão)
+- [x] T008 [P] Hook H12 `guard-dotnet-gdrive` (opcional, inerte por padrão)
   - **FILES**: criar `plugins/deviakit-core/hooks/guard-dotnet-gdrive.mjs`, `plugins/deviakit-core/hooks/guard-dotnet-gdrive.test.mjs`; editar `plugins/deviakit-core/hooks/hooks.json` (só +1 grupo), `cli/test/plugin-manifest.test.mjs` (só o teste de mapeamento do hooks.json)
   - **DO_NOT_CHANGE**: `lib/runtime.mjs` (`runHook`), `lib/config.mjs` DEFAULTS (já tem `guards.syncedPaths: []`), `cli/schema/config.schema.json` (já tem), os 5 grupos existentes do hooks.json e seus comandos/timeouts; ordem relativa dos existentes
   - **ACCEPT** (`guard-dotnet-gdrive.test.mjs`, padrão de `guard-shell-grep.test.mjs`: spawn do hook, `DEVIAKIT_HOME` temporário com `config.json` global `{guards:{syncedPaths:[<tmp>/Acme Sync]}}`; payload `{hook_event_name:"PreToolUse", tool_name, tool_input:{command}, cwd}`):
@@ -108,7 +108,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - o git real: `git` injetado padrão faz UMA chamada `status --porcelain=v2 --branch --untracked-files=no` (teste usa repo temporário `git init` com 1 commit e 1 arquivo alterado → branch + `*`)
   - **VALIDATE**: `node --test cli/test/statusline.test.mjs`
 
-- [ ] T011 `SOFT_KEYS` no merge de settings + fragment + aviso no install
+- [x] T011 `SOFT_KEYS` no merge de settings + fragment + aviso no install
   - **FILES**: editar `cli/src/install/settings-merge.mjs`, `cli/test/install/settings-merge.test.mjs`, `home/settings.fragment.json`, `cli/src/install.mjs` (somente onde o resultado do merge é reportado), `cli/test/manifest.test.mjs` (o teste `settings.fragment.json é {}`), `cli/test/install/e2e.test.mjs` e `cli/test/install/home-sync.test.mjs` (somente se `npm test` acusar contagem de arquivos de `home/`)
   - **DO_NOT_CHANGE**: assinatura `mergeSettings(current, {fragment, legacyHooks, kitVersion})` e os campos já devolvidos (`next`, `removedHooks`, `changed`) — só acrescenta `skipped: string[]`; tratamento de `hooks` e `_deviakit`; comportamento das chaves que NÃO são SOFT (sobrescrevem); formato `_deviakit.owned` (lista as chaves do fragment, inclusive as puladas? NÃO: lista só as efetivamente aplicadas/mantidas do kit)
   - **ACCEPT** (`settings-merge.test.mjs`, entrada com fragment real lido de `home/settings.fragment.json` num teste e sintético nos demais):
@@ -131,13 +131,13 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase E — Manifest (Q6) e medição
 
-- [ ] T014 [P] Fixar `specify` no manifest (Q6)
+- [x] T014 [P] Fixar `specify` no manifest (Q6)
   - **FILES**: editar `deviakit.manifest.json`, `cli/test/manifest.test.mjs`, `cli/test/doctor.test.mjs` (só o mapa `TOOLS` e/ou o runner falso para incluir `specify`), `cli/test/install/e2e.test.mjs` (só se a lista de ferramentas do runner falso exigir)
   - **DO_NOT_CHANGE**: demais tools e pins; `skillsMigrated`; `legacyHooks`; plugins/marketplaces; ordem das tools existentes (acrescentar no fim)
   - **ACCEPT**: `manifest.test.mjs`: `tools` = `rtk, uv, serena, graphify, codex, ccusage, specify` (nessa ordem); `specify.pin === "1.4.3"`, `optional === true`, `check === "specify --version"`, `install.any` contém `specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3`; `loadManifest` valida; doctor continua com todos os checks ✓ na máquina "pós-install" do teste (specify presente com 1.4.3) e com `specify` ausente vira `warn` (opcional), nunca `fail`
   - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/doctor.test.mjs cli/test/install/tools.test.mjs cli/test/install/e2e.test.mjs`
 
-- [ ] T015 [P] Métrica `initialContextTokens`
+- [x] T015 [P] Métrica `initialContextTokens`
   - **FILES**: editar `cli/src/metrics/aggregate.mjs`, `cli/src/metrics/format.mjs`, `cli/test/metrics/aggregate.test.mjs`, `cli/test/metrics/format.test.mjs`, `docs/components/metrics.md`; (fixture: acrescentar sessão a `cli/test/fixtures/transcripts/` somente se necessário, nomes `Acme`)
   - **DO_NOT_CHANGE**: campos existentes do relatório (`totals`, `cacheHitRate` = cacheRead/(input+cacheRead+cacheWrite), `rework`, `groups`...) e seus valores nas fixtures atuais; formato do `baseline.json` (campos novos são aditivos); flags do CLI
   - **ACCEPT**:
@@ -160,7 +160,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - `restore: skill já restaurada (dst existe, src ausente) conta como restaurada`; `restore: dst existe e src presente continua em failed`; `uninstall: rerun após falha parcial termina com exit 0` (1a execução com 1 skill em `failed` por dst preexistente; usuário remove o dst; rerun conclui) 
   - **VALIDATE**: `node --test cli/test/install/backup.test.mjs cli/test/install/e2e.test.mjs` (+ o arquivo novo se criado) e `npm test`
 
-- [ ] T017 Doctor: minors do ledger T17 (depois da T011; mesmo `install.mjs`)
+- [x] T017 Doctor: minors do ledger T17 (depois da T011; mesmo `install.mjs`)
   - **FILES**: editar `cli/src/doctor/checks.mjs`, `cli/src/doctor.mjs`, `cli/src/lib/mcp-handshake.mjs`, `cli/src/install.mjs` (somente a função/ trecho de dica de env var), `cli/test/doctor.test.mjs`
   - **DO_NOT_CHANGE**: ids de checks; `--json` e o limite de 40 linhas; saída de segredo (só presença); códigos de saída do doctor/install; assinatura de `mcpHandshake(command,args,env,{timeoutMs})`
   - **ACCEPT**:
@@ -172,7 +172,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - `doctor: main com 60 checks colapsa ok em <= 40 linhas` via `main` com runner falso (não o `formatText` sintético)
   - **VALIDATE**: `node --test cli/test/doctor.test.mjs cli/test/install/e2e.test.mjs cli/test/exec.test.mjs`
 
-- [ ] T018 Doctor: checks `output-style` e `statusline` (depois da T017; mesmo arquivo)
+- [x] T018 Doctor: checks `output-style` e `statusline` (depois da T017; mesmo arquivo)
   - **FILES**: editar `cli/src/doctor/checks.mjs`, `cli/test/doctor.test.mjs`
   - **DO_NOT_CHANGE**: checks e ids existentes; limite de 40 linhas; `readJson` (settings inválido já vira fail em `settings`)
   - **ACCEPT** (home temporária; `runChecks` real):
@@ -181,7 +181,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - `doctor: máquina pós-install do teste → todos ✓ incluindo os 2 novos`
   - **VALIDATE**: `node --test cli/test/doctor.test.mjs cli/test/install/e2e.test.mjs`
 
-- [ ] T019 [P] CI e higiene (minors do ledger T18)
+- [x] T019 [P] CI e higiene (minors do ledger T18)
   - **FILES**: editar `.github/workflows/ci.yml`, `cli/test/repo-hygiene.test.mjs`, `README.md` (apenas a linha do `<owner>`, e só se `git remote get-url origin` existir; senão não tocar)
   - **DO_NOT_CHANGE**: regras de higiene existentes (caminho de usuário, caminho home Unix, e-mail com exceção `noreply@` no início do endereço — REJEITADO ampliar, `research.md`); pins por SHA das actions; job `gitleaks`; matriz win+ubuntu x node 20/22
   - **ACCEPT**:
@@ -193,7 +193,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase G — Latência dos guards (decisão medida)
 
-- [ ] T020 Medir latência e decidir "1 processo Node" (D12)
+- [x] T020 Medir latência e decidir "1 processo Node" (D12)
   - **FILES**: criar `scripts/bench-hooks.mjs`, `docs/components/hook-latency.md`
   - **DO_NOT_CHANGE**: qualquer hook ou `hooks.json`; nenhuma dependência
   - **ACCEPT**:
@@ -202,7 +202,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
     - o script roda em < 5 min com N=30 e sai 0
   - **VALIDATE**: `node scripts/bench-hooks.mjs --n 5` (smoke) e `node --test cli/test/repo-hygiene.test.mjs`; números finais com `node scripts/bench-hooks.mjs --n 30` colados no doc
 
-- [ ] T021 (CONDICIONAL: só se T020 concluir ADOTAR) Dispatcher único para os guards
+- [x] T021 (CONDICIONAL: só se T020 concluir ADOTAR) Dispatcher único para os guards — N/A: decisão NÃO ADOTAR (hook-latency.md)
   - **FILES**: criar `plugins/deviakit-core/hooks/guards-dispatch.mjs`, `plugins/deviakit-core/hooks/guards-dispatch.test.mjs`; editar `plugins/deviakit-core/hooks/hooks.json`, `docs/components/hook-latency.md`
   - **DO_NOT_CHANGE**: comportamento (decisão/motivo) de cada guard; `rtk hook claude`; os `*.test.mjs` dos guards (continuam rodando cada guard isolado)
   - **ACCEPT**: para cada caso de `fixtures/*-cases.json`, `dispatch(payload)` devolve a mesma decisão do guard isolado; fail-open por guard (exceção em um não impede os outros); `p95` medido pelo bench cai conforme a regra da D12; se T020 = NÃO ADOTAR, marcar `[x]` com "N/A: decisão NÃO ADOTAR (hook-latency.md)" sem criar arquivos

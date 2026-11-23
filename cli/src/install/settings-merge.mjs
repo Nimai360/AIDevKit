@@ -15,6 +15,14 @@ export function normalizeCommand(cmd) {
     .trim();
 }
 
+// Chaves "macias": o usuario pode ter a sua; so sobrescreve se ausente ou se ja for do kit.
+const KIT_STATUSLINE = 'statusline/statusline.mjs';
+const SOFT_KEYS = {
+  statusLine: (cur) => cur === undefined
+    || (typeof cur?.command === 'string' && normalizeCommand(cur.command).includes(KIT_STATUSLINE)),
+  outputStyle: (cur, mine) => cur === undefined || cur === mine,
+};
+
 const clone = (v) => structuredClone(v);
 const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -25,6 +33,8 @@ export function mergeSettings(current, { fragment = {}, legacyHooks = [], kitVer
   }
   const next = clone(current);
   const removedHooks = [];
+  const skipped = [];
+  const owned = [];
 
   const legacyByKey = new Map();
   for (const l of legacyHooks) {
@@ -57,8 +67,12 @@ export function mergeSettings(current, { fragment = {}, legacyHooks = [], kitVer
     }
   }
 
-  for (const [k, v] of Object.entries(fragment)) next[k] = clone(v);
-  next._deviakit = { version: kitVersion, owned: Object.keys(fragment) };
+  for (const [k, v] of Object.entries(fragment)) {
+    if (Object.hasOwn(SOFT_KEYS, k) && !SOFT_KEYS[k](current[k], v)) { skipped.push(k); continue; }
+    next[k] = clone(v);
+    owned.push(k);
+  }
+  next._deviakit = { version: kitVersion, owned };
 
-  return { next, removedHooks, changed: !sameJson(current, next) };
+  return { next, removedHooks, skipped, changed: !sameJson(current, next) };
 }

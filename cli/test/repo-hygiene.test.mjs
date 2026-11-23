@@ -9,9 +9,19 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SELF = 'cli/test/repo-hygiene.test.mjs'; // contém os literais dos próprios padrões
 
-const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
-  .split('\0')
-  .filter((f) => f && f !== SELF && existsSync(join(root, f)));
+// Saída de `git ls-files -s -z` ("<modo> <sha> <estágio>\t<caminho>"); ignora gitlink/submódulo (160000).
+export function parseTracked(lsFilesStaged) {
+  return lsFilesStaged.split('\0').filter(Boolean)
+    .map((entry) => {
+      const tab = entry.indexOf('\t');
+      return { mode: entry.slice(0, entry.indexOf(' ')), file: entry.slice(tab + 1) };
+    })
+    .filter((e) => e.file && e.mode !== '160000')
+    .map((e) => e.file);
+}
+
+const files = parseTracked(execFileSync('git', ['ls-files', '-s', '-z'], { cwd: root, encoding: 'utf8' }))
+  .filter((f) => f !== SELF && existsSync(join(root, f)));
 
 function textLines(f) {
   const buf = readFileSync(join(root, f));
@@ -41,9 +51,32 @@ function scan(matchers) {
   return hits;
 }
 
+// Varre os NOMES dos arquivos versionados com as mesmas regras do conteúdo.
+export function scanPaths(paths) {
+  return paths.flatMap((f) => RULES.filter(([, re]) => re.test(f)).map(([name]) => `${f} (nome) ${name}`));
+}
+
 test('repo público: sem caminho de usuário nem e-mail', () => {
   const hits = scan(RULES.map(([n, re]) => [n, (l) => re.test(l)]));
   assert.deepEqual(hits, []);
+});
+
+test('hygiene: caminhos versionados também são varridos', () => {
+  assert.deepEqual(scanPaths(files), []);
+  assert.equal(scanPaths(['docs/a@b.com.txt']).length, 1);
+  assert.deepEqual(scanPaths(['docs/acme.txt']), []);
+});
+
+test('hygiene: gitlink/submódulo não derruba a varredura', () => {
+  const ls = ['100644 aaa 0\tREADME.md', '160000 bbb 0\tvendor/sub', '100644 ccc 0\tdocs/a b.md'].join('\0') + '\0';
+  assert.deepEqual(parseTracked(ls), ['README.md', 'docs/a b.md']);
+});
+
+test('ci: push só em main e pull_request presente', () => {
+  const ci = readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
+  const on = ci.match(/^on:\r?\n((?:[ \t]+.*\r?\n|\r?\n)*)/m)?.[1] ?? '';
+  assert.match(on, /^ {2}push:\r?\n {4}branches:\s*\[\s*main\s*\]/m);
+  assert.match(on, /^ {2}pull_request:/m);
 });
 
 const denyPath = join(homedir(), '.claude', 'deviakit', 'denylist.txt');
