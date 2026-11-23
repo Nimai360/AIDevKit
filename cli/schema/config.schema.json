@@ -50,7 +50,15 @@
     "sessionBrief": {
       "type": "object",
       "properties": {
-        "maxLines": { "type": "integer", "minimum": 1, "default": 40 }
+        "enabled": { "type": "boolean", "default": true },
+        "maxLines": { "type": "integer", "minimum": 1, "default": 40 },
+        "compactDossierMaxLines": { "type": "integer", "minimum": 1, "default": 120 }
+      }
+    },
+    "dossier": {
+      "type": "object",
+      "properties": {
+        "versioned": { "type": "boolean", "default": false }
       }
     },
     "boundaries": {

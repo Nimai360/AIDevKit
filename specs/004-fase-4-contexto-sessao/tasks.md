@@ -31,7 +31,7 @@
       e `r.calls[0] === 'x a'`.
   - **VALIDATE**: `node --test cli/test/exec.test.mjs`
 
-- [ ] T002 [P] Config: chaves novas
+- [x] T002 [P] Config: chaves novas
   - Ler: `data-model.md` (Config nova), `research.md` D1.
   - **FILES**: `plugins/deviakit-core/hooks/lib/config.mjs`, `plugins/deviakit-core/hooks/lib/config.test.mjs`, `cli/schema/config.schema.json`
   - **DO_NOT_CHANGE**: chaves/valores existentes de `DEFAULTS`; precedência projeto > global > default;

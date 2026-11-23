@@ -15,7 +15,8 @@ export const DEFAULTS = {
     enabled: true,
     correctionPatterns: ['não é isso', 'errado', 'de novo', 'não funcionou', 'wrong', 'broke'],
   },
-  sessionBrief: { maxLines: 40 },
+  dossier: { versioned: false },
+  sessionBrief: { enabled: true, maxLines: 40, compactDossierMaxLines: 120 },
   boundaries: {
     dotnet: { messagePatterns: [{ publish: 'IReceivedFileSink.Notify*', topicFrom: 'typeName' }] },
     ts: { httpClients: ['fetch', 'axios', 'api.*'] },

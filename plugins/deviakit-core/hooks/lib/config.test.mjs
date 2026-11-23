@@ -103,3 +103,32 @@ test('schema aceita verifyGate.commands', () => {
   const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
   assert.equal(schema.properties.verifyGate.properties.commands.type, 'object');
 });
+
+test('defaults da fase 4', () => {
+  assert.deepEqual(DEFAULTS.dossier, { versioned: false });
+  assert.deepEqual(DEFAULTS.sessionBrief, { enabled: true, maxLines: 40, compactDossierMaxLines: 120 });
+});
+
+test('dossier.versioned:"sim" → default false + 1 erro', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { dossier: { versioned: 'sim' } });
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.equal(config.dossier.versioned, false);
+  assert.equal(errors.length, 1);
+});
+
+test('sessionBrief.compactDossierMaxLines sobrescreve', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { sessionBrief: { compactDossierMaxLines: 7 } });
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.equal(config.sessionBrief.compactDossierMaxLines, 7);
+  assert.equal(config.sessionBrief.maxLines, 40);
+  assert.deepEqual(errors, []);
+});
+
+test('schema da fase 4: tipos e defaults', () => {
+  const schema = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../../../../cli/schema/config.schema.json', import.meta.url)), 'utf8'));
+  assert.deepEqual(schema.properties.dossier.properties.versioned, { type: 'boolean', default: false });
+  assert.deepEqual(schema.properties.sessionBrief.properties.enabled, { type: 'boolean', default: true });
+  assert.deepEqual(schema.properties.sessionBrief.properties.compactDossierMaxLines, { type: 'integer', minimum: 1, default: 120 });
+});
