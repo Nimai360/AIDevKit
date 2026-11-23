@@ -154,7 +154,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `muitos arquivos`: 25 `.docx` → `message` lista no máximo 5 caminhos e contém `(+20)`
   - **VALIDATE**: `node --test cli/test/init/docs-offer.test.mjs`
 
-- [ ] T010 [P] Higiene de MCP por projeto + plugin opt-in no projeto
+- [x] T010 [P] Higiene de MCP por projeto + plugin opt-in no projeto
   - **MODELO**: Sonnet (médio)
   - **FILES**: criar `cli/src/init/project-settings.mjs`, `cli/test/init/project-settings.test.mjs`
   - **Contrato** (usa `readJsonPreserving`/`writeJsonPreserving` de `cli/src/lib/fsx.mjs`; antes, `find_symbol` por helper equivalente da Fase 4 e reutilizá-lo se existir): `applyMcpHygiene({ root, deny, dryRun }) -> { id:'mcp-hygiene', status:'changed'|'unchanged'|'failed'|'dry-run', message, files }` grava `<root>/.claude/settings.json` → `deniedMcpServers: [{serverName}]` (acrescenta os ausentes, nunca remove nem reordena os existentes, dedupe por `serverName`); `enableProjectPlugin({ root, pluginId, dryRun }) -> { status }` grava `enabledPlugins[pluginId]=true`. JSON inválido → `failed` e arquivo intocado. `deny` vazio e sem arquivo → `unchanged` sem criar nada.
