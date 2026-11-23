@@ -150,7 +150,7 @@ Referência a decisões: `research.md` D1-D13; contratos em `contracts/`.
 
 ## Fase F — Dívida da Fase 1 (ledger "deferred to Phase 2")
 
-- [ ] T016 [P] Uninstall/backup: symlink aninhado, rerun sem backup, restore parcial
+- [x] T016 [P] Uninstall/backup: symlink aninhado, rerun sem backup, restore parcial
   - **FILES**: editar `cli/src/install/backup.mjs`, `cli/src/uninstall.mjs`, `cli/test/install/backup.test.mjs`, `cli/test/install/e2e.test.mjs` (só testes de uninstall novos; se ficar grande, criar `cli/test/install/uninstall-rerun.test.mjs`)
   - **DO_NOT_CHANGE**: formato de `manifest.json` do backup e de `install-state.json`; ordem validação→snapshot→mutação do `restoreBackup`; retorno `{dir, restored, failed, preRestoreDir, corrupt}`; o backup do item de topo que é symlink continua copiado pelo conteúdo do alvo; byte-idêntico do `settings.json` após uninstall
   - **ACCEPT** (cada um escrito como teste que falha ANTES do fix):

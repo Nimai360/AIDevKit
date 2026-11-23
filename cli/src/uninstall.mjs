@@ -25,9 +25,15 @@ export function main(argv, ioIn) {
       const root = path.join(home, '.claude', 'backups');
       const state = readState(home);
 
+      // Restore já concluído num uninstall anterior que parou nos passos do claude: não refaz
+      // nem exige o backup (o usuário pode tê-lo apagado).
+      const skipRestore = Boolean(state?.restored) && !flags.backup;
+
       // Decide o backup ANTES de tocar em qualquer coisa.
       let target;
-      if (flags.backup) {
+      if (skipRestore) {
+        target = null;
+      } else if (flags.backup) {
         if (!isUnder(root, flags.backup)) throw new UsageError(`--backup deve estar dentro de ${root}`);
         target = path.resolve(flags.backup);
         if (!fs.existsSync(path.join(target, 'manifest.json'))) throw new AbortError(`backup inválido: ${target}`);
@@ -55,9 +61,8 @@ export function main(argv, ioIn) {
       for (const id of state?.retired ?? []) await cli('retired', 'plugin-enable', id, ['plugin', 'enable', id]);
       const cliPending = Object.values(pending).reduce((n, a) => n + a.length, 0);
 
-      // Restore já concluído num uninstall anterior que parou nos passos do claude: não refaz.
       let res = null;
-      if (state?.restored && !flags.backup) {
+      if (skipRestore) {
         res = { dir: state.restored.dir, failed: [] };
         rep.ok('restore', res.dir, `já feito em ${state.restored.at}; pulado`);
       } else {
@@ -77,7 +82,8 @@ export function main(argv, ioIn) {
         rep.ok('state', 'install-state.json, sync-state.json', 'removidos');
       } else {
         if (state) {
-          const restored = restoreDone ? state.restored ?? { dir: res.dir, at: io.now().toISOString() } : undefined;
+          // Restore que falhou agora não apaga o registro de um restore anterior bem-sucedido.
+          const restored = restoreDone ? state.restored ?? { dir: res.dir, at: io.now().toISOString() } : state.restored;
           writeState(home, { ...state, ...pending, restored });
         }
         const why = [restoreDone ? null : 'restore incompleto', cliPending ? `${cliPending} passo(s) do claude pendente(s)` : null];

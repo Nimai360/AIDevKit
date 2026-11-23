@@ -18,13 +18,16 @@ function sortKey(name) {
 }
 const cmpKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]);
 
+// Links aninhados são copiados como links, com o alvo literal (sem resolver nem seguir: ciclo não dá ELOOP).
+const CP = { recursive: true, verbatimSymlinks: true };
+
 function moveDir(src, dst) {
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   try {
     fs.renameSync(src, dst);
   } catch (e) {
     if (e.code !== 'EXDEV') throw e;
-    fs.cpSync(src, dst, { recursive: true });
+    fs.cpSync(src, dst, CP);
     fs.rmSync(src, { recursive: true, force: true });
   }
 }
@@ -52,8 +55,9 @@ function snapshot(home, dir, now, cjData) {
   for (const rel of ITEMS) {
     const src = path.join(claude, rel);
     if (fs.existsSync(src)) {
-      // dereference: item que é symlink entra no backup pelo conteúdo, não pelo link.
-      fs.cpSync(src, path.join(dir, 'files', rel), { recursive: true, dereference: true });
+      // Item de topo que é symlink entra no backup pelo conteúdo do alvo; links aninhados ficam links.
+      const real = fs.lstatSync(src).isSymbolicLink() ? fs.realpathSync.native(src) : src;
+      fs.cpSync(real, path.join(dir, 'files', rel), CP);
       manifest.existed.push(rel);
     } else {
       manifest.missing.push(rel);
@@ -197,7 +201,9 @@ export function restoreBackup(home, dir) {
     const item = `skills/${s}`;
     const dst = path.join(claude, 'skills', s);
     try {
-      if (!fs.existsSync(src)) {
+      if (!fs.existsSync(src) && fs.existsSync(dst)) {
+        restored.push(item); // já movida de volta por um restore anterior
+      } else if (!fs.existsSync(src)) {
         failed.push({ item, reason: `origem ${src} não existe; nada restaurado` });
       } else if (fs.existsSync(dst)) {
         failed.push({ item, reason: `${dst} já existe e não foi sobrescrito; o backup permanece em ${src}` });
@@ -226,11 +232,11 @@ function restoreItem(src, dst) {
   if (fs.statSync(src).isDirectory()) {
     if (tst?.isDirectory() && target !== dst) {
       for (const e of fs.readdirSync(target)) fs.rmSync(path.join(target, e), { recursive: true, force: true });
-      fs.cpSync(src, target, { recursive: true });
+      fs.cpSync(src, target, CP);
       return;
     }
     fs.rmSync(dst, { recursive: true, force: true });
-    fs.cpSync(src, dst, { recursive: true });
+    fs.cpSync(src, dst, CP);
     return;
   }
   if (!target || tst?.isDirectory()) {
