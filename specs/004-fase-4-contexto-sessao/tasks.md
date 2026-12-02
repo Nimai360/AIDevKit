@@ -256,7 +256,7 @@
     - `stacks []` → nenhum Outcome de erro, zero chamadas; plugin sem `enableWhen` (`deviakit-db`) nunca tocado; stack `ts` só → só `deviakit-ts`.
   - **VALIDATE**: `node --test cli/test/init/step-plugins.test.mjs`
 
-- [ ] T011 [P] Passo `serena`
+- [x] T011 [P] Passo `serena`
   - Ler: `research.md` D2. Depende de T009.
   - **FILES**: `cli/src/init/steps/serena.mjs`, `cli/test/init/step-serena.test.mjs`
   - `id='serena'`, `order=30`. Fluxo: `serena start-mcp-server --help` (read-only) deve conter `--project-from-cwd`;
