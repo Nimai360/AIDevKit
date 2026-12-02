@@ -34,7 +34,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `coverage gravada cobre a verdade`: para cada par (arquivo→testes) da `truth.json` há um arquivo de cobertura do teste que cita o arquivo (xml: `filename` termina com o path; json: chave termina com o path)
   - **VALIDATE**: `node --test cli/test/testmap/fixtures.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T003 Leitura, validação e índice invertido do testmap
+- [x] T003 Leitura, validação e índice invertido do testmap
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/testmap.mjs`, `plugins/deviakit-core/hooks/lib/testmap.test.mjs`
   - **Exporta**: `validateTestmap(doc) -> {ok, errors[]}`; `loadTestmap({root}) -> {testmap|null, warnings[]}` (lê `.deviakit/testmap.json`; nunca lança); `indexTestmap(testmap) -> {byTestId, byCoveredFile: Map<file,TestEntry[]>, byTestFile: Map<file,TestEntry>, projectsById}`; `ageDays(testmap, now)`.
   - **DO_NOT_CHANGE**: `contracts/testmap.schema.json` (fonte do formato); `paths.mjs`
