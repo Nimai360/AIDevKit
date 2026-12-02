@@ -314,7 +314,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `spec-driven: acréscimos`: contém `assumptions-first`, `impact-analysis`, `dossier` e a expressão `antes da implementação`
   - **VALIDATE**: `node --test cli/test/skills-fase6.test.mjs`
 
-- [ ] T021 [P] Receitas ast-grep verificadas na skill `code-navigation` (a skill é da Fase 2 T005)
+- [x] T021 [P] Receitas ast-grep verificadas na skill `code-navigation` (a skill é da Fase 2 T005)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T019 (helper) e Fase 2 T005 (cria `code-navigation/SKILL.md`)
   - **FILES**: criar `plugins/deviakit-core/skills/code-navigation/recipes.json`, `cli/test/fixtures/code-navigation/acme.ts`, `cli/test/fixtures/code-navigation/Acme.cs`; editar `plugins/deviakit-core/skills/code-navigation/SKILL.md` (só **acrescentar** a seção `## Receitas ast-grep` ao fim: lista de `id`s com link para `recipes.json`, a regra "CLI antes de MCP" e a pegadinha `npx -y -p @ast-grep/cli@0.51.3 ast-grep` de D2), `cli/test/skills-fase6.test.mjs` (acrescentar casos)
