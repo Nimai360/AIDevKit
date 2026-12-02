@@ -11,7 +11,7 @@ const kitRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 test('manifest real carrega', () => {
   const m = loadManifest(kitRoot);
   assert.equal(m.prereqs.claudeCode, '>=2.1.278');
-  assert.deepEqual(m.tools.map((t) => t.name), ['rtk', 'uv', 'serena', 'graphify', 'codex', 'ccusage', 'specify']);
+  assert.deepEqual(m.tools.map((t) => t.name).slice(0, 9), ['rtk', 'uv', 'serena', 'graphify', 'codex', 'ccusage', 'specify', 'markitdown', 'ast-grep']);
   assert.equal(m.tools.find((t) => t.name === 'codex').optional, true);
   assert.equal(m.legacyHooks.length, 5);
   assert.equal(m.skillsMigrated.length, 4);
@@ -23,6 +23,31 @@ test('specify fixado na 1.4.3 e opcional', () => {
   assert.equal(t.optional, true);
   assert.equal(t.check, 'specify --version');
   assert.ok(t.install.any.includes('specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3'));
+});
+
+test('ferramentas da fase 6 fixadas', () => {
+  const m = loadManifest(kitRoot);
+  const md = m.tools.find((x) => x.name === 'markitdown');
+  const ag = m.tools.find((x) => x.name === 'ast-grep');
+  assert.equal(md.pin, '0.1.9');
+  assert.equal(ag.pin, '0.51.3');
+  assert.equal(md.optional, true);
+  assert.equal(ag.optional, true);
+  assert.deepEqual(md.install.any, 'uv tool install "markitdown[docx,pdf,pptx,xlsx]==0.1.9"');
+  assert.deepEqual(ag.install.any, 'npm i -g @ast-grep/cli@0.51.3');
+  assert.equal(md.check, 'markitdown --version');
+  assert.equal(ag.check, 'ast-grep --version');
+});
+
+test('envVars da fase 6', () => {
+  const m = loadManifest(kitRoot);
+  const c7 = m.envVars.find((e) => e.name === 'CONTEXT7_API_KEY');
+  const db = m.envVars.find((e) => e.name === 'DEVIAKIT_DB_DSN');
+  assert.equal(c7.required, false);
+  assert.equal(c7.usedBy, 'context7');
+  assert.equal(db.required, false);
+  assert.equal(db.onlyWhenPlugin, 'deviakit-db@deviakit');
+  for (const e of m.envVars) assert.ok(!('value' in e), e.name);
 });
 
 test('retire ∩ plugins = vazio', () => {

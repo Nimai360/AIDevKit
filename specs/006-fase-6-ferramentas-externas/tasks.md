@@ -16,7 +16,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 1: Fundações
 
-- [ ] T001 [P] Manifest: `markitdown`, `ast-grep` e envVars (o `specify` é da Fase 2 T014: só consumir)
+- [x] T001 [P] Manifest: `markitdown`, `ast-grep` e envVars (o `specify` é da Fase 2 T014: só consumir)
   - **MODELO**: Haiku (baixo)
   - **Depende de**: Fase 2 T014 (acrescenta `specify` 1.4.3 ao fim de `tools`). Se ainda não aplicada, acrescentar `markitdown` e `ast-grep` ao fim e a Fase 2 mescla; **não** criar a entrada `specify`.
   - **FILES**: editar `deviakit.manifest.json` (só acrescentar ao fim de `tools` `markitdown` e `ast-grep`, e ao fim de `envVars` as 2 variáveis, como em `data-model.md`), `cli/test/manifest.test.mjs` (acrescentar casos; a lista de nomes passa a conter, nesta ordem, `..., 'ccusage','specify','markitdown','ast-grep'` (a Fase 7 T001 acrescenta `dotnet-coverage` ao fim)), `cli/test/doctor.test.mjs` (só acrescentar `markitdown: '0.1.9', 'ast-grep': '0.51.3'` à constante `TOOLS`)

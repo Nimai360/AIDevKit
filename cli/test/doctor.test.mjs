@@ -13,7 +13,7 @@ import { loadManifest } from '../src/lib/manifest.mjs';
 const KIT = fileURLToPath(new URL('../../', import.meta.url));
 const CORE_DIR = path.join(KIT, 'plugins', 'deviakit-core');
 const SECRET = 'sk-acme-secret-value-123';
-const TOOLS = toolPins({ include: ['codex', 'specify'] });
+const TOOLS = toolPins({ include: ['codex', 'specify', 'markitdown', 'ast-grep'] });
 const manifest = loadManifest(KIT);
 const SILENT = "process.stdin.on('data', () => {}); setInterval(() => {}, 1000);\n";
 
