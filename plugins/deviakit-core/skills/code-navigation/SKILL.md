@@ -27,12 +27,12 @@ caro e em silêncio. A Serena devolve o símbolo com localização.
 
 | Pergunta | Ferramenta |
 |---|---|
-| onde está X | Serena `find_symbol` |
-| quem chama / referencia X | Serena `find_referencing_symbols` |
-| interface para implementação | Serena `find_implementations` |
-| como A chega até B | `graphify path "A" "B"` |
-| visão ampla de arquitetura | `graphify-out/GRAPH_REPORT.md` |
+| onde está X; quem chama / referencia X; interface para implementação | Serena `find_symbol`, `find_referencing_symbols`, `find_implementations` |
+| como A chega até B; visão ampla de arquitetura | `graphify path "A" "B"`; `graphify-out/GRAPH_REPORT.md` |
+| como A chega em B atravessando HTTP/fila/DI | `deviakit flow <origem> <destino>` (exige `deviakit index`; `/dk-flow`) |
 | varredura ampla em muitos arquivos | subagente Explore |
+
+Com o índice (`deviakit index`), `deviakit route|impl|impact` respondem rota, implementação e impacto. DI com 0 ou várias implementações segue sendo Serena `find_implementations`.
 
 - `graphify path` devolve a cadeia com `[EXTRACTED]` (explícito no código) ou `[INFERRED]`
   (deduzido). Uma chamada responde o que várias de `find_referencing_symbols` responderiam.

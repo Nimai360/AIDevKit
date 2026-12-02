@@ -274,3 +274,9 @@ Análise cruzada das Fases 3–7 (Fase 2 fixa; ordem 3 → 4 → 5 → 6 → 7).
 - **`hooks.json`, marketplace**: testes por inclusão (a Fase 6 acrescenta `deviakit-db`; Fases 2–4 acrescentam hooks).
 - **`tests-for` reservado**: a Fase 7 T012 remove o caso de `acceptance.test.mjs` junto com a entrada de `RESERVED`.
 - **Skill S3 e comandos**: higiene via `cli/test/helpers/privacy.mjs` (Fase 3 T015), pois `skills.test.mjs` não cobre S3.
+
+## Ruling T033 (orquestrador)
+
+A tabela de roteamento tem UMA LINHA POR FERRAMENTA (spec de design §6.1): Serena, `graphify path`, `deviakit flow`, Explore. As linhas por pergunta
+foram fundidas sem perder regra (âncoras do `claude-md-migration` intactas). A Fase 6 T026 acrescenta ast-grep e Context7 no mesmo formato (total 6).
+Substitui o ACCEPT de contagem original de T033.

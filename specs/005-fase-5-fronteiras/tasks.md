@@ -420,7 +420,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ---
 
-- [ ] T033 [P] [US4] Roteamento: linha `deviakit flow` na skill `code-navigation` e no CLAUDE.md do kit
+- [x] T033 [P] [US4] Roteamento: linha `deviakit flow` na skill `code-navigation` e no CLAUDE.md do kit
   - **Depende de**: T023 (o comando existe); Fase 2 T005 (cria a skill) e T013 (cria `home/CLAUDE.md` com a tabela `Pergunta | Ferramenta`)
   - **FILES**: editar `plugins/deviakit-core/skills/code-navigation/SKILL.md` (**só** +1 linha na tabela de roteamento e 1 parágrafo curto abaixo dela), `home/CLAUDE.md` (**só** +1 linha na tabela de roteamento), criar `cli/test/routing-fase5.test.mjs`
   - **Linha** (mesma redação nos dois): ``| como A chega em B atravessando HTTP/fila/DI | `deviakit flow <origem> <destino>` (exige `deviakit index`; `/dk-flow`) |``. Parágrafo na skill: `deviakit route|impl|impact` e que DI com 0 ou várias implementações segue sendo Serena `find_implementations`.

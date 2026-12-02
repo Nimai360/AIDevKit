@@ -35,11 +35,9 @@
 
 | Pergunta | Ferramenta |
 |---|---|
-| onde está X | Serena `find_symbol` |
-| quem chama / referencia X | Serena `find_referencing_symbols` |
-| interface para implementação | Serena `find_implementations` |
-| como A chega até B | `graphify path "A" "B"` |
-| arquitetura | `graphify-out/GRAPH_REPORT.md` |
+| onde está X; quem chama / referencia X; interface para implementação | Serena `find_symbol`, `find_referencing_symbols`, `find_implementations` |
+| como A chega até B; arquitetura | `graphify path "A" "B"`; `graphify-out/GRAPH_REPORT.md` |
+| como A chega em B atravessando HTTP/fila/DI | `deviakit flow <origem> <destino>` (exige `deviakit index`; `/dk-flow`) |
 | varredura ampla | subagente Explore |
 
 Depois de mudar código: `graphify update .`.
