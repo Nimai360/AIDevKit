@@ -334,7 +334,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 7: User Story 5 — H8 impact-brief (P2)
 
-- [ ] T024 [US5] Hook H8 `impact-brief`
+- [x] T024 [US5] Hook H8 `impact-brief`
   - **Depende de**: T006, T022; Fase 3 T002 (`validSessionId`, `kitHome(...)/state`)
   - **FILES**: criar `plugins/deviakit-core/hooks/impact-brief.mjs`, `plugins/deviakit-core/hooks/impact-brief.test.mjs`, `plugins/deviakit-core/hooks/fixtures/impact-brief/{edit-services.json, edit-other.json, invalid.txt}`; editar `plugins/deviakit-core/hooks/hooks.json` (**só** +1 entrada, contracts/h8-hook.md), `cli/test/plugin-manifest.test.mjs` (**só** acrescentar `'Edit|MultiEdit': node('impact-brief')` ao mapa esperado)
   - **DO_NOT_CHANGE**: `runtime.mjs` (`runHook` e o protocolo de saída); entradas existentes de `hooks.json` (inclusão: Fases 2–4 já acrescentaram H12, H9/H10/H11, H6/H7); arquivos `<sid>.changed` e `<sid>.verify.json` (Fase 3)
