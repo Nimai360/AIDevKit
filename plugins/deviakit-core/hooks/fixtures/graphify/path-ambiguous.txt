@@ -1,0 +1,2 @@
+No directed path found between 'A' and 'B'. Re-run with --undirected to search ignoring edge direction.
+warning: source match was ambiguous (top score 12239, runner-up 12239)

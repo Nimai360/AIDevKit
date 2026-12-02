@@ -58,7 +58,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `enums do schema = enums do código`: `boundaries.schema.json` → enum de `nodes.items.properties.kind` deepEqual `NODE_KINDS`; idem arestas e confidence
   - **VALIDATE**: `node --test cli/test/index/schema.test.mjs`
 
-- [ ] T005 [P] Lib graphify: execução + parsers de `path`/`affected`
+- [x] T005 [P] Lib graphify: execução + parsers de `path`/`affected`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/graphify.mjs`, `plugins/deviakit-core/hooks/lib/graphify.test.mjs`, `plugins/deviakit-core/hooks/fixtures/graphify/{path-ok.txt, path-none.txt, path-ambiguous.txt, affected-ok.txt, affected-nomatch.txt}` (conteúdo = blocos de research D3, byte a byte)
   - **Exporta**: `parsePath(text) → { status: 'ok'|'no-path'|'no-match'|'unknown', hops: [{from,to,relation,context,confidence}], warnings[] }`; `parseAffected(text) → { status: 'ok'|'none'|'no-match'|'unknown', target, relations[], depth, nodes: [{label,relation,file,line}] }`; `graphifyPath({ from, to, graph, run, timeoutMs })`, `graphifyAffected({ label, graph, depth, run, timeoutMs })`; `defaultRun(cmd, args, { timeoutMs })` (execFile, sem shell; comando = `process.env.DEVIAKIT_GRAPHIFY || 'graphify'`; ENOENT → `{ notFound: true }`); `graphifyVersion(run)`
   - **DO_NOT_CHANGE**: `runtime.mjs`, `config.mjs`, `paths.mjs`

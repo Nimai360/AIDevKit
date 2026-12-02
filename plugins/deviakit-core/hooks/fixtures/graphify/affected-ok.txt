@@ -1,0 +1,5 @@
+Affected nodes for .Post()
+Relations: calls, indirect_call, references, ...
+Depth: 2
+- POST /api/receive [calls] -
+- sendReceive() [calls] src/client.ts:L1
