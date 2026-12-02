@@ -405,7 +405,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **ACCEPT**: o teste `manifest: graphify fixado` da Fase 3 T021 passa; `graphify-contract.test.mjs` (T011) passa na máquina
   - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/index/graphify-contract.test.mjs`
 
-- [ ] T030 [US6] Rodada completa de validação da fase
+- [x] T030 [US6] Rodada completa de validação da fase
   - **Depende de**: T001–T029 e T033
   - **FILES**: nenhum novo (só correções pontuais dentro dos FILES das tarefas de origem)
   - **ACCEPT**: `npm test` verde na raiz (com skips justificados listados no relatório); `dotnet build adapters/dotnet/src/Deviakit.Boundaries.Dotnet -c Release` sai 0; `git diff --stat` só toca arquivos listados nas tarefas; `graphify-out/` não aparece no diff

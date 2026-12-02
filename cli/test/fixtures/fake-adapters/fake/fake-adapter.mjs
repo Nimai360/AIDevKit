@@ -6,6 +6,8 @@ import path from 'node:path';
 const arg = (k) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? process.argv[i + 1] : undefined; };
 const root = arg('root');
 const out = arg('out');
+// `node --test` sem argumentos carrega todo .mjs sob test/: sem --out não é uma execução de adapter.
+if (!out) process.exit(0);
 const config = JSON.parse(fs.readFileSync(arg('config'), 'utf8'));
 if (process.env.FAKE_EXIT) {
   process.stderr.write('aviso: rode fake restore em projeto.fake\n');
