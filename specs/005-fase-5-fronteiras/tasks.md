@@ -411,7 +411,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **ACCEPT**: `npm test` verde na raiz (com skips justificados listados no relatório); `dotnet build adapters/dotnet/src/Deviakit.Boundaries.Dotnet -c Release` sai 0; `git diff --stat` só toca arquivos listados nas tarefas; `graphify-out/` não aparece no diff
   - **VALIDATE**: `npm ci --prefix adapters/ts && npm test`
 
-- [ ] T031 Atualizar a spec de design com as decisões da fase
+- [x] T031 Atualizar a spec de design com as decisões da fase
   - **Depende de**: T030
   - **FILES**: editar `docs/specs/2026-11-17-deviakit-design.md` (**só** §7.1 linha H8, §7.4 fontes, §8.1 integração/ADR itens 2–5, §9 `impactBrief.mode`/`messagePatterns`/`index`, §13 Q2 → resolvido com fonte e data; itens de research "Mudanças na spec de design")
   - **DO_NOT_CHANGE**: seções de outras fases

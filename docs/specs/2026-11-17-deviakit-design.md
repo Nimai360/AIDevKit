@@ -299,7 +299,7 @@ Regras comuns a todos os hooks:
 | **H5** guard-throwaway | PreToolUse `Write` | Migrado (portado de .sh para .mjs). Script descartável fora do scratchpad → nega e sugere teste | Sim |
 | **H6** session-brief | SessionStart `startup\|resume\|clear\|compact` | Injeta ≤ 40 linhas: branch, `git status --short` resumido, `git diff --stat` (top 10), dossiê ativo (§7.3 S2: objetivo, próximos passos, pendências), idade do grafo vs HEAD, lições recentes do projeto (top 3 de `.deviakit/lessons.md`). Em `compact`: reinjeta o dossiê ativo | Não |
 | **H7** graph-refresh | PostToolUse `Edit\|Write\|MultiEdit` | Marca "sujo" em `.deviakit/state/graph-dirty`. Não roda graphify a cada edição | Não |
-| **H8** impact-brief | PreToolUse `Edit\|MultiEdit` (1ª edição por arquivo na sessão) | Monta resumo de impacto do arquivo (§7.4) e entrega à IA **antes** da edição. Mecanismo preferido: `additionalContext` no PreToolUse (**verificar suporte**). Fallback: `deny` na 1ª tentativa com o resumo no motivo; a 2ª tentativa passa. Estado por sessão em `~/.claude/deviakit/state/<session_id>.json` | Só no fallback, 1× por arquivo |
+| **H8** impact-brief | PreToolUse `Edit\|MultiEdit` (1ª edição por arquivo na sessão) | Monta resumo de impacto do arquivo (§7.4) e entrega à IA **antes** da edição. Modo padrão `denyOnce` (Q2 resolvido): `deny` na 1ª tentativa com o resumo no motivo; a 2ª passa. `additionalContext` existe no PreToolUse, mas chega ao modelo junto do resultado da ferramenta, isto é, depois da edição; fica como `impactBrief.mode = "additionalContext"`. Só nega quando há impacto (chamadores ≥ `minCallers` ou aresta de fronteira no arquivo). Estado por sessão em `state/<session_id>.impact.json` (`validSessionId` da Fase 3) | Sim, 1× por arquivo (`denyOnce`) |
 | **H9** change-tracker | PostToolUse `Edit\|Write\|MultiEdit` | Acrescenta o arquivo a `state/<session_id>.changed` (usado por H10 e H11). Só acrescenta, nunca trunca: H10 guarda o cursor de verificadas em `<session_id>.verify.json`. `session_id` fora de `^[A-Za-z0-9_-]{1,128}$` → nada é gravado (fail-open, log) | Não |
 | **H10** verify-gate | Stop | Se há arquivos alterados desde a última verificação: roda o **verificador do stack** (§8.2: typecheck + testes afetados), com orçamento `verifyGate.timeoutSec` (default 180 s, teto 570 s; `hooks.json` declara `timeout: 600` e o hook tem watchdog próprio de 590 s). Falha → `decision: block` com saída resumida (≤ 30 linhas, só erros); a IA corrige no mesmo turno. **Rodada**: o payload do Stop traz `stop_hook_active`; `!== true` inicia cadeia nova (rodada 0), cada falha incrementa, `round <= maxRounds` (2) bloqueia, acima disso libera com aviso (`systemMessage`) e as alterações seguem pendentes para o próximo turno; sem o campo, o contador persistido decide. Estouro de tempo → mata a árvore de processos, libera com aviso, não conta rodada. Cada execução com efeito grava em `hooks.log` `outcome` (`pass\|fail\|giveup\|timeout`) e `round`. Graph dirty → roda `graphify update .` em background (independe de `verifyGate.enabled`) | Sim (limitado) |
 | **H11** lesson-nudge | UserPromptSubmit | Heurística: prompt com sinal de correção ("não é isso", "errado", "de novo", "you broke", lista configurável pt/en) **após** a IA ter editado algo → injeta 1 linha: "Correção detectada: ao terminar, aplicar skill `lesson-loop`". Substring sem diferenciar maiúsculas; prompt que começa com `/` é ignorado. A linha `decision: 'context'` no `hooks.log` é o contador de retrabalho (§7.6) | Não |
@@ -453,15 +453,15 @@ Serena responde "onde" e "quem referencia" dentro de uma linguagem. Graphify res
 
 | Adapter | Tecnologia | Extrai |
 |---|---|---|
-| `adapters/dotnet` | Ferramenta .NET com Roslyn (`Microsoft.CodeAnalysis.Workspaces.MSBuild`), saída JSON | `services.Add{Singleton,Scoped,Transient}<I,T>()`, `AddHostedService`, `TryAdd*`; atributos `[Route]/[Http*]` + minimal APIs `Map{Get,Post,...}`; publish/consume (MassTransit, `Channel<T>`, portas próprias do projeto via **padrões configuráveis** em `.deviakit/config.json`); `IOptions<T>` + `GetSection("...")` |
-| `adapters/ts` | Node + ts-morph | `fetch/axios/ky/$http` com URL literal ou template (normalização `/api/x/${id}` → `/api/x/{id}`); clientes gerados (OpenAPI) por padrão de import |
+| `adapters/dotnet` | Ferramenta .NET com Roslyn 5.6.0 (`Microsoft.CodeAnalysis.Workspaces.MSBuild`), saída JSON | `services.Add{Singleton,Scoped,Transient}<I,T>()`, `AddHostedService`, `TryAdd*`; atributos `[Route]/[Http*]` + minimal APIs `Map{Get,Post,...}`; publish/consume (MassTransit, `Channel<T>`, portas próprias do projeto via **padrões configuráveis** em `.deviakit/config.json`); `IOptions<T>` + `GetSection("...")` |
+| `adapters/ts` | Node + ts-morph 28.0.0 | `fetch/axios/ky/$http` com URL literal ou template (normalização `/api/x/${id}` → `/api/x/{id}`); clientes gerados (OpenAPI) por padrão de import |
 | futuros | python (ast), go | — |
 
-**Contrato do adapter:** executável que recebe `--root <dir> --config <json>` e escreve `boundaries.<lang>.json` no esquema acima. O núcleo faz o merge, une rotas server↔client e valida o esquema. Novo stack = novo adapter, sem mudar o núcleo.
+**Contrato do adapter:** cada `adapters/<lang>/adapter.json` declara `lang`, `detect`, `inputs`, `exclude` e o comando; a lógica de H8 e `deviakit impact` fica em `plugins/deviakit-core/hooks/lib/` (lib compartilhada com o CLI). Executável que recebe `--root <dir> --config <json>` e escreve `boundaries.<lang>.json` no esquema acima. O núcleo faz o merge, une rotas server↔client e valida o esquema. Novo stack = novo adapter, sem mudar o núcleo.
 
 **Pasta sincronizada (Drive/OneDrive):** se o projeto estiver num caminho de `guards.syncedPaths`, o adapter .NET compila com `--artifacts-path` no temp.
 
-#### Integração com Graphify (Q3, verificado em 2026-11-17 com graphifyy 0.9.63)
+#### Integração com Graphify (Q3, verificado em 2026-11-17 com graphifyy 0.9.63; contrato da Fase 5 fixado em 0.9.65, `path`/`affected` sem `--json`)
 
 **O que foi testado** (grafo real de 9.332 nós / 18.446 arestas, formato networkx node-link: `nodes`, `links`, `hyperedges`, `built_at_commit`):
 
@@ -558,14 +558,14 @@ Precedência: `.deviakit/config.json` (projeto) > `~/.claude/deviakit/config.jso
     "binaryExtensions": [".bin", ".docx", ".xlsx", ".pdf", ".zip", ".exe", ".dll"],
     "syncedPaths": []   // default vazio no repo público; cada máquina define o seu no config global local
   },
-  "impactBrief": { "enabled": true, "mode": "additionalContext|denyOnce", "minCallers": 1 },
+  "impactBrief": { "enabled": true, "mode": "denyOnce|additionalContext", "minCallers": 1 },   // default "denyOnce" (Q2)
   "verifyGate": { "enabled": true, "timeoutSec": 180, "maxRounds": 2,
     "commands": {}   // { "<stack>": { "typecheck": [argv] | null, "tests": [argv] | null } }; {project} {files} {artifacts}; null desliga o passo
   },
   "lessonNudge": { "enabled": true, "correctionPatterns": ["não é isso", "errado", "de novo", "não funcionou", "wrong", "broke"] },
   "sessionBrief": { "maxLines": 40 },
   "boundaries": {
-    "dotnet": { "messagePatterns": [{ "publish": "IReceivedFileSink.Notify*", "topicFrom": "typeName" }] },
+    "dotnet": { "messagePatterns": [{ "publish": "IReceivedFileSink.Notify*", "topicFrom": "typeName" }] },   // default messagePatterns: []; campo `consume` opcional; topicFrom ∈ typeName|typeArg|firstArgLiteral
     "ts": { "httpClients": ["fetch", "axios", "api.*"] }
   }
 }
@@ -648,7 +648,7 @@ Cada fase termina com `deviakit metrics` comparado ao baseline. Componente sem g
 | # | Questão | Fase |
 |---|---|---|
 | Q1 | ~~Plugins aceitam `output-styles/`?~~ **Resolvido (Fase 2, D1):** aceitam (doc "Output styles"), mas o `terse` fica em `home/output-styles/terse.md`: o nome de referência de estilo de plugin não é documentado, `force-for-plugin` sobrepõe a escolha do usuário e o instalador/backup já cobrem `home/`. Fonte: `specs/002-fase-2-claude-md-estilo-statusline/research.md` | 2 |
-| Q2 | PreToolUse aceita `additionalContext`? (define o modo do H8) | 5 |
+| Q2 | ~~PreToolUse aceita `additionalContext`?~~ **Resolvido (2026-11-23, `code.claude.com/docs/en/hooks`):** aceita, mas o contexto chega junto do resultado da ferramenta, depois da edição aplicada; só o `deny` entrega o resumo antes. Default do H8 = `denyOnce`; `additionalContext` continua selecionável | 5 |
 | Q3 | ~~Graphify aceita arestas externas?~~ **Resolvido:** injeção numa cópia do graph.json com relations conhecidas; `merge-graphs` não serve (§8.1) | 5 |
 | Q4 | Mecanismo suportado para desligar MCP por projeto | 6 |
 | Q5 | ~~CLI vs escrita de `enabledPlugins`~~ **Resolvido (2026-11-17, Claude Code 2.1.278):** usar o CLI. Existem `claude plugin marketplace add <path\|owner/repo> --scope user`, `marketplace list --json`, `marketplace update`, `marketplace remove`, `claude plugin install <id> --scope user --json`, `list --json` (campos `id, version, scope, enabled, installPath`), `enable`, `disable`, `uninstall`, `update`, `validate <path>`. O CLI grava `enabledPlugins`/`extraKnownMarketplaces` e `~/.claude/plugins/{installed_plugins,known_marketplaces}.json`; escrever só `settings.json` deixaria esses dois dessincronizados. Não passar `-y` por padrão (aceita comando declarado pelo marketplace sem mostrar) | 1 |
