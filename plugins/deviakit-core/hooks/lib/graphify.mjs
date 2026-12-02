@@ -20,7 +20,7 @@ export function defaultRun(cmd, args = [], { timeoutMs = 10000 } = {}) {
 }
 
 const lines = (text) => String(text ?? '').replace(/\r\n/g, '\n').split('\n');
-const HOP_SEP = / --([^\s\[]+?)(?: \[([A-Z_]+)\])?--> /g;
+const HOP_SEP = / --([^\s\[]+?)(?: \[([A-Z_/]+)\])?--> /g;
 
 // "A --calls [INFERRED]--> B --calls/dispatches_to [INFERRED]--> C" → hops.
 function parseChain(line) {
@@ -37,7 +37,8 @@ function parseChain(line) {
   const labels = [...parts.map((p) => p.label), line.slice(last)].map((s) => s.trim());
   parts.forEach((p, i) => {
     const [relation, context = null] = p.rel.split('/');
-    hops.push({ from: labels[i], to: labels[i + 1], relation, context, confidence: p.conf });
+    // "[EXTRACTED/INFERRED]" (aresta colapsada, research D5) → 1ª confiança.
+    hops.push({ from: labels[i], to: labels[i + 1], relation, context, confidence: p.conf ? p.conf.split('/')[0] : null });
   });
   return hops;
 }

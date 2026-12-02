@@ -145,7 +145,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `determinístico`: duas chamadas → `JSON.stringify` igual
   - **VALIDATE**: `node --test cli/test/index/graph-merge.test.mjs`
 
-- [ ] T011 [US1] Teste de contrato com o graphify real + saídas gravadas
+- [x] T011 [US1] Teste de contrato com o graphify real + saídas gravadas
   - **Depende de**: T005, T010
   - **FILES**: criar `cli/test/index/graphify-contract.test.mjs`, `cli/test/fixtures/fronteiras/graphify/{path-client-handler.txt, affected-post.txt, path-post-handler.txt, affected-processfile.txt}` (saídas reais de 0.9.65 sobre o mesclado da fixture, gravadas por quem implementa)
   - **DO_NOT_CHANGE**: `cli/test/fixtures/fronteiras/graph.json`

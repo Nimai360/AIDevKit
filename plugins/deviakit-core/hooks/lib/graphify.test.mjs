@@ -26,6 +26,10 @@ test('parsePath relation/context', () => {
   assert.equal(r.status, 'ok');
   assert.equal(r.hops[0].relation, 'calls');
   assert.equal(r.hops[0].context, 'dispatches_to');
+  const c = parsePath('Shortest path (2 hops):\n  A --calls/dispatches_to [EXTRACTED/INFERRED]--> B --calls [EXTRACTED]--> C\n');
+  assert.equal(c.hops.length, 2);
+  assert.equal(c.hops[0].confidence, 'EXTRACTED');
+  assert.equal(c.hops[1].from, 'B');
 });
 
 test('parsePath sem caminho e ambíguo', () => {
