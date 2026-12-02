@@ -67,7 +67,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 2: Seleção e comandos
 
-- [ ] T006 `selectTests` puro (regra D6)
+- [x] T006 `selectTests` puro (regra D6)
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/test-selection.mjs`, `plugins/deviakit-core/hooks/lib/test-selection.test.mjs`
   - **Exporta**: `selectTests({root, changedFiles, config, testmap, artifactsDir = artifactsDirFor(root), readText?, readdir?}) -> Selection` (data-model.md). `readText(file)`/`readdir` injetáveis (default `fs`); só lê arquivos de teste para o heurístico. Sem efeitos colaterais, sem spawn. Os comandos de fallback vêm de `fallbackTestCommands(resolveGroups(changedFiles, {root}), {root, artifactsDir, config})` (Fase 3); os de seleção/projeto inteiro vêm de T007 (`stack` = id do verificador, `cwd` absoluto). Override `config.verifyGate.commands[stack].tests` (array ou `null`) vence: aquele stack usa só o fallback da Fase 3 e o testmap não é consultado para ele.
   - **DO_NOT_CHANGE**: assinaturas de T003/T004; contrato de verificador da Fase 3 (`Command`, `fallbackTestCommands`, `resolveGroups`) e `verifyGate.commands`; tipos de `Selection` do data-model.md
@@ -89,7 +89,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `determinístico`: duas chamadas com mesma entrada → `deepEqual` (ordem estável por id)
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/test-selection.test.mjs`
 
-- [ ] T007 Construção de `Command` por stack (filtro .NET, limites) sobre os helpers da Fase 3
+- [x] T007 Construção de `Command` por stack (filtro .NET, limites) sobre os helpers da Fase 3
   - **Depende de**: Fase 3 T007/T008 (`localBin` em `verifiers/node.mjs`, `testArgv` em `verifiers/dotnet.mjs`)
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/test-commands.mjs`, `plugins/deviakit-core/hooks/lib/test-commands.test.mjs`; integrar chamada em `test-selection.mjs` (editar só o ponto que monta `commands`)
   - **Exporta**: `buildDotnetTestArgv({testProject, classes, config, artifactsDir}) -> string[]|null` = `[...testArgv(testProject, artifactsDir), '--filter', expr]` (`testArgv` da Fase 3; `null` = rodar o projeto inteiro, i.e. o chamador usa `testArgv` sem filtro: > `maxFilterClasses`, filtro > 6000 chars, ou nome com caractere fora do conjunto A-Za-z0-9_.+ e crase); `buildTsTestArgv({runner, projectDir, files}) -> string[]|null` (vitest: `[process.execPath, localBin(projectDir,'vitest'), 'run', ...files]`; jest: `[process.execPath, localBin(projectDir,'jest'), ...files, '--ci']`; `localBin` nulo → `null` + aviso "runner não instalado": **sem `npx`**, o H10 não usa shell); `toCommand({ stack, cwd, argv, reason, estimatedMs })` devolvendo a forma `Command` da Fase 3 (`contracts/verifier.md`): `stack` = **id do verificador** (`'dotnet'` ou `'node'`; o rótulo `'ts'` do testmap vira `'node'`), `kind:'tests'`, `cwd` **absoluto**, `label` curto, `reason`.

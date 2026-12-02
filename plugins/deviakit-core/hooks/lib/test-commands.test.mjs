@@ -107,7 +107,8 @@ test('pickTsRunner: auto prefere vitest, depois jest', () => {
 });
 
 test('toCommand é compatível com a Fase 3', () => {
-  const dotnetCmd = toCommand({ stack: 'dotnet', cwd: 'tests/x', argv: dotnet([CALC]), reason: '1 classe', estimatedMs: 840 });
+  const input = { stack: 'dotnet', cwd: 'tests/x', argv: dotnet([CALC]), reason: '1 classe', estimatedMs: 840 };
+  const dotnetCmd = toCommand(input);
   const tsCmd = toCommand({ stack: 'ts', cwd: 'web', argv: [process.execPath, 'x/vitest.mjs', 'run'], reason: 'r' });
   assert.equal(dotnetCmd.stack, 'dotnet');
   assert.equal(tsCmd.stack, 'node');

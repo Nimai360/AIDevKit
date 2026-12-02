@@ -9,12 +9,15 @@ import { DOTNET, TS } from '../fixtures/testmap/helpers.mjs';
 const xml = (name) => fs.readFileSync(path.join(DOTNET, 'coverage', `${name}.cobertura.xml`), 'utf8');
 const json = (name) => fs.readFileSync(path.join(TS, 'coverage', `${name}.json`), 'utf8');
 
-const report = (classes) => `<coverage><packages><package><classes>${classes}</classes></package></packages></coverage>`;
+const report = (classes) => `<coverage><packages><package><classes>${classes}</classes></package></packages>`
+  + '</coverage>';
 const cls = (filename, methods) => `<class name="C" filename="${filename}"><methods>${methods}</methods></class>`;
-const method = (name, hits) => `<method name="${name}"><lines>${hits.map((h, i) => `<line number="${i + 1}" hits="${h}" />`).join('')}</lines></method>`;
+const line = (hits, i) => `<line number="${i + 1}" hits="${hits}" />`;
+const method = (name, hits) => `<method name="${name}"><lines>${hits.map(line).join('')}</lines></method>`;
 
 test('cobertura da fixture', () => {
-  assert.deepEqual(parseCobertura(xml('CalcTests'), { root: '/work' }), [{ file: 'src/Acme.Calc/Calc.cs', methods: ['Add'] }]);
+  const calc = parseCobertura(xml('CalcTests'), { root: '/work' });
+  assert.deepEqual(calc, [{ file: 'src/Acme.Calc/Calc.cs', methods: ['Add'] }]);
   const pipeline = parseCobertura(xml('PipelineTests'), { root: '/work' });
   assert.deepEqual(pipeline.map((c) => c.file), ['src/Acme.Calc/Calc.cs', 'src/Acme.Calc/Formatter.cs']);
   assert.deepEqual(parseCobertura(xml('SlowTests'), { root: '/work' }), []);
@@ -73,7 +76,8 @@ test('cobertura xml inválido', () => {
 });
 
 test('istanbul da fixture', () => {
-  assert.deepEqual(parseIstanbul(json('math.test'), { root: '/work' }), [{ file: 'web/src/math.ts', methods: ['sum'] }]);
+  const math = parseIstanbul(json('math.test'), { root: '/work' });
+  assert.deepEqual(math, [{ file: 'web/src/math.ts', methods: ['sum'] }]);
   const files = parseIstanbul(json('index.test'), { root: '/work' }).map((c) => c.file);
   assert.deepEqual(files, ['web/src/index.ts', 'web/src/math.ts']);
   assert.deepEqual(parseIstanbul(json('slow.test'), { root: '/work' }), []);

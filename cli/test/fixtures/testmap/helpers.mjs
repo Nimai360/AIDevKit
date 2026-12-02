@@ -86,7 +86,8 @@ export function fakeRunner(root, { missing = [], failing = [], durationMs = 100,
       const testFile = argv.find((a) => /\.test\.ts$/.test(a));
       const name = path.basename(testFile, '.ts');
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, 'coverage-final.json'), coverageText(path.join(TS, 'coverage', `${name}.json`), root));
+      const text = coverageText(path.join(TS, 'coverage', `${name}.json`), root);
+      fs.writeFileSync(path.join(dir, 'coverage-final.json'), text);
       return { code: bad ? 1 : 0, stdout: '', stderr: '', durationMs };
     }
     return { code: 0, stdout: '', stderr: '', durationMs };

@@ -9,7 +9,8 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 
 test('fixture dotnet consistente', () => {
   const truth = readJson(path.join(DOTNET, 'truth.json'));
-  const testSources = fs.readdirSync(TESTS_DIR).filter((f) => f.endsWith('.cs')).map((f) => read(path.join(TESTS_DIR, f)));
+  const csFiles = fs.readdirSync(TESTS_DIR).filter((f) => f.endsWith('.cs'));
+  const testSources = csFiles.map((f) => read(path.join(TESTS_DIR, f)));
   assert.ok(Object.keys(truth).length > 0);
   for (const [source, classes] of Object.entries(truth)) {
     assert.ok(fs.existsSync(path.join(DOTNET, source)), `fonte ausente: ${source}`);

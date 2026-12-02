@@ -38,7 +38,8 @@ test('ts: class, interface, type, enum, async e lista de exports', () => {
     'const hidden = 1;',
     "export { hidden as shown, other } from './x';",
   ].join('\n');
-  assert.deepEqual(declaredSymbols('a.ts', text), ['Alpha', 'Beta', 'Gamma', 'Delta', 'epsilon', 'Zeta', 'shown', 'other']);
+  const expected = ['Alpha', 'Beta', 'Gamma', 'Delta', 'epsilon', 'Zeta', 'shown', 'other'];
+  assert.deepEqual(declaredSymbols('a.ts', text), expected);
 });
 
 test('ts: reexport declara os nomes reexportados', () => {
@@ -76,7 +77,8 @@ test('// dentro de string não esconde o código depois dele', () => {
     { file: 'b.cs', text: 'var p = @"C:\\dir\\"; new Calc();' },
     { file: 'c.ts', text: "const u = 'http://x'; sum(1, 2);" },
   ];
-  assert.deepEqual([...referencingTests({ symbols: ['Calc', 'sum'], testFiles: files }).keys()], ['a.cs', 'b.cs', 'c.ts']);
+  const hits = referencingTests({ symbols: ['Calc', 'sum'], testFiles: files });
+  assert.deepEqual([...hits.keys()], ['a.cs', 'b.cs', 'c.ts']);
 });
 
 test('stripComments mantém o código e remove só os comentários', () => {
