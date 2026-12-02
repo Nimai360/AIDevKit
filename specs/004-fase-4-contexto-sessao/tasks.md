@@ -194,7 +194,7 @@
     - `latência`: 20 execuções em repo tmp (500 arquivos versionados) → p95 ≤ 1000 ms (≤ 2000 ms quando `process.env.CI`); imprime o p95.
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/session-brief.test.mjs plugins/deviakit-core/hooks/lib/runtime.test.mjs`
 
-- [ ] T007 H7 graph-refresh + registro em `hooks.json`
+- [x] T007 H7 graph-refresh + registro em `hooks.json`
   - Ler: `contracts/graph-dirty.md`. Depende de T003, T006 (mesmo `hooks.json`).
   - **FILES**: `plugins/deviakit-core/hooks/graph-refresh.mjs`, `plugins/deviakit-core/hooks/graph-refresh.test.mjs`, `plugins/deviakit-core/hooks/hooks.json`
   - Hook: `runHook('graph-refresh', …)`; usa `findProjectRoot`, `isCodeFile` (de `lib/guard-common.mjs`) e grava o marcador
