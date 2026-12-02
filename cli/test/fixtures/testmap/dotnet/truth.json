@@ -1,0 +1,5 @@
+{
+  "src/Acme.Calc/Calc.cs": ["Acme.Calc.Tests.CalcTests", "Acme.Calc.Tests.PipelineTests"],
+  "src/Acme.Calc/Formatter.cs": ["Acme.Calc.Tests.FormatterTests", "Acme.Calc.Tests.PipelineTests"],
+  "src/Acme.Calc/Unused.cs": []
+}

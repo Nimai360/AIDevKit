@@ -1,0 +1,26 @@
+{
+  "/work/web/src/index.ts": {
+    "path": "/work/web/src/index.ts",
+    "s": { "0": 1 },
+    "f": {},
+    "fnMap": {}
+  },
+  "/work/web/src/math.ts": {
+    "path": "/work/web/src/math.ts",
+    "s": { "0": 1, "1": 0 },
+    "f": { "0": 1, "1": 0 },
+    "fnMap": { "0": { "name": "sum" }, "1": { "name": "mul" } }
+  },
+  "/work/web/src/unused.ts": {
+    "path": "/work/web/src/unused.ts",
+    "s": { "0": 0 },
+    "f": { "0": 0 },
+    "fnMap": { "0": { "name": "nop" } }
+  },
+  "/work/web/node_modules/vitest/dist/index.js": {
+    "path": "/work/web/node_modules/vitest/dist/index.js",
+    "s": { "0": 4 },
+    "f": {},
+    "fnMap": {}
+  }
+}

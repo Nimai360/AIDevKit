@@ -1,0 +1,8 @@
+{
+  "/work/web/src/math.ts": {
+    "path": "/work/web/src/math.ts",
+    "s": { "0": 1, "1": 0 },
+    "f": { "0": 1, "1": 0 },
+    "fnMap": { "0": { "name": "sum" }, "1": { "name": "mul" } }
+  }
+}

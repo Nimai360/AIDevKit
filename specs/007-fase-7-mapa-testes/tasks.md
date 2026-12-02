@@ -23,7 +23,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `schema testmap`: `config.schema.json` tem `properties.testmap.properties.dotnet.properties.maxFilterClasses.minimum === 1`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/config.test.mjs cli/test/manifest.test.mjs`
 
-- [ ] T002 Fixtures `.NET` e `TS` com verdade-terreno
+- [x] T002 Fixtures `.NET` e `TS` com verdade-terreno
   - **FILES**: criar `cli/test/fixtures/testmap/dotnet/**` e `cli/test/fixtures/testmap/ts/**`, `cli/test/testmap/fixtures.test.mjs`
   - **Conteúdo dotnet**: `src/Acme.Calc/{Acme.Calc.csproj,Calc.cs,Formatter.cs,Unused.cs}` (`Calc.Add/Mul`, `Formatter.Money`, `Unused.Nop`); `tests/Acme.Calc.Tests/{Acme.Calc.Tests.csproj (ProjectReference ../../src/Acme.Calc/Acme.Calc.csproj, xunit), CalcTests.cs (usa Calc.Add), FormatterTests.cs (usa Formatter), PipelineTests.cs (usa Calc e Formatter), SlowTests.cs (3 fatos com Thread.Sleep(1500), sem usar nada do src)}`; `truth.json` = `{"src/Acme.Calc/Calc.cs":["Acme.Calc.Tests.CalcTests","Acme.Calc.Tests.PipelineTests"],"src/Acme.Calc/Formatter.cs":["Acme.Calc.Tests.FormatterTests","Acme.Calc.Tests.PipelineTests"],"src/Acme.Calc/Unused.cs":[]}`; `coverage/<Classe>.cobertura.xml` gravados à mão (formato Cobertura mínimo: `<class filename=... ><methods><method name=...><lines><line number hits/>`), um por classe de teste.
   - **Conteúdo ts**: `web/{package.json (devDeps vitest 5.1.1 e @vitest/coverage-v8 5.1.1), tsconfig.json, src/{math.ts (sum, mul), format.ts (money), unused.ts, index.ts (reexporta math)}, test/{math.test.ts, format.test.ts, index.test.ts (importa sum de ../src/index), slow.test.ts}}`; `truth.json` análogo (math.ts → math.test.ts, index.test.ts; format.ts → format.test.ts; unused.ts → []); `coverage/<teste>.json` gravados à mão no formato Istanbul (`coverage-final.json`: chave = caminho absoluto fictício `/work/web/src/math.ts`, `s` com contagens).
@@ -34,7 +34,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `coverage gravada cobre a verdade`: para cada par (arquivo→testes) da `truth.json` há um arquivo de cobertura do teste que cita o arquivo (xml: `filename` termina com o path; json: chave termina com o path)
   - **VALIDATE**: `node --test cli/test/testmap/fixtures.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T003 Leitura, validação e índice invertido do testmap
+- [x] T003 Leitura, validação e índice invertido do testmap
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/testmap.mjs`, `plugins/deviakit-core/hooks/lib/testmap.test.mjs`
   - **Exporta**: `validateTestmap(doc) -> {ok, errors[]}`; `loadTestmap({root}) -> {testmap|null, warnings[]}` (lê `.deviakit/testmap.json`; nunca lança); `indexTestmap(testmap) -> {byTestId, byCoveredFile: Map<file,TestEntry[]>, byTestFile: Map<file,TestEntry>, projectsById}`; `ageDays(testmap, now)`.
   - **DO_NOT_CHANGE**: `contracts/testmap.schema.json` (fonte do formato); `paths.mjs`
@@ -50,7 +50,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `ageDays`: `generatedAt` 20 dias antes de `now` → 20
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/testmap.test.mjs`
 
-- [ ] T004 [P] Heurístico por referência de símbolo
+- [x] T004 [P] Heurístico por referência de símbolo
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/test-heuristic.mjs`, `plugins/deviakit-core/hooks/lib/test-heuristic.test.mjs`
   - **Exporta**: `declaredSymbols(filePath, text) -> string[]` (cs: class/record/struct/interface/enum; ts: `export` class/function/const/let/interface/type/enum, `export default function Nome`); `referencingTests({symbols, testFiles: [{file, text}]}) -> Map<testFile, string[] símbolos citados>` (`\bNome\b`, ignora comentários `//` e `/* */`; símbolos com < 3 caracteres ignorados).
   - **DO_NOT_CHANGE**: nada existente (arquivo novo)
@@ -67,7 +67,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 2: Seleção e comandos
 
-- [ ] T006 `selectTests` puro (regra D6)
+- [x] T006 `selectTests` puro (regra D6)
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/test-selection.mjs`, `plugins/deviakit-core/hooks/lib/test-selection.test.mjs`
   - **Exporta**: `selectTests({root, changedFiles, config, testmap, artifactsDir = artifactsDirFor(root), readText?, readdir?}) -> Selection` (data-model.md). `readText(file)`/`readdir` injetáveis (default `fs`); só lê arquivos de teste para o heurístico. Sem efeitos colaterais, sem spawn. Os comandos de fallback vêm de `fallbackTestCommands(resolveGroups(changedFiles, {root}), {root, artifactsDir, config})` (Fase 3); os de seleção/projeto inteiro vêm de T007 (`stack` = id do verificador, `cwd` absoluto). Override `config.verifyGate.commands[stack].tests` (array ou `null`) vence: aquele stack usa só o fallback da Fase 3 e o testmap não é consultado para ele.
   - **DO_NOT_CHANGE**: assinaturas de T003/T004; contrato de verificador da Fase 3 (`Command`, `fallbackTestCommands`, `resolveGroups`) e `verifyGate.commands`; tipos de `Selection` do data-model.md
@@ -89,7 +89,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `determinístico`: duas chamadas com mesma entrada → `deepEqual` (ordem estável por id)
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/test-selection.test.mjs`
 
-- [ ] T007 Construção de `Command` por stack (filtro .NET, limites) sobre os helpers da Fase 3
+- [x] T007 Construção de `Command` por stack (filtro .NET, limites) sobre os helpers da Fase 3
   - **Depende de**: Fase 3 T007/T008 (`localBin` em `verifiers/node.mjs`, `testArgv` em `verifiers/dotnet.mjs`)
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/test-commands.mjs`, `plugins/deviakit-core/hooks/lib/test-commands.test.mjs`; integrar chamada em `test-selection.mjs` (editar só o ponto que monta `commands`)
   - **Exporta**: `buildDotnetTestArgv({testProject, classes, config, artifactsDir}) -> string[]|null` = `[...testArgv(testProject, artifactsDir), '--filter', expr]` (`testArgv` da Fase 3; `null` = rodar o projeto inteiro, i.e. o chamador usa `testArgv` sem filtro: > `maxFilterClasses`, filtro > 6000 chars, ou nome com caractere fora do conjunto A-Za-z0-9_.+ e crase); `buildTsTestArgv({runner, projectDir, files}) -> string[]|null` (vitest: `[process.execPath, localBin(projectDir,'vitest'), 'run', ...files]`; jest: `[process.execPath, localBin(projectDir,'jest'), ...files, '--ci']`; `localBin` nulo → `null` + aviso "runner não instalado": **sem `npx`**, o H10 não usa shell); `toCommand({ stack, cwd, argv, reason, estimatedMs })` devolvendo a forma `Command` da Fase 3 (`contracts/verifier.md`): `stack` = **id do verificador** (`'dotnet'` ou `'node'`; o rótulo `'ts'` do testmap vira `'node'`), `kind:'tests'`, `cwd` **absoluto**, `label` curto, `reason`.
@@ -107,7 +107,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 3: Geração
 
-- [ ] T008 [P] Parsers de cobertura (Cobertura XML, Istanbul JSON)
+- [x] T008 [P] Parsers de cobertura (Cobertura XML, Istanbul JSON)
   - **FILES**: criar `cli/src/testmap/cobertura.mjs`, `cli/src/testmap/istanbul.mjs`, `cli/test/testmap/parsers.test.mjs`
   - **Exporta**: `parseCobertura(xmlText, {root}) -> [{file, methods:string[]}]` (só classes/arquivos com ≥ 1 linha `hits>0`; método coberto = ≥ 1 linha com hits; `filename` absoluto → relativo a `root` com `/`; dedupe por arquivo; regex/tokenizer próprio, sem lib XML); `parseIstanbul(jsonText, {root}) -> [{file, methods}]` (`s` com valor > 0; método via `fnMap`/`f` quando presente).
   - **DO_NOT_CHANGE**: formato de retorno acima (T009/T010/T011 dependem)
@@ -120,7 +120,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `istanbul json inválido` → lança com `Istanbul`
   - **VALIDATE**: `node --test cli/test/testmap/parsers.test.mjs`
 
-- [ ] T009 Módulo de stack .NET (descoberta + coleta)
+- [x] T009 Módulo de stack .NET (descoberta + coleta)
   - **FILES**: criar `cli/src/testmap/stacks/dotnet.mjs`, `cli/test/testmap/dotnet.test.mjs`
   - **Interface do módulo de stack** (documentar no topo): `detect(root) -> projects[]`; `discoverTests(project, root) -> [{id,file,files,filter,className}]`; `async collect({project, tests, root, config, run, tmp}) -> Map<testId,{covers,durationMs,ok,warning?}>`; `declaredSymbolsFile` via T004. `run` = runner injetável `(argv,{cwd,timeoutMs}) -> {code,stdout,stderr,durationMs}` (default em `cli/src/lib/exec.mjs`, que resolve `.cmd`/`.exe` no Windows).
   - Passos de `collect`: 1 `dotnet build <testproj> -v q -clp:ErrorsOnly [--artifacts-path <tmp>]` (conferir flags com `dotnet build --help`); 2 por classe: `dotnet-coverage collect -f cobertura -o <tmp>/<Classe>.xml "dotnet test <testproj> --no-build --filter FullyQualifiedName~<ClassFqn>"` (conferir com `dotnet-coverage collect --help` na versão 18.12.0); 3 parse com T008; falha/timeout → `ok:false` + aviso, sem lançar.
@@ -134,7 +134,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `toolchain real` (skip sem `DEVIAKIT_TOOLCHAIN_TESTS=1` + dotnet + dotnet-coverage): copia fixture p/ tmp, `collect` real → recall: `covers` de cada teste ⊇ verdade da fixture (T014 reforça)
   - **VALIDATE**: `node --test cli/test/testmap/dotnet.test.mjs`
 
-- [ ] T010 [P] Módulo de stack TS (descoberta + coleta)
+- [x] T010 [P] Módulo de stack TS (descoberta + coleta)
   - **FILES**: criar `cli/src/testmap/stacks/ts.mjs`, `cli/test/testmap/ts.test.mjs`
   - **Interface**: a mesma de T009. Autodetecção do runner por `package.json` (`ts.runner: auto`); descoberta de testes por padrão `**/*.{test,spec}.{ts,tsx,js,jsx,mts}` fora de `node_modules`; `collect` por arquivo: vitest `npx vitest run <arquivo> --coverage.enabled --coverage.provider=v8 --coverage.reporter=json --coverage.reportsDirectory=<tmp>/<n> --coverage.all=false` ; jest `npx jest <arquivo> --coverage --coverageReporters=json --coverageDirectory=<tmp>/<n>` (conferir flags com `--help` da versão instalada antes; divergência → `--help` vence); parse com T008. Pacote de cobertura ausente (saída contém `Cannot find dependency '@vitest/coverage-v8'` ou equivalente) → `ok:false` + aviso pt-BR "instale @vitest/coverage-v8@<mesma versão do vitest> no projeto"; nada é instalado automaticamente.
   - **DO_NOT_CHANGE**: `package.json`/config do usuário (nunca escrever)
@@ -146,7 +146,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `toolchain real` (skip sem `DEVIAKIT_TOOLCHAIN_TESTS=1` + npm): copia fixture p/ tmp, `npm install --no-audit --no-fund`, `collect` real → cobre a verdade
   - **VALIDATE**: `node --test cli/test/testmap/ts.test.mjs`
 
-- [ ] T011 Orquestrador `buildTestmap` (incremental, atômico, heurístico de reserva)
+- [x] T011 Orquestrador `buildTestmap` (incremental, atômico, heurístico de reserva)
   - **FILES**: criar `cli/src/testmap/build.mjs`, `cli/test/testmap/build.test.mjs`
   - **Exporta**: `async buildTestmap({root, config, stacks, run, now, force}) -> {testmap, written:boolean, warnings, stats:{collected, cached, heuristicOnly}}`. Fluxo: detectar stacks → descobrir testes → hash sha256 de testes/códigos (`sources`) → reaproveitar entrada anterior cuja hash do teste e de todos `covers[].file` não mudou e `tools` igual → coletar o resto → entradas com falha de coleta ou sem ferramenta recebem `source:'heuristic'` (T004: `covers` = arquivos de código cujos símbolos o teste cita, `methods:[]`) → validar (T003) → escrever `.deviakit/testmap.json` por arquivo temporário + rename, **só se o conteúdo (exceto `generatedAt`) mudou**.
   - **DO_NOT_CHANGE**: schema do testmap; nada fora de `.deviakit/` (e tmp) é escrito
@@ -195,7 +195,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 5: Aceite da fase
 
-- [ ] T014 Recall: nenhum teste afetado é perdido
+- [x] T014 Recall: nenhum teste afetado é perdido
   - **FILES**: criar `cli/test/testmap/recall.test.mjs`
   - **ACCEPT**:
     - `recall com cobertura gravada` (sempre roda): para cada arquivo de código de `dotnet/truth.json` e `ts/truth.json`, monta o testmap pelo `buildTestmap` real com runner falso (saídas gravadas) e roda `selectTests` real → seleção ⊇ verdade; zero testes perdidos, laço único com mensagem por arquivo
@@ -205,7 +205,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `anti-vácuo`: o teste falha se a verdade-terreno de qualquer fixture tiver 0 pares não vazios
   - **VALIDATE**: `node --test cli/test/testmap/recall.test.mjs`
 
-- [ ] T015 Benchmark: verify-gate com testmap < projeto inteiro
+- [x] T015 Benchmark: verify-gate com testmap < projeto inteiro
   - **FILES**: criar `cli/test/testmap/benchmark.test.mjs`
   - **ACCEPT**:
     - `benchmark simulado determinístico` (sempre roda): runner falso cuja duração de cada comando = soma de `durationMs` dos testes alvo do testmap da fixture (SlowTests = 4500 ms, os demais 100–300 ms; escala 1:1000 com `sleep` real de `ms/1000` ou relógio injetado), 3 repetições, mediana: `tempo(selectTests→comandos)` com `Calc.cs` alterado / `tempo(projeto inteiro)` ≤ 0.6 e o tempo de `selectTests` + `loadTestmap` ≤ 50 ms (testmap sintético de 2.000 testes)
