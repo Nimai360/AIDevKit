@@ -195,7 +195,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 5: Aceite da fase
 
-- [ ] T014 Recall: nenhum teste afetado é perdido
+- [x] T014 Recall: nenhum teste afetado é perdido
   - **FILES**: criar `cli/test/testmap/recall.test.mjs`
   - **ACCEPT**:
     - `recall com cobertura gravada` (sempre roda): para cada arquivo de código de `dotnet/truth.json` e `ts/truth.json`, monta o testmap pelo `buildTestmap` real com runner falso (saídas gravadas) e roda `selectTests` real → seleção ⊇ verdade; zero testes perdidos, laço único com mensagem por arquivo
