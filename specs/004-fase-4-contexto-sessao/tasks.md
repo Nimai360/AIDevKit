@@ -339,7 +339,7 @@
     - `zero chamadas` ao runner (`runner.calls` vazio) e `dry-run` não muda nada.
   - **VALIDATE**: `node --test cli/test/init/step-suggest.test.mjs`
 
-- [ ] T015 E2E do init: idempotência e preservação
+- [x] T015 E2E do init: idempotência e preservação
   - Ler: spec.md US2, SC-001, SC-004. Depende de T010–T014, T016.
   - **FILES**: `cli/test/init/e2e.test.mjs`
   - **DO_NOT_CHANGE**: qualquer arquivo de produção (se o e2e falhar, abrir correção na tarefa dona e registrar).

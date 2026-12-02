@@ -43,7 +43,8 @@ export async function run(ctx) {
   if (needsProject) {
     const args = ['project', 'create', ctx.root];
     for (const l of [...new Set(ctx.stacks.map((s) => LANGUAGE[s]).filter(Boolean))]) args.push('--language', l);
-    const r = await ctx.runner.run('serena', args, opts);
+    // Sem --language o serena pergunta por servidores extras (ex.: vue); stdin só com Enter responde o padrão [N].
+    const r = await ctx.runner.run('serena', args, { ...opts, input: '\n'.repeat(20) });
     if (r.code !== 0) {
       return { level: 'fail', action: 'serena', target: '.serena/project.yml', detail: (r.stderr || '').trim() || `código ${r.code}` };
     }

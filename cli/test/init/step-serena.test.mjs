@@ -29,7 +29,9 @@ test('cria project.yml com --language por stack; sem stacks, sem --language', as
   const bare = makeProject();
   const c2 = ctxOf(bare);
   await run(c2);
-  assert.ok(c2.runner.calls.includes(`serena project create ${bare}`));
+  const i = c2.runner.calls.indexOf(`serena project create ${bare}`);
+  assert.ok(i >= 0);
+  assert.match(c2.runner.callOpts[i].input, /^\n+$/, 'responde os prompts interativos com o padrão');
 });
 
 test('project.yml existe: nenhum project create', async () => {
