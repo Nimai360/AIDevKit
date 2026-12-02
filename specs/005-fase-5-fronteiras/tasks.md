@@ -158,7 +158,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `versão`: `graphify --version` contém `0.9.65`; se diferente → falha com mensagem "atualize pin e fixtures gravadas (ADR 0001 item 7)"
   - **VALIDATE**: `node --test cli/test/index/graphify-contract.test.mjs`
 
-- [ ] T012 [US1] Descoberta/execução de adapters + cache incremental
+- [x] T012 [US1] Descoberta/execução de adapters + cache incremental
   - **Depende de**: T004, T006
   - **FILES**: criar `cli/src/index/adapters.mjs`, `cli/src/index/cache.mjs`, `cli/test/index/adapters.test.mjs`, `cli/test/fixtures/fake-adapters/fake/{adapter.json, fake-adapter.mjs}`
   - **Exporta**: `discoverAdapters(adaptersDir) → Descriptor[]`; `detectAdapters(root, descriptors) → Descriptor[]`; `runAdapter({ descriptor, root, config, out, runner, timeoutMs, kitHome }) → { status, warnings[], doc? }` (substitui `${ADAPTER_DIR}`/`${ARTIFACTS}`, acrescenta `--root --config --out`, valida a saída); `fingerprint(root, inputs, exclude) → sha1`; `readCache(root)`, `writeCache(root, cache)`
