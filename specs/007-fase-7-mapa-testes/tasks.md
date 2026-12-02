@@ -107,7 +107,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 3: Geração
 
-- [ ] T008 [P] Parsers de cobertura (Cobertura XML, Istanbul JSON)
+- [x] T008 [P] Parsers de cobertura (Cobertura XML, Istanbul JSON)
   - **FILES**: criar `cli/src/testmap/cobertura.mjs`, `cli/src/testmap/istanbul.mjs`, `cli/test/testmap/parsers.test.mjs`
   - **Exporta**: `parseCobertura(xmlText, {root}) -> [{file, methods:string[]}]` (só classes/arquivos com ≥ 1 linha `hits>0`; método coberto = ≥ 1 linha com hits; `filename` absoluto → relativo a `root` com `/`; dedupe por arquivo; regex/tokenizer próprio, sem lib XML); `parseIstanbul(jsonText, {root}) -> [{file, methods}]` (`s` com valor > 0; método via `fnMap`/`f` quando presente).
   - **DO_NOT_CHANGE**: formato de retorno acima (T009/T010/T011 dependem)
