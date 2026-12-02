@@ -382,7 +382,7 @@
     - `CLI real`: `node cli/bin/deviakit.mjs dossier --bogus` → status 2, stderr `uso: deviakit dossier`.
   - **VALIDATE**: `node --test cli/test/dossier.test.mjs`
 
-- [ ] T018 [P] Comandos `/dk-dossier` e `/dk-doctor`
+- [x] T018 [P] Comandos `/dk-dossier` e `/dk-doctor`
   - Ler: `research.md` D6, D7. Depende de T004, T017.
 `  - **FILES**: `plugins/deviakit-core/commands/dk-dossier.md`, `plugins/deviakit-core/commands/dk-doctor.md`, `cli/test/commands.test.mjs`; **também** `plugins/deviakit-core/commands/dk-metrics.md` e `cli/test/plugin-commands.test.mjs` (Fase 3 T015): com o shim `deviakit` existindo, `dk-metrics` passa a usar `deviakit metrics $ARGUMENTS` (`allowed-tools: Bash(deviakit metrics:*)`) como os demais comandos, em vez do caminho `${CLAUDE_PLUGIN_ROOT}/../../cli/bin/deviakit.mjs` que só funciona dentro do clone; os 2 casos de `dk-metrics` do teste da Fase 3 (`chama o CLI do kit`, `caminho do CLI resolve no repo`) são trocados por `usa o shim: corpo contém `deviakit metrics $ARGUMENTS``
   - Frontmatter: `description` (pt-BR), `argument-hint: [nome]` (dossier), `allowed-tools: Bash(deviakit dossier:*)` / `Bash(deviakit doctor:*)`.
