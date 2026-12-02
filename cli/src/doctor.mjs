@@ -22,7 +22,10 @@ export function formatText(checks) {
 export const hasFail = (checks) => checks.some((c) => c.status === 'fail');
 
 export function buildCtx(io, home, manifest, cwd = process.cwd()) {
-  return { runner: io.runner, env: io.env, home, manifest, os: io.os, cwd };
+  return {
+    runner: io.runner, env: io.env, home, manifest, os: io.os, cwd,
+    handshake: io.handshake, httpHandshake: io.httpHandshake, nodeVersion: io.nodeVersion,
+  };
 }
 
 // Roda os checks e devolve-os já sanitizados (nenhum valor de env sai).
@@ -48,7 +51,8 @@ export async function main(argv, ioIn) {
     io.err(`doctor abortado: ${e.message}`);
     return 1;
   }
-  const checks = await collect(io, flags.home, manifest, ioIn?.cwd);
+  // makeIo descarta campos que não conhece: repassa só os ganchos de teste do handshake e da versão do Node.
+  const checks = await collect({ ...io, handshake: ioIn?.handshake, httpHandshake: ioIn?.httpHandshake, nodeVersion: ioIn?.nodeVersion }, flags.home, manifest, ioIn?.cwd);
   if (flags.json) io.out(JSON.stringify({ checks, ok: !hasFail(checks) }));
   else formatText(checks).forEach((l) => io.out(l));
   return hasFail(checks) ? 1 : 0;

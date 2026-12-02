@@ -245,7 +245,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 5: doctor e handshake (US4)
 
-- [ ] T016 Handshake: `.cmd` no Windows, HTTP, `timedOut`, kill de árvore
+- [x] T016 Handshake: `.cmd` no Windows, HTTP, `timedOut`, kill de árvore
   - **MODELO**: Sonnet (médio)
   - **FILES**: editar `cli/src/lib/exec.mjs` (exportar `planSpawn(cmd, args, env)` extraindo a lógica de `plan()`; sem mudar comportamento), `cli/src/lib/mcp-handshake.mjs`; criar `cli/test/mcp-handshake.test.mjs`
   - **Contrato**: `mcpHandshake(command,args,env,{timeoutMs})` mantém a assinatura e passa a (a) resolver `.cmd/.bat` no Windows via `planSpawn`, (b) devolver `{ok:false, timedOut:true, error}` em timeout, (c) encerrar a árvore no Windows (`taskkill /pid <pid> /T /F`); novo `mcpHttpHandshake(url, { timeoutMs = 5000 })` → `{ok, serverName?, error?, timedOut?}` com `fetch` + `AbortSignal.timeout`, `POST` `{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'deviakit-doctor',version:'0'}}}`, headers `content-type: application/json` e `accept: application/json, text/event-stream`; aceita resposta JSON ou SSE (`data: {...}`).
@@ -263,7 +263,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `windows mata a árvore` (`t.skip` fora do Windows): `.cmd` que lança `node` longo gravando o pid em arquivo; após timeout de 300 ms o pid **não** existe mais em até 3 s (`process.kill(pid,0)` lança)
   - **VALIDATE**: `node --test cli/test/mcp-handshake.test.mjs cli/test/exec.test.mjs cli/test/doctor.test.mjs`
 
-- [ ] T017 `doctor`: uma linha por ferramenta/MCP da fase
+- [x] T017 `doctor`: uma linha por ferramenta/MCP da fase
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T001, T012, T013, T014, T016
   - **FILES**: editar `cli/src/doctor/checks.mjs`, `cli/src/doctor.mjs` (só `buildCtx`: repassar `io.handshake`, `io.httpHandshake`, `io.nodeVersion` ao ctx), `cli/test/doctor.test.mjs` (só o helper `doctor()` e a chamada direta do 1º teste: passar `handshake` que só executa de verdade quando `command==='node'` e devolve `{ok:true}` para os demais, mantendo os testes offline); criar `cli/test/doctor-tools.test.mjs`

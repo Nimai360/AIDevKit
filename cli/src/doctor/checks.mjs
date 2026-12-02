@@ -3,13 +3,18 @@ import path from 'node:path';
 import { checkTools, compareVersions } from '../install/tools.mjs';
 import { normalizeCommand } from '../install/settings-merge.mjs';
 import { readJsonPreserving } from '../lib/fsx.mjs';
-import { mcpHandshake } from '../lib/mcp-handshake.mjs';
+import { mcpHandshake, mcpHttpHandshake } from '../lib/mcp-handshake.mjs';
 import { MAX_LINES, MAX_BYTES, checkBudget, measureWithImports } from '../lib/claude-md-budget.mjs';
 import { loadConfig } from '../../../plugins/deviakit-core/hooks/lib/config.mjs';
 import { projectChecks } from './project-checks.mjs';
 
 const CORE = 'deviakit-core@deviakit';
 const BRIDGE = 'llm-bridge';
+const DOTNET = 'deviakit-dotnet@deviakit';
+const DB = 'deviakit-db@deviakit';
+const CONTEXT7_OFFICIAL = 'context7@claude-plugins-official';
+const DB_MIN_NODE = '22.5.0';
+const SLOW_COMMANDS = new Set(['npx', 'uvx']);
 const ok = (id, message) => ({ id, status: 'ok', message });
 const warn = (id, message, fix) => ({ id, status: 'warn', message, ...(fix && { fix }) });
 const fail = (id, message, fix) => ({ id, status: 'fail', message, ...(fix && { fix }) });
@@ -85,34 +90,85 @@ function pluginChecks(ctx, byId) {
   return out;
 }
 
+// ${VAR}, ${VAR:-default} (vazio também cai no default) e ${CLAUDE_PLUGIN_ROOT}.
 const subst = (s, root, env) => String(s).replaceAll('${CLAUDE_PLUGIN_ROOT}', () => root)
-  .replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_, n) => env[n] ?? '');
+  .replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g, (_, n, dflt) => (dflt === undefined ? (env[n] ?? '') : (env[n] || dflt)));
 
-async function mcpCheck(ctx, byId) {
-  if (!byId) return fail('mcp:core', 'lista de plugins indisponível', 'deviakit install');
-  const core = byId.get(CORE);
-  if (!core?.installPath) return fail('mcp:core', 'deviakit-core não instalado', 'deviakit install');
-  let cfg;
-  try { cfg = JSON.parse(fs.readFileSync(path.join(core.installPath, '.mcp.json'), 'utf8')); } catch (e) {
-    return fail('mcp:core', `.mcp.json ilegível: ${firstLine(e.message)}`, 'deviakit sync');
+const isEnabled = (byId, id) => Boolean(byId?.get(id)) && byId.get(id).enabled !== false;
+
+// Servidores remotos (npx/uvx baixam pacote; http depende de rede): falha vira warn. Locais (node) seguem fail.
+async function serverResult(ctx, name, s, root) {
+  const slow = ctx.slowHandshakeTimeoutMs ?? 30000;
+  if (s.type === 'http' || s.url) {
+    const r = await (ctx.httpHandshake ?? mcpHttpHandshake)(subst(s.url, root, ctx.env), { timeoutMs: ctx.handshakeTimeoutMs ?? 5000 });
+    return { ...r, remote: true };
   }
-  const servers = Object.entries(cfg.mcpServers ?? {});
-  if (!servers.length) return ok('mcp:core', 'nenhum servidor declarado');
-  const failed = [];
-  for (const [name, s] of servers) {
-    const env = Object.fromEntries(Object.entries(s.env ?? {}).map(([k, v]) => [k, subst(v, core.installPath, ctx.env)]));
-    const args = (s.args ?? []).map((a) => subst(a, core.installPath, ctx.env));
-    // Claude Code passa ao MCP o ambiente do usuário + o env do servidor; o handshake reproduz isso a partir de ctx.env
-    const r = await mcpHandshake(subst(s.command, core.installPath, ctx.env), args, { ...ctx.env, ...env },{ timeoutMs: ctx.handshakeTimeoutMs ?? 5000 });
-    if (!r.ok) failed.push(`${name}: ${r.error}`);
-  }
-  return failed.length
-    ? fail('mcp:core', failed.join('; '), 'deviakit sync')
-    : ok('mcp:core', `${servers.map(([n]) => n).join(', ')} responde`);
+  const env = Object.fromEntries(Object.entries(s.env ?? {}).map(([k, v]) => [k, subst(v, root, ctx.env)]));
+  const args = (s.args ?? []).map((a) => subst(a, root, ctx.env));
+  const command = subst(s.command, root, ctx.env);
+  const remote = SLOW_COMMANDS.has(command);
+  // Claude Code passa ao MCP o ambiente do usuário + o env do servidor; o handshake reproduz isso a partir de ctx.env
+  const r = await (ctx.handshake ?? mcpHandshake)(command, args, { ...ctx.env, ...env }, { timeoutMs: remote ? slow : (ctx.handshakeTimeoutMs ?? 5000) });
+  return { ...r, remote };
 }
 
-function envChecks(ctx) {
-  return ctx.manifest.envVars.map((v) => {
+async function pluginMcpCheck(ctx, id, plugin) {
+  let cfg;
+  try { cfg = JSON.parse(fs.readFileSync(path.join(plugin.installPath, '.mcp.json'), 'utf8')); } catch (e) {
+    return fail(id, `.mcp.json ilegível: ${firstLine(e.message)}`, 'deviakit sync');
+  }
+  const servers = Object.entries(cfg.mcpServers ?? {});
+  if (!servers.length) return ok(id, 'nenhum servidor declarado');
+  const failed = [];
+  const warned = [];
+  for (const [name, s] of servers) {
+    const r = await serverResult(ctx, name, s, plugin.installPath);
+    if (r.ok) continue;
+    const text = `${name}: ${r.timedOut ? `${r.error} (timeout)` : r.error}`;
+    (r.remote ? warned : failed).push(text);
+  }
+  if (failed.length) return fail(id, [...failed, ...warned].join('; '), 'deviakit sync');
+  if (warned.length) return warn(id, warned.join('; '), 'confira rede e npx; rode deviakit doctor de novo');
+  return ok(id, `${servers.map(([n]) => n).join(', ')} responde`);
+}
+
+async function mcpChecks(ctx, byId) {
+  if (!byId) return [fail('mcp:core', 'lista de plugins indisponível', 'deviakit install')];
+  const core = byId.get(CORE);
+  if (!core?.installPath) return [fail('mcp:core', 'deviakit-core não instalado', 'deviakit install')];
+  const out = [await pluginMcpCheck(ctx, 'mcp:core', core)];
+  for (const [pid, id] of [[DOTNET, 'mcp:deviakit-dotnet'], [DB, 'mcp:deviakit-db']]) {
+    if (!isEnabled(byId, pid)) continue;
+    const plugin = byId.get(pid);
+    if (!plugin.installPath) { out.push(warn(id, 'installPath ausente', 'deviakit sync')); continue; }
+    if (pid === DB && !ctx.env.DEVIAKIT_DB_DSN) {
+      out.push(warn(id, 'DEVIAKIT_DB_DSN não definida; handshake pulado', envHint(ctx.os, 'DEVIAKIT_DB_DSN')));
+      continue;
+    }
+    out.push(await pluginMcpCheck(ctx, id, plugin));
+  }
+  return out;
+}
+
+function prereqChecks(ctx, byId) {
+  if (!isEnabled(byId, DB)) return [];
+  const node = ctx.nodeVersion ?? process.versions.node;
+  return [compareVersions(node, DB_MIN_NODE) < 0
+    ? warn('plugin-prereq:deviakit-db', `Node ${node} < 22.5 (necessário ao DBHub)`, 'atualize o Node')
+    : ok('plugin-prereq:deviakit-db', `Node ${node}`)];
+}
+
+function context7Check(ctx, byId, coreOn) {
+  const cj = readJson(path.join(ctx.home, '.claude.json'));
+  const official = isEnabled(byId, CONTEXT7_OFFICIAL);
+  const user = !cj.error && cj.data.mcpServers && Object.hasOwn(cj.data.mcpServers, 'context7');
+  return coreOn && (official || user)
+    ? warn('dup-mcp:context7', `context7 duplicado (${official ? 'plugin oficial' : '~/.claude.json'}) e no deviakit-core`, official ? `claude plugin disable ${CONTEXT7_OFFICIAL}` : 'remova context7 de ~/.claude.json')
+    : ok('dup-mcp:context7', 'sem duplicata');
+}
+
+function envChecks(ctx, byId) {
+  return ctx.manifest.envVars.filter((v) => !v.onlyWhenPlugin || isEnabled(byId, v.onlyWhenPlugin)).map((v) => {
     const id = `env:${v.name}`;
     if (ctx.env[v.name]) return ok(id, 'definida');
     const fix = envHint(ctx.os, v.name);
@@ -207,7 +263,7 @@ function configCheck(ctx) {
     : ok('config', 'válida');
 }
 
-// ctx = { runner, env, home, manifest, os, cwd, handshakeTimeoutMs? }. Somente leitura.
+// ctx = { runner, env, home, manifest, os, cwd, handshakeTimeoutMs?, slowHandshakeTimeoutMs?, handshake?, httpHandshake?, nodeVersion? }. Somente leitura.
 export async function runChecks(ctx) {
   const checks = [];
   checks.push(...(await toolChecks(ctx)));
@@ -218,9 +274,11 @@ export async function runChecks(ctx) {
   const byId = pl.list ? new Map(pl.list.map((p) => [p?.id, p])) : null;
   if (!byId) checks.push(fail('plugins', pl.error, 'deviakit install'));
   else checks.push(...pluginChecks(ctx, byId));
-  checks.push(await mcpCheck(ctx, byId));
-  checks.push(...envChecks(ctx));
+  checks.push(...(await mcpChecks(ctx, byId)));
+  checks.push(...envChecks(ctx, byId));
   const coreOn = Boolean(byId?.get(CORE) && byId.get(CORE).enabled !== false);
+  checks.push(...prereqChecks(ctx, byId));
+  checks.push(context7Check(ctx, byId, coreOn));
   const settings = readJson(path.join(ctx.home, '.claude', 'settings.json'));
   checks.push(...hookChecks(ctx, settings, coreOn));
   checks.push(...outputStyleCheck(ctx, settings), ...statuslineCheck(ctx, settings));
