@@ -445,7 +445,7 @@
 
 ## Onda 5 — Fechamento
 
-- [ ] T021 Gate da fase (automatizado)
+- [x] T021 Gate da fase (automatizado)
   - Depende de todas as anteriores. Sem FILES novos.
   - **FILES**: nenhum (só verificação; se algo falhar, reabrir a tarefa dona)
   - **DO_NOT_CHANGE**: tudo.
