@@ -376,7 +376,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **ACCEPT**: `boundaries.md` contém `deviakit index`, `graph.merged.json`, `denyOnce`, `0.9.65`, `docs/decisions/0001-graphify-merged-graph.md`; `hooks.md` contém `impact-brief`; ADR 0001 contém `## Decisão` e `## Aceite`; ADR 0002 contém `Gatilho para reabrir`; `repo-hygiene.test.mjs` verde
   - **VALIDATE**: `node --test cli/test/docs-fase5.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T027 [US6] Plugins `deviakit-dotnet` e `deviakit-ts` no marketplace
+- [x] T027 [US6] Plugins `deviakit-dotnet` e `deviakit-ts` no marketplace
   - **Depende de**: T024 (mesmo `plugin-manifest.test.mjs`)
   - **FILES**: criar `plugins/deviakit-dotnet/.claude-plugin/plugin.json`, `plugins/deviakit-ts/.claude-plugin/plugin.json` (mesmos campos do core: `name`, `version: "0.1.0"`, `description` pt-BR, `author: { "name": "DevIAKit contributors" }`, `license: "MIT"`); editar `.claude-plugin/marketplace.json` (**só** +2 entradas `{ name, source: "./plugins/<nome>", description }`), `cli/test/plugin-manifest.test.mjs` (**só** acrescentar teste)
   - **DO_NOT_CHANGE**: entrada `deviakit-core`; ids do manifest `deviakit-dotnet@deviakit` / `deviakit-ts@deviakit`
