@@ -256,7 +256,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `bin`: `node adapters/ts/bin/boundaries-ts.mjs --root adapters/ts/test/fixtures --config <tmp cfg> --out <tmp>/o.json` sai 0 e `validateBoundaries` ok
   - **VALIDATE**: `npm ci --prefix adapters/ts` e `node --test adapters/ts/test/boundaries.test.mjs`
 
-- [ ] T019 [US3] Adapter TS: axios/clientes configurados, snapshot e CI
+- [x] T019 [US3] Adapter TS: axios/clientes configurados, snapshot e CI
   - **Depende de**: T018, T008
   - **FILES**: editar `adapters/ts/src/extract.mjs`, `adapters/ts/test/boundaries.test.mjs`, `.github/workflows/ci.yml` (**só** acrescentar, antes de "Testes", o passo `- name: Deps do adapter TS` / `run: npm ci --prefix adapters/ts`)
   - **DO_NOT_CHANGE**: demais passos/pins do CI; job gitleaks

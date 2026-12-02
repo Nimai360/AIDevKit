@@ -68,3 +68,37 @@ test('package.json: ts-morph 28.0.0 exato e lockfile', () => {
   const root = JSON.parse(fs.readFileSync(path.join(KIT, 'package.json'), 'utf8'));
   assert.equal(root.dependencies, undefined, 'raiz sem dependências');
 });
+
+// ---- T019 ----
+const SNAPSHOT = path.join(KIT, 'cli', 'test', 'fixtures', 'fronteiras', 'boundaries.ts.json');
+
+test('axios.post com prefixo', { skip }, async () => {
+  const e = find(await extract(), 'ts:acme-web/src/upload.ts#uploadAll', 'http:POST /api/receive');
+  assert.ok(e);
+  assert.equal(e.meta.confidence, 'template');
+  assert.equal(e.meta.client, 'axios');
+});
+
+test('httpClients configurável', { skip }, async () => {
+  const root = tmp();
+  fs.mkdirSync(path.join(root, 'src'));
+  fs.writeFileSync(path.join(root, 'src', 'x.ts'), "declare const api: any;\nexport function load() { return api.get('/api/x'); }\nexport function concat(b: string) { return fetch(b + '/api/y'); }\n");
+  const d = await extract(root, { boundaries: { httpClients: ['api.*', 'fetch'] } });
+  assert.ok(find(d, 'ts:src/x.ts#load', 'http:GET /api/x'), JSON.stringify(d.edges));
+  assert.equal(find(d, 'ts:src/x.ts#concat', 'http:GET /api/y')?.meta.confidence, 'guess');
+  const onlyFetch = await extract(FIXTURES, { boundaries: { httpClients: ['fetch'] } });
+  assert.ok(!onlyFetch.edges.some((e) => e.meta.client === 'axios'));
+});
+
+test('snapshot = cli/test/fixtures/fronteiras/boundaries.ts.json', { skip }, async () => {
+  const strip = (x) => { const c = structuredClone(x); delete c.generatedAt; delete c.commit; return c; };
+  assert.deepEqual(strip(await extract()), strip(JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'))));
+});
+
+test('ci.yml instala deps do adapter TS antes do npm test', () => {
+  const ci = fs.readFileSync(path.join(KIT, '.github', 'workflows', 'ci.yml'), 'utf8');
+  const a = ci.indexOf('npm ci --prefix adapters/ts');
+  const b = ci.indexOf('run: npm test');
+  assert.ok(a > 0, 'passo ausente');
+  assert.ok(a < b, 'deve vir antes de npm test');
+});
