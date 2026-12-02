@@ -19,6 +19,8 @@ public static class Program
     [
         DiExtractor.Extract,
         HttpExtractor.Extract,
+        MessagingExtractor.Extract,
+        ConfigExtractor.Extract,
     ];
 
     public static async Task<int> Main(string[] args)

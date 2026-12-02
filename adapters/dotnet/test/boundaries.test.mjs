@@ -47,6 +47,8 @@ const strip = (d) => { const c = structuredClone(d); delete c.generatedAt; delet
 before(() => {
   if (skip) return;
   build = spawnSync('dotnet', ['build', PROJECT, '-c', 'Release', '--artifacts-path', ARTIFACTS], { encoding: 'utf8' });
+  assert.equal(build.status, 0, `build do adapter falhou (DLL antiga não serve):
+${build.stdout}`);
   root = tmp();
   fs.cpSync(FIXTURES, root, { recursive: true });
   const restore = spawnSync('dotnet', ['restore', path.join(root, 'Acme.Receive')], { encoding: 'utf8' });
@@ -153,4 +155,36 @@ test('ids de rota = núcleo', { skip, ...T }, () => {
     assert.equal(routeId(n.method, n.path), n.id);
     assert.equal(normalizeRoute(n.method, n.path).path, n.path);
   }
+});
+
+// ---- T017: mensageria, config e snapshot ----
+test('publishes', { skip, ...T }, () => {
+  const e = edge('publishes', `${S}FileProcessor.ProcessFile`, 'msg:FileConverted');
+  assert.ok(e);
+  assert.equal(e.meta.pattern, 'IAcmeBus.Publish*');
+  assert.equal(e.meta.at, `Acme.Receive/Services.cs:${lineOf('Services.cs', 'bus.Publish(')}`);
+});
+
+test('consumes', { skip, ...T }, () => {
+  const e = edge('consumes', 'msg:FileConverted', `${M}ConvertedHandler.Handle`);
+  assert.ok(e);
+  assert.equal(e.meta.pattern, 'IAcmeHandler<*>.Handle');
+});
+
+test('sem padrão no config', { skip, ...T }, () => {
+  const cfg = path.join(tmp(), 'cfg.json');
+  fs.writeFileSync(cfg, JSON.stringify({ boundaries: { messagePatterns: [] }, guards: { syncedPaths: [] } }));
+  const r = runAdapter(root, cfg);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.doc.edges.filter((e) => e.kind === 'publishes' || e.kind === 'consumes'), []);
+});
+
+test('reads_config', { skip, ...T }, () => {
+  const e = edge('reads_config', `${S}ConverterOptions`, 'cfg:Converter');
+  assert.ok(e);
+  assert.equal(e.meta.at, `Acme.Receive/Program.cs:${lineOf('Program.cs', 'GetSection("Converter")')}`);
+});
+
+test('snapshot = cli/test/fixtures/fronteiras/boundaries.dotnet.json', { skip, ...T }, () => {
+  assert.deepEqual(strip(out), strip(JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'))));
 });

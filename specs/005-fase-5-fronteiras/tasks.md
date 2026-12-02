@@ -228,7 +228,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `ids de rota = núcleo`: para cada nó `route`, `routeId(n.method, n.path) === n.id` usando `cli/src/index/routes.mjs`
   - **VALIDATE**: `node --test adapters/dotnet/test/boundaries.test.mjs`
 
-- [ ] T017 [US2] Extratores de mensageria e config + snapshot final
+- [x] T017 [US2] Extratores de mensageria e config + snapshot final
   - **Depende de**: T016, T008
   - **FILES**: criar `adapters/dotnet/src/Deviakit.Boundaries.Dotnet/MessagingExtractor.cs`, `.../ConfigExtractor.cs`; editar `Program.cs` (registro), `adapters/dotnet/test/boundaries.test.mjs`; editar `cli/test/fixtures/fronteiras/boundaries.dotnet.json` **só se** a diferença for de campo não previsto em T008 (justificar no relatório)
   - **DO_NOT_CHANGE**: research D11 (semântica dos padrões)
