@@ -34,7 +34,8 @@ function quoteForCmd(arg) {
   return `"${arg.replace(/"/g, '""')}"`;
 }
 
-function plan(cmd, args, env) {
+// Como o runner executa `cmd`: { file, args, opts } | { rejected: true } | null (não encontrado). Exportado para o handshake MCP.
+export function planSpawn(cmd, args, env) {
   if (!IS_WIN) return { file: cmd, args, opts: {} };
   const resolved = resolveWindows(cmd, env);
   if (!resolved) return null;
@@ -54,7 +55,7 @@ export function createRunner() {
   return {
     run(cmd, args = [], { timeoutMs = 60000, input, env, cwd } = {}) {
       return new Promise((resolve) => {
-        const p = plan(cmd, args, env ?? process.env);
+        const p = planSpawn(cmd, args, env ?? process.env);
         if (!p) return resolve({ code: null, stdout: '', stderr: '', notFound: true });
         if (p.rejected) {
           return resolve({ code: null, stdout: '', stderr: 'arg inválido para .cmd: contém % ou quebra de linha', notFound: false });
