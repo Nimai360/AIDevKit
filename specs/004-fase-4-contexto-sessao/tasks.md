@@ -215,7 +215,7 @@
 
 ## Onda 3 — `deviakit init`
 
-- [ ] T009 Framework do init + helpers de teste
+- [x] T009 Framework do init + helpers de teste
   - Ler: `contracts/init-steps.md`, `data-model.md`. Depende de T001, T008.
   - **FILES**: `cli/src/init.mjs`, `cli/src/init/registry.mjs`, `cli/bin/deviakit.mjs`, `cli/test/init/init-framework.test.mjs`, `cli/test/init/helpers.mjs`
   - `main(argv, ioIn)` via `runCommand('init', …)` (raiz = `ioIn.cwd ?? process.cwd()`; `ioIn.stepsDir` injeta diretório de
