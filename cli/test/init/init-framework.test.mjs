@@ -52,6 +52,7 @@ test('plugável: passo novo entra na ordem sem tocar o framework', async () => {
   const trace = [];
   const body = (n) => `ctx.shared.trace.push(${n}); return { level: 'ok', action: 'p', target: '${n}' };`;
   const dir = stepsDir({ 'a.mjs': step('a', 40, body(40)), 'b.mjs': step('b', 50, body(50)), 'zz.mjs': step('zz', 45, body(45)) });
+  const steps = await loadSteps(dir);
   const out = [];
   const rep = { state: { failed: 0 }, ok: (a, t) => out.push(t), warn() {}, fail() {} };
   await runInit({ steps, rep, io: { out() {} }, flags: {}, shared: { trace } });

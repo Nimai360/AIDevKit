@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';test('skills phase4',()=>assert.ok(fs.existsSync('plugins/deviakit-core/skills/feature-dossier/SKILL.md')));

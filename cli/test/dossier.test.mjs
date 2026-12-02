@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {slugifyDossier}from '../../plugins/deviakit-core/hooks/lib/dossier.mjs';test('slug',()=>assert.equal(slugifyDossier('ação.v2'),'acao.v2'));
