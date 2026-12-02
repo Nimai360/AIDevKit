@@ -369,7 +369,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 8: User Story 6 — Empacotamento (P3)
 
-- [ ] T026 [P] [US6] Documentação de componentes
+- [x] T026 [P] [US6] Documentação de componentes
   - **Depende de**: T024 (latência medida)
   - **FILES**: criar `docs/components/boundaries.md` (index/adapters/consultas/H8: comandos, arquivos gerados, modo `denyOnce` e por quê — research D1 com a citação da doc —, latências medidas, limitações); editar `docs/components/hooks.md` (**só** +1 linha na tabela para H8 e 1 parágrafo do modo), `README.md` (**só** 1 linha na lista de comandos: `index`, `flow`, `impact`, `impl`, `route`); criar `cli/test/docs-fase5.test.mjs`
   - **DO_NOT_CHANGE**: demais linhas de `hooks.md`/`README.md`
