@@ -16,7 +16,7 @@
       "type": "object",
       "properties": {
         "enabled": { "type": "boolean", "default": true },
-        "mode": { "enum": ["additionalContext", "denyOnce"], "default": "additionalContext" },
+        "mode": { "enum": ["additionalContext", "denyOnce"], "default": "denyOnce" },
         "minCallers": { "type": "integer", "minimum": 0, "default": 1 }
       }
     },
@@ -63,7 +63,11 @@
               "type": "array",
               "items": {
                 "type": "object",
-                "properties": { "publish": { "type": "string" }, "topicFrom": { "type": "string" } }
+                "properties": {
+                  "publish": { "type": "string" },
+                  "consume": { "type": "string" },
+                  "topicFrom": { "enum": ["typeName", "typeArg", "firstArgLiteral"], "default": "typeName" }
+                }
               }
             }
           }
@@ -72,6 +76,12 @@
           "type": "object",
           "properties": { "httpClients": { "type": "array", "items": { "type": "string" } } }
         }
+      }
+    },
+    "index": {
+      "type": "object",
+      "properties": {
+        "adapterTimeoutSec": { "type": "integer", "minimum": 1, "default": 300 }
       }
     }
   }

@@ -73,7 +73,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `argumentos exatos`: `graphifyAffected({label:'X()', graph:'g.json', depth:1, run})` chama `run('graphify', ['affected','X()','--graph','g.json','--depth','1'], …)`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/graphify.test.mjs`
 
-- [ ] T006 [P] Config: modo do H8, messagePatterns, index (arquivos compartilhados)
+- [x] T006 [P] Config: modo do H8, messagePatterns, index (arquivos compartilhados)
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/config.mjs` (**só** `DEFAULTS.impactBrief.mode` → `'denyOnce'`, `DEFAULTS.boundaries.dotnet.messagePatterns` → `[]`, acrescentar `DEFAULTS.index = { adapterTimeoutSec: 300 }`), `cli/schema/config.schema.json` (**só** `impactBrief.mode.default`, item de `messagePatterns` com `publish`, `consume`, `topicFrom: enum ['typeName','typeArg','firstArgLiteral']`, propriedade `index.adapterTimeoutSec` integer ≥ 1), `plugins/deviakit-core/hooks/lib/config.test.mjs` (acrescentar casos)
   - **DO_NOT_CHANGE**: assinatura `loadConfig({cwd, home})`; demais chaves de `DEFAULTS` (inclusive as acrescentadas por Fases 3/4/7); semântica de precedência
   - **ACCEPT**:
