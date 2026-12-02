@@ -108,7 +108,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `INDEX com duas fontes`: ordenado por fonte e depois ordem do documento; célula sem `|` nem quebra de linha (título `A|B` → `A\|B` ou `A/B`: escolher `A/B` e testar)
   - **VALIDATE**: `node --test cli/test/docs-ingest/ingest.test.mjs cli/test/docs-ingest/split.test.mjs`
 
-- [ ] T006 Comando `deviakit docs-ingest` + registro no bin + e2e com MarkItDown real
+- [x] T006 Comando `deviakit docs-ingest` + registro no bin + e2e com MarkItDown real
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T003, T005, T007
   - **FILES**: criar `cli/src/docs-ingest.mjs`, `cli/test/docs-ingest/cli.test.mjs`; editar `cli/bin/deviakit.mjs` (só acrescentar `'docs-ingest'` ao fim de `COMMANDS`)
