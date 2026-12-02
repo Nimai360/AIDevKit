@@ -9,7 +9,7 @@ export const DEFAULTS = {
     binaryExtensions: ['.bin', '.docx', '.xlsx', '.pdf', '.zip', '.exe', '.dll'],
     syncedPaths: [],
   },
-  impactBrief: { enabled: true, mode: 'additionalContext', minCallers: 1 },
+  impactBrief: { enabled: true, mode: 'denyOnce', minCallers: 1 },
   verifyGate: { enabled: true, timeoutSec: 180, maxRounds: 2, commands: {} },
   lessonNudge: {
     enabled: true,
@@ -18,9 +18,10 @@ export const DEFAULTS = {
   dossier: { versioned: false },
   sessionBrief: { enabled: true, maxLines: 40, compactDossierMaxLines: 120 },
   boundaries: {
-    dotnet: { messagePatterns: [{ publish: 'IReceivedFileSink.Notify*', topicFrom: 'typeName' }] },
+    dotnet: { messagePatterns: [] },
     ts: { httpClients: ['fetch', 'axios', 'api.*'] },
   },
+  index: { adapterTimeoutSec: 300 },
 };
 
 const kind = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);

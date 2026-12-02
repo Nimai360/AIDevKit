@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-23T00:00:00.000Z",
+  "commit": null,
+  "lang": "ts",
+  "nodes": [
+    {
+      "id": "http:GET /api/files/{}",
+      "kind": "route",
+      "method": "GET",
+      "path": "/api/files/{}"
+    },
+    {
+      "id": "http:POST /api/receive",
+      "kind": "route",
+      "method": "POST",
+      "path": "/api/receive"
+    },
+    {
+      "id": "ts:acme-web/src/api/receive.ts#sendReceive",
+      "kind": "method",
+      "name": "sendReceive",
+      "file": "acme-web/src/api/receive.ts",
+      "line": 1,
+      "lang": "ts"
+    },
+    {
+      "id": "ts:acme-web/src/files.ts#getFile",
+      "kind": "method",
+      "name": "getFile",
+      "file": "acme-web/src/files.ts",
+      "line": 1,
+      "lang": "ts"
+    },
+    {
+      "id": "ts:acme-web/src/upload.ts#uploadAll",
+      "kind": "method",
+      "name": "uploadAll",
+      "file": "acme-web/src/upload.ts",
+      "line": 5,
+      "lang": "ts"
+    }
+  ],
+  "edges": [
+    {
+      "from": "ts:acme-web/src/api/receive.ts#sendReceive",
+      "to": "http:POST /api/receive",
+      "kind": "http_calls",
+      "meta": {
+        "confidence": "exact",
+        "at": "acme-web/src/api/receive.ts:2",
+        "client": "fetch"
+      }
+    },
+    {
+      "from": "ts:acme-web/src/files.ts#getFile",
+      "to": "http:GET /api/files/{}",
+      "kind": "http_calls",
+      "meta": {
+        "confidence": "template",
+        "at": "acme-web/src/files.ts:2",
+        "client": "fetch"
+      }
+    },
+    {
+      "from": "ts:acme-web/src/upload.ts#uploadAll",
+      "to": "http:POST /api/receive",
+      "kind": "http_calls",
+      "meta": {
+        "confidence": "template",
+        "at": "acme-web/src/upload.ts:6",
+        "client": "axios"
+      }
+    }
+  ],
+  "stats": {
+    "files": 3,
+    "unresolved": 1
+  }
+}

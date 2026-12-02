@@ -228,6 +228,8 @@ Finos: rodam `deviakit flow|impact $ARGUMENTS` via Bash usando o shim
 `plugins/deviakit-core/bin/deviakit` da Fase 4 (D7 de lá) e repassam a saída. Se o shim ainda
 não existir ao implementar, o comando usa `node "<kitRoot>/cli/bin/deviakit.mjs"` conforme o
 README e a pendência fica registrada aqui.
+**Pendência (2026-12-02, T025):** o shim `plugins/deviakit-core/bin/deviakit` (Fase 4) ainda não existe nesta
+branch; `dk-flow.md`/`dk-impact.md` tentam `deviakit` e caem para `node "${CLAUDE_PLUGIN_ROOT}/../../cli/bin/deviakit.mjs"`.
 
 ## D20 — Plugins deviakit-dotnet / deviakit-ts nesta fase
 

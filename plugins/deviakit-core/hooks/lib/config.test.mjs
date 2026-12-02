@@ -56,7 +56,7 @@ test('JSON inválido → defaults + erro', () => {
 test('defaults obrigatórios', () => {
   assert.equal(DEFAULTS.guards.maxReadBytes, 262144);
   assert.deepEqual(DEFAULTS.guards.syncedPaths, []);
-  assert.equal(DEFAULTS.impactBrief.mode, 'additionalContext');
+  assert.equal(DEFAULTS.impactBrief.mode, 'denyOnce'); // Fase 5 research D1
   assert.deepEqual(DEFAULTS.lessonNudge.correctionPatterns, ['não é isso', 'errado', 'de novo', 'não funcionou', 'wrong', 'broke']);
 });
 
@@ -131,4 +131,42 @@ test('schema da fase 4: tipos e defaults', () => {
   assert.deepEqual(schema.properties.dossier.properties.versioned, { type: 'boolean', default: false });
   assert.deepEqual(schema.properties.sessionBrief.properties.enabled, { type: 'boolean', default: true });
   assert.deepEqual(schema.properties.sessionBrief.properties.compactDossierMaxLines, { type: 'integer', minimum: 1, default: 120 });
+});
+
+// --- Fase 5 (T006) ---
+const SCHEMA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'cli', 'schema', 'config.schema.json');
+
+test('impactBrief default denyOnce', () => {
+  const { config } = loadConfig({ cwd: tmp(), home: tmp() });
+  assert.deepEqual(config.impactBrief, { enabled: true, mode: 'denyOnce', minCallers: 1 });
+});
+
+test('messagePatterns default vazio', () => {
+  const { config } = loadConfig({ cwd: tmp(), home: tmp() });
+  assert.deepEqual(config.boundaries.dotnet.messagePatterns, []);
+});
+
+test('index default', () => {
+  const { config } = loadConfig({ cwd: tmp(), home: tmp() });
+  assert.equal(config.index.adapterTimeoutSec, 300);
+});
+
+test('projeto sobrescreve modo do impactBrief', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { impactBrief: { mode: 'additionalContext' } });
+  const { config } = loadConfig({ cwd, home: tmp() });
+  assert.equal(config.impactBrief.mode, 'additionalContext');
+  assert.equal(config.impactBrief.minCallers, 1);
+});
+
+test('schema: mode default denyOnce, topicFrom enum, index.adapterTimeoutSec', () => {
+  const s = JSON.parse(fs.readFileSync(SCHEMA, 'utf8'));
+  assert.equal(s.properties.impactBrief.properties.mode.default, 'denyOnce');
+  const item = s.properties.boundaries.properties.dotnet.properties.messagePatterns.items;
+  assert.deepEqual(item.properties.topicFrom.enum, ['typeName', 'typeArg', 'firstArgLiteral']);
+  assert.equal(item.properties.consume.type, 'string');
+  assert.equal(item.properties.publish.type, 'string');
+  const idx = s.properties.index.properties.adapterTimeoutSec;
+  assert.equal(idx.type, 'integer');
+  assert.equal(idx.minimum, 1);
 });

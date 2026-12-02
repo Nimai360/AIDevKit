@@ -1,0 +1,2 @@
+Shortest path (2 hops):
+  sendReceive() --calls [INFERRED]--> POST /api/receive --calls [EXTRACTED]--> ReceiveController.Post()

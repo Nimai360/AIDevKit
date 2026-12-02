@@ -1,0 +1,2 @@
+Shortest path (4 hops):
+  ReceiveController.Post() --calls [INFERRED]--> IFileProcessor.ProcessFile() --calls/dispatches_to [EXTRACTED/INFERRED]--> FileProcessor.ProcessFile() --calls [EXTRACTED]--> msg FileConverted --calls [EXTRACTED]--> ConvertedHandler.Handle()

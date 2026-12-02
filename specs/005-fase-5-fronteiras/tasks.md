@@ -24,7 +24,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **ACCEPT**: arquivos existem; 0001 contém as seções "Decisão" e "Aceite"; 0002 contém "Gatilho para reabrir" (verificado em T030 por teste de docs)
   - **VALIDATE**: `node --test cli/test/repo-hygiene.test.mjs`
 
-- [ ] T002 [P] Fixture de projeto .NET `Acme.Receive` (Controller + DI + Worker + handler)
+- [x] T002 [P] Fixture de projeto .NET `Acme.Receive` (Controller + DI + Worker + handler)
   - **FILES**: criar `adapters/dotnet/test/fixtures/Acme.Receive/{Acme.Receive.csproj, Program.cs, Controllers.cs, Services.cs, Messaging.cs}`, `adapters/dotnet/test/fixtures/adapter-config.json`
   - **Conteúdo**: csproj `Microsoft.NET.Sdk.Web`, `net8.0`, `Nullable enable`, **sem PackageReference**. `Program.cs` (top-level, nesta ordem): `AddControllers()`; `AddScoped<IFileProcessor, FileProcessor>()`; `AddSingleton<IAcmeBus, InMemoryBus>()`; `AddTransient<IAcmeHandler<FileConverted>, ConvertedHandler>()`; `AddHostedService<WorkerJob>()`; `Configure<ConverterOptions>(builder.Configuration.GetSection("Converter"))`; `MapControllers()`; `app.MapGet("/api/health", () => "ok")`. `Controllers.cs` (ns `Acme.Receive.Controllers`): `record ReceiveRequest(string Path)`; `[ApiController][Route("api/[controller]")] ReceiveController(IFileProcessor processor)` com `[HttpPost] Task<IActionResult> Post([FromBody] ReceiveRequest req, CancellationToken ct)` chamando `processor.ProcessFile(req.Path, ct)`; `[ApiController][Route("api/files")] FilesController` com `[HttpGet("{id:int}")] IActionResult Get(int id)`. `Services.cs` (ns `Acme.Receive.Services`): `IFileProcessor.ProcessFile(string path, CancellationToken ct) : Task`; `FileProcessor(IAcmeBus bus)` cujo `ProcessFile` faz `await bus.Publish(new FileConverted(path))`; `ConverterOptions { bool Enabled }`; `WorkerJob(IServiceScopeFactory f) : BackgroundService` com `ExecuteAsync` → `Run(ct)` e `Run` resolvendo `IFileProcessor` e chamando `ProcessFile`. `Messaging.cs` (ns `Acme.Receive.Messaging`): `IAcmeBus.Publish<T>(T message) : Task`; `InMemoryBus : IAcmeBus`; `IAcmeHandler<T>.Handle(T message) : Task`; `record FileConverted(string Path)`; `ConvertedHandler : IAcmeHandler<FileConverted>`. `adapter-config.json` = `{"boundaries":{"messagePatterns":[{"publish":"IAcmeBus.Publish*","topicFrom":"typeArg"},{"consume":"IAcmeHandler<*>.Handle","topicFrom":"typeArg"}]},"guards":{"syncedPaths":[]}}`
   - **DO_NOT_CHANGE**: `cli/test/repo-hygiene.test.mjs`; `.gitattributes`
@@ -34,7 +34,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - com dotnet presente: `dotnet build <cópia temp da fixture> -v q` sai 0 (`skip` sem dotnet)
   - **VALIDATE**: `node --test adapters/dotnet/test/fixture.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T003 [P] Fixture de projeto TS `acme-web` (cliente fetch/axios)
+- [x] T003 [P] Fixture de projeto TS `acme-web` (cliente fetch/axios)
   - **FILES**: criar `adapters/ts/test/fixtures/acme-web/{package.json, tsconfig.json, src/api/receive.ts, src/upload.ts, src/files.ts}`
   - **Conteúdo**: `package.json` `{"name":"acme-web","private":true,"type":"module"}` (sem deps); `tsconfig.json` `{"compilerOptions":{"target":"ES2022","module":"ESNext","strict":true},"include":["src"]}`; `receive.ts`: `export async function sendReceive(path: string) { return fetch('/api/receive', { method: 'POST', body: JSON.stringify({ path }) }); }`; `upload.ts`: `import axios from 'axios'; const BASE = import.meta.env?.API ?? ''; export async function uploadAll(paths: string[]) { for (const p of paths) await axios.post(\`${BASE}/api/receive\`, { path: p }); }`; `files.ts`: `export function getFile(id: number) { return fetch(\`/api/files/${id}\`); }` e `export function dynamicCall(url: string) { return fetch(url); }`
   - **DO_NOT_CHANGE**: `cli/test/repo-hygiene.test.mjs`
@@ -45,7 +45,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 2: Foundational
 
-- [ ] T004 [P] Esquema `boundaries` + validador zero-deps
+- [x] T004 [P] Esquema `boundaries` + validador zero-deps
   - **FILES**: criar `cli/schema/boundaries.schema.json`, `cli/src/index/schema.mjs`, `cli/test/index/schema.test.mjs`
   - **Exporta**: `NODE_KINDS` (`['type','method','route','topic','config']`), `EDGE_KINDS` (`['di_binds','http_serves','http_calls','publishes','consumes','reads_config']`), `CONFIDENCE` (`['exact','template','guess']`), `LIFETIMES`, `validateBoundaries(doc) → { ok, errors: string[] }` (erros com caminho JSON, ex. `edges[2].kind`)
   - **DO_NOT_CHANGE**: data-model.md §1 (formato); `cli/schema/config.schema.json`
@@ -58,7 +58,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `enums do schema = enums do código`: `boundaries.schema.json` → enum de `nodes.items.properties.kind` deepEqual `NODE_KINDS`; idem arestas e confidence
   - **VALIDATE**: `node --test cli/test/index/schema.test.mjs`
 
-- [ ] T005 [P] Lib graphify: execução + parsers de `path`/`affected`
+- [x] T005 [P] Lib graphify: execução + parsers de `path`/`affected`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/graphify.mjs`, `plugins/deviakit-core/hooks/lib/graphify.test.mjs`, `plugins/deviakit-core/hooks/fixtures/graphify/{path-ok.txt, path-none.txt, path-ambiguous.txt, affected-ok.txt, affected-nomatch.txt}` (conteúdo = blocos de research D3, byte a byte)
   - **Exporta**: `parsePath(text) → { status: 'ok'|'no-path'|'no-match'|'unknown', hops: [{from,to,relation,context,confidence}], warnings[] }`; `parseAffected(text) → { status: 'ok'|'none'|'no-match'|'unknown', target, relations[], depth, nodes: [{label,relation,file,line}] }`; `graphifyPath({ from, to, graph, run, timeoutMs })`, `graphifyAffected({ label, graph, depth, run, timeoutMs })`; `defaultRun(cmd, args, { timeoutMs })` (execFile, sem shell; comando = `process.env.DEVIAKIT_GRAPHIFY || 'graphify'`; ENOENT → `{ notFound: true }`); `graphifyVersion(run)`
   - **DO_NOT_CHANGE**: `runtime.mjs`, `config.mjs`, `paths.mjs`
@@ -73,7 +73,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `argumentos exatos`: `graphifyAffected({label:'X()', graph:'g.json', depth:1, run})` chama `run('graphify', ['affected','X()','--graph','g.json','--depth','1'], …)`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/graphify.test.mjs`
 
-- [ ] T006 [P] Config: modo do H8, messagePatterns, index (arquivos compartilhados)
+- [x] T006 [P] Config: modo do H8, messagePatterns, index (arquivos compartilhados)
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/config.mjs` (**só** `DEFAULTS.impactBrief.mode` → `'denyOnce'`, `DEFAULTS.boundaries.dotnet.messagePatterns` → `[]`, acrescentar `DEFAULTS.index = { adapterTimeoutSec: 300 }`), `cli/schema/config.schema.json` (**só** `impactBrief.mode.default`, item de `messagePatterns` com `publish`, `consume`, `topicFrom: enum ['typeName','typeArg','firstArgLiteral']`, propriedade `index.adapterTimeoutSec` integer ≥ 1), `plugins/deviakit-core/hooks/lib/config.test.mjs` (acrescentar casos)
   - **DO_NOT_CHANGE**: assinatura `loadConfig({cwd, home})`; demais chaves de `DEFAULTS` (inclusive as acrescentadas por Fases 3/4/7); semântica de precedência
   - **ACCEPT**:
@@ -84,7 +84,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `schema`: `properties.impactBrief.properties.mode.default === 'denyOnce'`; enum de `topicFrom` deepEqual `['typeName','typeArg','firstArgLiteral']`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/config.test.mjs cli/test/doctor.test.mjs`
 
-- [ ] T007 [P] Normalização de rota
+- [x] T007 [P] Normalização de rota
   - **FILES**: criar `cli/src/index/routes.mjs`, `cli/test/index/routes.test.mjs`
   - **Exporta**: `normalizeRoute(method, rawPath) → { method, path, confidence } | null`; `routeId(method, path) → 'http:<M> <path>'`; `routeNodeId(method, path) → 'http_<m>_<...>'`; `routeLabel`
   - **DO_NOT_CHANGE**: regras de research D12
@@ -98,7 +98,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `routeNodeId('GET','/api/files/{}') === 'http_get_api_files_p'`; `routeId('POST','/api/receive') === 'http:POST /api/receive'`; `routeLabel` → `'POST /api/receive'`
   - **VALIDATE**: `node --test cli/test/index/routes.test.mjs`
 
-- [ ] T008 Fixtures do núcleo: grafo gravado + boundaries esperados (fonte única dos snapshots)
+- [x] T008 Fixtures do núcleo: grafo gravado + boundaries esperados (fonte única dos snapshots)
   - **Depende de**: T002, T003, T004
   - **FILES**: criar `cli/test/fixtures/fronteiras/graph.json`, `cli/test/fixtures/fronteiras/boundaries.dotnet.json`, `cli/test/fixtures/fronteiras/boundaries.ts.json`, `cli/test/fixtures/fronteiras/README.md` (3 linhas: como regenerar), `cli/test/index/fixtures.test.mjs`
   - **Procedimento** (`graph.json`): copiar `adapters/dotnet/test/fixtures/Acme.Receive/` e `adapters/ts/test/fixtures/acme-web/` para um dir temporário `T/` (mesmos nomes), rodar `graphify update T` com graphify **0.9.65**, copiar `T/graphify-out/graph.json` (apagar campo de caminho absoluto, se houver). `boundaries.*.json`: escritos à mão conforme data-model §1, com raiz = `T/` (paths `Acme.Receive/...`, `acme-web/src/...`), ids `cs:Acme.Receive.*` / `ts:acme-web/src/...#fn`, `generatedAt: "2026-11-23T00:00:00.000Z"`, `commit: null`. Conteúdo mínimo: dotnet = 4 `di_binds` de tipo (IFileProcessor, IAcmeBus, IAcmeHandler<FileConverted>, IHostedService→WorkerJob) + `di_binds` de membro `IFileProcessor.ProcessFile→FileProcessor.ProcessFile`, 3 `http_serves` (`POST /api/receive` com `request: Acme.Receive.Controllers.ReceiveRequest`, `GET /api/files/{}`, `GET /api/health`), 1 `publishes`, 1 `consumes`, 1 `reads_config`; ts = 3 `http_calls` (sendReceive exact, uploadAll template, getFile template) e `stats.unresolved: 1`
@@ -116,7 +116,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 **Goal**: ADR 0001 implementado e provado. **Independent Test**: T010 + T011.
 
-- [ ] T009 [US1] Merge de boundaries por adapter
+- [x] T009 [US1] Merge de boundaries por adapter
   - **Depende de**: T004, T007, T008
   - **FILES**: criar `cli/src/index/merge.mjs`, `cli/test/index/merge.test.mjs`
   - **Exporta**: `mergeBoundaries(list: Boundaries[]) → Boundaries` (sem `lang`, com `adapters`, ordenação data-model §1); `joinRoutes(b) → { pairs: [{route, servers[], clients[]}], orphans: { servers[], clients[] } }`
@@ -128,7 +128,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `generatedAt = maior dos adapters`; aresta duplicada (mesmo kind/from/to) aparece 1×
   - **VALIDATE**: `node --test cli/test/index/merge.test.mjs`
 
-- [ ] T010 [US1] Construção do grafo mesclado (ADR 0001)
+- [x] T010 [US1] Construção do grafo mesclado (ADR 0001)
   - **Depende de**: T009
   - **FILES**: criar `cli/src/index/graph-merge.mjs`, `cli/test/index/graph-merge.test.mjs`
   - **Exporta**: `qualifyMethodLabels(graph) → graph` (cópia); `resolveNode(graph, bNode) → nodeId|null`; `buildMergedGraph({ graph, boundaries, sourceGraph, sourceBuiltAt, boundariesSha1 }) → { merged, stats: { addedNodes, addedLinks, unresolved } }` — **pura**, nunca muta `graph`
@@ -145,7 +145,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `determinístico`: duas chamadas → `JSON.stringify` igual
   - **VALIDATE**: `node --test cli/test/index/graph-merge.test.mjs`
 
-- [ ] T011 [US1] Teste de contrato com o graphify real + saídas gravadas
+- [x] T011 [US1] Teste de contrato com o graphify real + saídas gravadas
   - **Depende de**: T005, T010
   - **FILES**: criar `cli/test/index/graphify-contract.test.mjs`, `cli/test/fixtures/fronteiras/graphify/{path-client-handler.txt, affected-post.txt, path-post-handler.txt, affected-processfile.txt}` (saídas reais de 0.9.65 sobre o mesclado da fixture, gravadas por quem implementa)
   - **DO_NOT_CHANGE**: `cli/test/fixtures/fronteiras/graph.json`
@@ -158,7 +158,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `versão`: `graphify --version` contém `0.9.65`; se diferente → falha com mensagem "atualize pin e fixtures gravadas (ADR 0001 item 7)"
   - **VALIDATE**: `node --test cli/test/index/graphify-contract.test.mjs`
 
-- [ ] T012 [US1] Descoberta/execução de adapters + cache incremental
+- [x] T012 [US1] Descoberta/execução de adapters + cache incremental
   - **Depende de**: T004, T006
   - **FILES**: criar `cli/src/index/adapters.mjs`, `cli/src/index/cache.mjs`, `cli/test/index/adapters.test.mjs`, `cli/test/fixtures/fake-adapters/fake/{adapter.json, fake-adapter.mjs}`
   - **Exporta**: `discoverAdapters(adaptersDir) → Descriptor[]`; `detectAdapters(root, descriptors) → Descriptor[]`; `runAdapter({ descriptor, root, config, out, runner, timeoutMs, kitHome }) → { status, warnings[], doc? }` (substitui `${ADAPTER_DIR}`/`${ARTIFACTS}`, acrescenta `--root --config --out`, valida a saída); `fingerprint(root, inputs, exclude) → sha1`; `readCache(root)`, `writeCache(root, cache)`
@@ -173,7 +173,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `fingerprint estável e sensível`: 2 chamadas iguais → mesmo sha1; `touch` com novo mtime em input → muda; arquivo em `exclude` → não muda
   - **VALIDATE**: `node --test cli/test/index/adapters.test.mjs`
 
-- [ ] T013 [US1] Comando `deviakit index`
+- [x] T013 [US1] Comando `deviakit index`
   - **Depende de**: T009, T010, T012
   - **FILES**: criar `cli/src/index.mjs`, `cli/test/index/index.test.mjs`; editar `cli/bin/deviakit.mjs` (**só** acrescentar `'index'` em `COMMANDS`)
   - **Exporta**: `main(args)`, `runIndex({ root, kitRoot, home, runner, now, force }) → IndexReport` (contracts/cli.md)
@@ -194,7 +194,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 4: User Story 2 — Adapter .NET (P1)
 
-- [ ] T014 [US2] Projeto do adapter .NET (esqueleto, I/O, modelo)
+- [x] T014 [US2] Projeto do adapter .NET (esqueleto, I/O, modelo)
   - **FILES**: criar `adapters/dotnet/adapter.json` (data-model §3), `adapters/dotnet/src/Deviakit.Boundaries.Dotnet/Deviakit.Boundaries.Dotnet.csproj`, `.../Program.cs` (args `--root --config --out`, `MSBuildLocator.RegisterDefaults()`, abre solução/projetos, `syncedPaths` → `UseArtifactsOutput`/`ArtifactsPath` temp, exit 3 sem `project.assets.json`, escrita atômica), `.../Model.cs` (records de nó/aresta + serialização ordenada camelCase), `adapters/dotnet/test/boundaries.test.mjs`; editar `.gitignore` (**só** acrescentar `adapters/dotnet/**/bin/`, `adapters/dotnet/**/obj/`, `adapters/ts/node_modules/`)
   - **Versões**: `net8.0`, `RollForward Major`, `Microsoft.Build.Locator 1.11.2`, `Microsoft.CodeAnalysis.Workspaces.MSBuild 5.6.0`, `Microsoft.CodeAnalysis.CSharp.Workspaces 5.6.0` (research D7). `Microsoft.Build*` transitivos com `ExcludeAssets="runtime"` se o build avisar.
   - **DO_NOT_CHANGE**: `contracts/adapter.md`; esquema `boundaries`
@@ -205,7 +205,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `determinístico`: 2 execuções → JSON igual ignorando `generatedAt`
   - **VALIDATE**: `dotnet build adapters/dotnet/src/Deviakit.Boundaries.Dotnet -c Release` e `node --test adapters/dotnet/test/boundaries.test.mjs`
 
-- [ ] T015 [US2] Extrator de DI
+- [x] T015 [US2] Extrator de DI
   - **Depende de**: T014
   - **FILES**: criar `adapters/dotnet/src/Deviakit.Boundaries.Dotnet/DiExtractor.cs`; editar `Program.cs` (só registrar o extrator), `adapters/dotnet/test/boundaries.test.mjs` (casos)
   - **DO_NOT_CHANGE**: `Model.cs` (formato), I/O do `Program.cs`
@@ -217,7 +217,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `Singleton IAcmeBus → InMemoryBus`; total de `di_binds` de tipo = 4
   - **VALIDATE**: `node --test adapters/dotnet/test/boundaries.test.mjs`
 
-- [ ] T016 [US2] Extrator HTTP (controllers + minimal API + DTO)
+- [x] T016 [US2] Extrator HTTP (controllers + minimal API + DTO)
   - **Depende de**: T015 (mesmo test file) e T007 (regras de rota espelhadas em C#)
   - **FILES**: criar `adapters/dotnet/src/Deviakit.Boundaries.Dotnet/HttpExtractor.cs`; editar `Program.cs` (registro), `adapters/dotnet/test/boundaries.test.mjs`
   - **DO_NOT_CHANGE**: normalização D12 (o teste compara com `normalizeRoute` do núcleo)
@@ -228,7 +228,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `ids de rota = núcleo`: para cada nó `route`, `routeId(n.method, n.path) === n.id` usando `cli/src/index/routes.mjs`
   - **VALIDATE**: `node --test adapters/dotnet/test/boundaries.test.mjs`
 
-- [ ] T017 [US2] Extratores de mensageria e config + snapshot final
+- [x] T017 [US2] Extratores de mensageria e config + snapshot final
   - **Depende de**: T016, T008
   - **FILES**: criar `adapters/dotnet/src/Deviakit.Boundaries.Dotnet/MessagingExtractor.cs`, `.../ConfigExtractor.cs`; editar `Program.cs` (registro), `adapters/dotnet/test/boundaries.test.mjs`; editar `cli/test/fixtures/fronteiras/boundaries.dotnet.json` **só se** a diferença for de campo não previsto em T008 (justificar no relatório)
   - **DO_NOT_CHANGE**: research D11 (semântica dos padrões)
@@ -244,7 +244,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 5: User Story 3 — Adapter TS (P1)
 
-- [ ] T018 [US3] Adapter TS: pacote, entrada e `fetch`
+- [x] T018 [US3] Adapter TS: pacote, entrada e `fetch`
   - **Depende de**: T003, T004, T007
   - **FILES**: criar `adapters/ts/package.json` (`"ts-morph": "28.0.0"` exato, `type: module`, `private`), `adapters/ts/package-lock.json` (gerado por `npm install --prefix adapters/ts`), `adapters/ts/adapter.json`, `adapters/ts/bin/boundaries-ts.mjs`, `adapters/ts/src/extract.mjs`, `adapters/ts/test/boundaries.test.mjs`
   - **Exporta** (`extract.mjs`): `extractBoundaries({ root, config }) → Boundaries`; importa `normalizeRoute`/`routeId` de `../../../cli/src/index/routes.mjs` (mesma regra do núcleo, sem cópia)
@@ -256,7 +256,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `bin`: `node adapters/ts/bin/boundaries-ts.mjs --root adapters/ts/test/fixtures --config <tmp cfg> --out <tmp>/o.json` sai 0 e `validateBoundaries` ok
   - **VALIDATE**: `npm ci --prefix adapters/ts` e `node --test adapters/ts/test/boundaries.test.mjs`
 
-- [ ] T019 [US3] Adapter TS: axios/clientes configurados, snapshot e CI
+- [x] T019 [US3] Adapter TS: axios/clientes configurados, snapshot e CI
   - **Depende de**: T018, T008
   - **FILES**: editar `adapters/ts/src/extract.mjs`, `adapters/ts/test/boundaries.test.mjs`, `.github/workflows/ci.yml` (**só** acrescentar, antes de "Testes", o passo `- name: Deps do adapter TS` / `run: npm ci --prefix adapters/ts`)
   - **DO_NOT_CHANGE**: demais passos/pins do CI; job gitleaks
@@ -271,7 +271,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 6: User Story 4 — Consultas (P2)
 
-- [ ] T020 [P] [US4] `resolveQuery` + `deviakit route` + `deviakit impl`
+- [x] T020 [P] [US4] `resolveQuery` + `deviakit route` + `deviakit impl`
   - **Depende de**: T009
   - **FILES**: criar `cli/src/query/resolve.mjs`, `cli/src/route.mjs`, `cli/src/impl.mjs`, `cli/test/query/route-impl.test.mjs`, `cli/test/query/resolve.test.mjs`
   - **Exporta**: `resolveQuery(merged, q) → { status:'ok'|'none'|'ambiguous', label?, id?, candidates? }` (aceita `ReceiveController.Post`, `ReceiveController.Post()`, nome simples único, id `cs:...`, caminho de arquivo); `main(args)` em `route.mjs`/`impl.mjs`
@@ -286,7 +286,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `sem índice`: sem `.deviakit/boundaries.json` → exit 1 `rode deviakit index`
   - **VALIDATE**: `node --test cli/test/query/route-impl.test.mjs cli/test/query/resolve.test.mjs`
 
-- [ ] T021 [US4] `deviakit flow`
+- [x] T021 [US4] `deviakit flow`
   - **Depende de**: T005, T010, T020
   - **FILES**: criar `cli/src/flow.mjs`, `cli/test/query/flow.test.mjs`
   - **Exporta**: `main(args)`, `runFlow({ root, from, to, run }) → { status, hops }` (anota `kind`/`lifetime`/`confidence` de cada salto pelo `boundaries.json`, não pelo texto do graphify)
@@ -301,7 +301,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `real` (skip sem graphify): mesmo aceite com `defaultRun` sobre o mesclado da fixture
   - **VALIDATE**: `node --test cli/test/query/flow.test.mjs`
 
-- [ ] T022 [P] [US4] Impact brief (lib compartilhada) + `deviakit impact`
+- [x] T022 [P] [US4] Impact brief (lib compartilhada) + `deviakit impact`
   - **Depende de**: T005, T010; Fase 3 T022 (`hooks/lib/lessons.mjs`) e Fase 4 T005 (`fmtAge` em `hooks/lib/session-brief.mjs`) — importar, não reimplementar
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/impact-brief.mjs`, `plugins/deviakit-core/hooks/lib/impact-brief.test.mjs`, `cli/src/impact.mjs`, `cli/test/query/impact.test.mjs`
   - **Exporta**: `buildImpactBrief({ root, target, run, budgetMs, now }) → Brief` (data-model §7); `formatImpactBrief(brief) → string`; `impactKey(root, file)`. `impact.mjs`: `main(args)` usando as mesmas funções
@@ -319,7 +319,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `CLI`: `impact Acme.Receive/Services.cs` exit 0, saída = `formatImpactBrief` do mesmo brief (mesma função)
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/impact-brief.test.mjs cli/test/query/impact.test.mjs`
 
-- [ ] T023 [US4] Registrar comandos + reservar `tests-for` + aceites ponta a ponta
+- [x] T023 [US4] Registrar comandos + reservar `tests-for` + aceites ponta a ponta
   - **Depende de**: T013, T020, T021, T022
   - **FILES**: editar `cli/bin/deviakit.mjs` (**só** acrescentar `'route','impl','flow','impact'` em `COMMANDS` e `const RESERVED = { 'tests-for': 'Fase 7' }` tratado antes do erro de comando desconhecido); criar `cli/test/query/acceptance.test.mjs`
   - **DO_NOT_CHANGE**: despacho dinâmico; mensagem/exit 2 de comando desconhecido; a Fase 7 (T012) removerá `tests-for` de `RESERVED` ao adicioná-lo a `COMMANDS` **e removerá o caso `tests-for reservado` de `acceptance.test.mjs`** (o caso só vale até lá)
@@ -334,7 +334,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 7: User Story 5 — H8 impact-brief (P2)
 
-- [ ] T024 [US5] Hook H8 `impact-brief`
+- [x] T024 [US5] Hook H8 `impact-brief`
   - **Depende de**: T006, T022; Fase 3 T002 (`validSessionId`, `kitHome(...)/state`)
   - **FILES**: criar `plugins/deviakit-core/hooks/impact-brief.mjs`, `plugins/deviakit-core/hooks/impact-brief.test.mjs`, `plugins/deviakit-core/hooks/fixtures/impact-brief/{edit-services.json, edit-other.json, invalid.txt}`; editar `plugins/deviakit-core/hooks/hooks.json` (**só** +1 entrada, contracts/h8-hook.md), `cli/test/plugin-manifest.test.mjs` (**só** acrescentar `'Edit|MultiEdit': node('impact-brief')` ao mapa esperado)
   - **DO_NOT_CHANGE**: `runtime.mjs` (`runHook` e o protocolo de saída); entradas existentes de `hooks.json` (inclusão: Fases 2–4 já acrescentaram H12, H9/H10/H11, H6/H7); arquivos `<sid>.changed` e `<sid>.verify.json` (Fase 3)
@@ -353,7 +353,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `hooks.json`: `plugin-manifest.test.mjs` passa com o novo matcher
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/impact-brief.test.mjs cli/test/plugin-manifest.test.mjs`
 
-- [ ] T025 [P] [US5] Skill S3 `impact-analysis` + comandos `/dk-flow` e `/dk-impact`
+- [x] T025 [P] [US5] Skill S3 `impact-analysis` + comandos `/dk-flow` e `/dk-impact`
   - **Depende de**: T023 (nomes de comando)
   - **FILES**: criar `plugins/deviakit-core/skills/impact-analysis/SKILL.md`, `plugins/deviakit-core/commands/dk-flow.md`, `plugins/deviakit-core/commands/dk-impact.md`, `cli/test/commands-fase5.test.mjs`
   - **Conteúdo**: SKILL.md com frontmatter `name: impact-analysis` e `description` de gatilho ("antes de mudar assinatura, contrato, comportamento público ou código com muitos chamadores"); corpo ≤ 200 linhas com o roteiro §7.3 S3 (contrato → chamadores via Serena + `deviakit impact` → fronteiras via `deviakit route/impl/flow` → testes → invariantes/lições → riscos) e template de saída ≤ 25 linhas. Comandos: frontmatter `description` + `argument-hint`; corpo roda `deviakit flow $ARGUMENTS` / `deviakit impact $ARGUMENTS` (shim da Fase 4; fallback `node "<kitRoot>/cli/bin/deviakit.mjs"` documentado na própria página) e repassa a saída sem reinterpretar
@@ -376,7 +376,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **ACCEPT**: `boundaries.md` contém `deviakit index`, `graph.merged.json`, `denyOnce`, `0.9.65`, `docs/decisions/0001-graphify-merged-graph.md`; `hooks.md` contém `impact-brief`; ADR 0001 contém `## Decisão` e `## Aceite`; ADR 0002 contém `Gatilho para reabrir`; `repo-hygiene.test.mjs` verde
   - **VALIDATE**: `node --test cli/test/docs-fase5.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T027 [US6] Plugins `deviakit-dotnet` e `deviakit-ts` no marketplace
+- [x] T027 [US6] Plugins `deviakit-dotnet` e `deviakit-ts` no marketplace
   - **Depende de**: T024 (mesmo `plugin-manifest.test.mjs`)
   - **FILES**: criar `plugins/deviakit-dotnet/.claude-plugin/plugin.json`, `plugins/deviakit-ts/.claude-plugin/plugin.json` (mesmos campos do core: `name`, `version: "0.1.0"`, `description` pt-BR, `author: { "name": "DevIAKit contributors" }`, `license: "MIT"`); editar `.claude-plugin/marketplace.json` (**só** +2 entradas `{ name, source: "./plugins/<nome>", description }`), `cli/test/plugin-manifest.test.mjs` (**só** acrescentar teste)
   - **DO_NOT_CHANGE**: entrada `deviakit-core`; ids do manifest `deviakit-dotnet@deviakit` / `deviakit-ts@deviakit`
@@ -399,13 +399,13 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `registro da Fase 4` (skip se `cli/src/init/registry.mjs` ausente): `loadSteps()` inclui `{id:'index', order:70}` entre `gitignore` (60) e `suggest` (80)
   - **VALIDATE**: `node --test cli/test/init/index-step.test.mjs`
 
-- [ ] T029 [US6] Conferir o pin do graphify 0.9.65 (**sem editar o manifest**: o pin é da Fase 3 T021)
+- [x] T029 [US6] Conferir o pin do graphify 0.9.65 (**sem editar o manifest**: o pin é da Fase 3 T021)
   - **Depende de**: T011 verde com graphify 0.9.65 na máquina; Fase 3 T021
   - **FILES**: nenhum (só verificação). Se `graphify.pin` ainda não for `0.9.65` (Fase 3 não aplicada), parar e executar a T021 da Fase 3 antes — não duplicar a edição
   - **ACCEPT**: o teste `manifest: graphify fixado` da Fase 3 T021 passa; `graphify-contract.test.mjs` (T011) passa na máquina
   - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/index/graphify-contract.test.mjs`
 
-- [ ] T030 [US6] Rodada completa de validação da fase
+- [x] T030 [US6] Rodada completa de validação da fase
   - **Depende de**: T001–T029 e T033
   - **FILES**: nenhum novo (só correções pontuais dentro dos FILES das tarefas de origem)
   - **ACCEPT**: `npm test` verde na raiz (com skips justificados listados no relatório); `dotnet build adapters/dotnet/src/Deviakit.Boundaries.Dotnet -c Release` sai 0; `git diff --stat` só toca arquivos listados nas tarefas; `graphify-out/` não aparece no diff

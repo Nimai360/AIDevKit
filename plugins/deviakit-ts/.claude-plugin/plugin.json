@@ -1,0 +1,7 @@
+{
+  "name": "deviakit-ts",
+  "version": "0.1.0",
+  "description": "Stack TypeScript do DevIAKit: adapter ts-morph de chamadas HTTP de cliente usado por deviakit index.",
+  "author": { "name": "DevIAKit contributors" },
+  "license": "MIT"
+}
