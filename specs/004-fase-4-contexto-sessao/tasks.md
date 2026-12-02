@@ -421,7 +421,7 @@
     - `modelo`: `references/module-claude-md.md` ≤ 60 linhas e contém os 6 títulos do CLAUDE.md de módulo.
   - **VALIDATE**: `node --test cli/test/skills-phase4.test.mjs`
 
-- [ ] T020 Documentação do componente
+- [x] T020 Documentação do componente
   - Ler: `docs/components/hooks.md` (formato de página). Depende de T015, T017, T018, T019.
   - **FILES**: `docs/components/session-context.md`, `README.md`, `cli/test/docs-phase4.test.mjs`
   - Página: H6, H7, `init` (tabela de passos e ordens), contratos (`active-dossier`, `graph-dirty`, `lessons`), Q8 (decisão e como mudar),
