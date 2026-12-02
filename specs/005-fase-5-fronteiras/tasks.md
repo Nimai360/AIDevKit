@@ -217,7 +217,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `Singleton IAcmeBus → InMemoryBus`; total de `di_binds` de tipo = 4
   - **VALIDATE**: `node --test adapters/dotnet/test/boundaries.test.mjs`
 
-- [ ] T016 [US2] Extrator HTTP (controllers + minimal API + DTO)
+- [x] T016 [US2] Extrator HTTP (controllers + minimal API + DTO)
   - **Depende de**: T015 (mesmo test file) e T007 (regras de rota espelhadas em C#)
   - **FILES**: criar `adapters/dotnet/src/Deviakit.Boundaries.Dotnet/HttpExtractor.cs`; editar `Program.cs` (registro), `adapters/dotnet/test/boundaries.test.mjs`
   - **DO_NOT_CHANGE**: normalização D12 (o teste compara com `normalizeRoute` do núcleo)

@@ -18,6 +18,7 @@ public static class Program
     private static readonly Extractor[] Extractors =
     [
         DiExtractor.Extract,
+        HttpExtractor.Extract,
     ];
 
     public static async Task<int> Main(string[] args)

@@ -119,3 +119,38 @@ test('Singleton IAcmeBus e total de di_binds de tipo', { skip, ...T }, () => {
   assert.equal(edge('di_binds', `${M}IAcmeBus`, `${M}InMemoryBus`)?.meta.lifetime, 'Singleton');
   assert.equal(out.edges.filter((e) => e.kind === 'di_binds' && !e.meta.member).length, 4);
 });
+
+// ---- T016: HTTP ----
+test('controller com [controller]', { skip, ...T }, () => {
+  const e = edge('http_serves', `${C}ReceiveController.Post`, 'http:POST /api/receive');
+  assert.ok(e);
+  assert.equal(e.meta.request, 'Acme.Receive.Controllers.ReceiveRequest');
+  assert.equal(e.meta.at, `Acme.Receive/Controllers.cs:${lineOf('Controllers.cs', '[HttpPost]')}`);
+  const post = out.nodes.find((n) => n.id === `${C}ReceiveController.Post`);
+  assert.equal(post.line, lineOf('Controllers.cs', 'Task<IActionResult> Post('));
+  assert.equal(post.owner, 'ReceiveController');
+});
+
+test('parâmetro de rota', { skip, ...T }, () => {
+  const e = edge('http_serves', `${C}FilesController.Get`, 'http:GET /api/files/{}');
+  assert.ok(e);
+  assert.equal(e.meta.request, null, 'int não é DTO');
+});
+
+test('minimal API', { skip, ...T }, () => {
+  const e = out.edges.find((x) => x.kind === 'http_serves' && x.to === 'http:GET /api/health');
+  assert.ok(e);
+  assert.ok(e.from.startsWith('cs:Acme.Receive/Program.cs#lambda@'), e.from);
+  const n = out.nodes.find((x) => x.id === e.from);
+  assert.equal(n.kind, 'method');
+  assert.equal(n.line, lineOf('Program.cs', 'MapGet('));
+});
+
+test('ids de rota = núcleo', { skip, ...T }, () => {
+  const routes = out.nodes.filter((n) => n.kind === 'route');
+  assert.equal(routes.length, 3);
+  for (const n of routes) {
+    assert.equal(routeId(n.method, n.path), n.id);
+    assert.equal(normalizeRoute(n.method, n.path).path, n.path);
+  }
+});
