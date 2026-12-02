@@ -174,7 +174,7 @@
     - `git real` (repo tmp com 1 commit + 1 arquivo modificado + `defaultGit`): contém o nome da branch real e a linha ` M <arquivo>`.
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/session-brief.test.mjs`
 
-- [ ] T006 H6: entrada do hook + registro em `hooks.json`
+- [x] T006 H6: entrada do hook + registro em `hooks.json`
   - Ler: `contracts/session-brief.md`, research D5. Depende de T005.
   - **FILES**: `plugins/deviakit-core/hooks/session-brief.mjs`, `plugins/deviakit-core/hooks/session-brief.test.mjs`, `plugins/deviakit-core/hooks/hooks.json`
   - Hook: `runHook('session-brief', …, { timeoutMs: 5000 })`; `config.sessionBrief.enabled === false` →
