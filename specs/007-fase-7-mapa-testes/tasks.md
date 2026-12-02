@@ -134,7 +134,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `toolchain real` (skip sem `DEVIAKIT_TOOLCHAIN_TESTS=1` + dotnet + dotnet-coverage): copia fixture p/ tmp, `collect` real → recall: `covers` de cada teste ⊇ verdade da fixture (T014 reforça)
   - **VALIDATE**: `node --test cli/test/testmap/dotnet.test.mjs`
 
-- [ ] T010 [P] Módulo de stack TS (descoberta + coleta)
+- [x] T010 [P] Módulo de stack TS (descoberta + coleta)
   - **FILES**: criar `cli/src/testmap/stacks/ts.mjs`, `cli/test/testmap/ts.test.mjs`
   - **Interface**: a mesma de T009. Autodetecção do runner por `package.json` (`ts.runner: auto`); descoberta de testes por padrão `**/*.{test,spec}.{ts,tsx,js,jsx,mts}` fora de `node_modules`; `collect` por arquivo: vitest `npx vitest run <arquivo> --coverage.enabled --coverage.provider=v8 --coverage.reporter=json --coverage.reportsDirectory=<tmp>/<n> --coverage.all=false` ; jest `npx jest <arquivo> --coverage --coverageReporters=json --coverageDirectory=<tmp>/<n>` (conferir flags com `--help` da versão instalada antes; divergência → `--help` vence); parse com T008. Pacote de cobertura ausente (saída contém `Cannot find dependency '@vitest/coverage-v8'` ou equivalente) → `ok:false` + aviso pt-BR "instale @vitest/coverage-v8@<mesma versão do vitest> no projeto"; nada é instalado automaticamente.
   - **DO_NOT_CHANGE**: `package.json`/config do usuário (nunca escrever)

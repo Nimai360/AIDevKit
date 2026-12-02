@@ -206,7 +206,7 @@ test('teste novo alterado (ts) entra sem varrer o disco', () => {
   const selection = select(env, ['web/test/novo.test.ts'], { readdir: () => [] });
   const file = 'web/test/novo.test.ts';
   assert.deepEqual(selection.tests, [{ id: `ts:${file}`, origin: 'new', via: [file] }]);
-  assert.equal(selection.commands[0].argv.at(-1), 'web/test/novo.test.ts');
+  assert.equal(selection.commands[0].argv.at(-1), 'test/novo.test.ts');
 });
 
 test('classe .cs nova sem atributo de teste não é teste', () => {
@@ -334,7 +334,7 @@ test('ts: seleção por arquivo com o runner local', () => {
   const env = setup();
   const selection = select(env, ['web/src/math.ts']);
   const argv = selection.commands[0].argv;
-  assert.deepEqual(argv.slice(2), ['run', 'web/test/index.test.ts', 'web/test/math.test.ts']);
+  assert.deepEqual(argv.slice(2), ['run', 'test/index.test.ts', 'test/math.test.ts']);
   assert.equal(selection.commands[0].reason, '2 arquivos');
   assert.equal(selection.commands[0].cwd, path.join(env.root, 'web'));
 });

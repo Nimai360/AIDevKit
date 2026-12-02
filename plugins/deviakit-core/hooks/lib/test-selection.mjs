@@ -91,7 +91,8 @@ function projectCommand(project, tests, { whole, root, config, artifactsDir }) {
     return { command: toCommand({ stack: 'dotnet', cwd, argv, reason, estimatedMs }), widened: !filtered };
   }
   const runner = pickTsRunner(cwd, config?.testmap?.ts?.runner ?? 'auto');
-  const files = whole ? [] : tests.map((t) => t.filter);
+  // O runner roda com cwd = raiz do projeto e compara o filtro ao caminho relativo a ela.
+  const files = whole ? [] : tests.map((t) => path.posix.relative(project.root, t.filter));
   const argv = runner ? buildTsTestArgv({ runner, projectDir: cwd, files }) : null;
   if (!argv) return { warning: `runner de testes não instalado em ${project.root}; usando o fallback da Fase 3` };
   const reason = whole ? 'projeto inteiro' : plural(tests.length, 'arquivo', 'arquivos');
