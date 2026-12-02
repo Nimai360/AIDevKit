@@ -281,7 +281,7 @@
       `treeHash` igual entre 1ª e 2ª; exit sem `fail`.
   - **VALIDATE**: `node --test cli/test/init/step-serena.test.mjs`
 
-- [ ] T012 [P] Passo `graphify`
+- [x] T012 [P] Passo `graphify`
   - Ler: `research.md` D3. Depende de T009.
   - **FILES**: `cli/src/init/steps/graphify.mjs`, `cli/test/init/step-graphify.test.mjs`
   - `id='graphify'`, `order=40`. Comandos (cwd = root): `graphify install --project` se
