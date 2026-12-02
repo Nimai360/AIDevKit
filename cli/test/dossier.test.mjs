@@ -73,8 +73,7 @@ test('rejeita nomes perigosos: exit 2 e nada escrito (nem fora do projeto)', asy
     const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'acme-iso-'));
     const root = path.join(parent, 'proj');
     fs.mkdirSync(path.join(root, '.deviakit'), { recursive: true });
-    fs.writeFileSync(path.join(root, '.deviakit', 'config.json'), '{}
-');
+    fs.writeFileSync(path.join(root, '.deviakit', 'config.json'), '{}\n');
     const outsideBefore = fs.readdirSync(parent).sort();
     const h = treeHash(root);
     const r = await dossier(root, [bad]);
