@@ -205,7 +205,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `anti-vácuo`: o teste falha se a verdade-terreno de qualquer fixture tiver 0 pares não vazios
   - **VALIDATE**: `node --test cli/test/testmap/recall.test.mjs`
 
-- [ ] T015 Benchmark: verify-gate com testmap < projeto inteiro
+- [x] T015 Benchmark: verify-gate com testmap < projeto inteiro
   - **FILES**: criar `cli/test/testmap/benchmark.test.mjs`
   - **ACCEPT**:
     - `benchmark simulado determinístico` (sempre roda): runner falso cuja duração de cada comando = soma de `durationMs` dos testes alvo do testmap da fixture (SlowTests = 4500 ms, os demais 100–300 ms; escala 1:1000 com `sleep` real de `ms/1000` ou relógio injetado), 3 repetições, mediana: `tempo(selectTests→comandos)` com `Calc.cs` alterado / `tempo(projeto inteiro)` ≤ 0.6 e o tempo de `selectTests` + `loadTestmap` ≤ 50 ms (testmap sintético de 2.000 testes)

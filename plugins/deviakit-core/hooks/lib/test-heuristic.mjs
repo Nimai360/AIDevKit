@@ -89,6 +89,8 @@ export function referencingTests({ symbols = [], testFiles = [] } = {}) {
   const matchers = usable.map((s) => [s, wordRe(s)]);
   const result = new Map();
   for (const { file, text } of testFiles) {
+    // Atalho barato: só limpa e testa o arquivo que contém o texto de algum símbolo.
+    if (!usable.some((s) => String(text ?? '').includes(s))) continue;
     const body = prepare(file, text);
     const cited = matchers.filter(([, re]) => re.test(body)).map(([s]) => s);
     if (cited.length > 0) result.set(file, cited);

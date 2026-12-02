@@ -189,12 +189,16 @@ export function selectTests({
     if (symbols.length === 0) return [];
     const hits = [];
     for (const p of projs) {
-      const candidates = [...testmap.tests, ...allNew].filter((t) => t.project === p.id);
-      // A chave é o arquivo de teste: a extensão decide como o heurístico lê o texto (namespace do C#).
-      const testFiles = candidates.map((t) => ({ file: t.file, text: (t.files ?? [t.file]).map(read).join('\n') }));
-      for (const file of referencingTests({ symbols, testFiles }).keys()) {
-        hits.push(...candidates.filter((t) => t.file === file));
+      // Um arquivo de teste costuma declarar várias classes: lê e analisa cada arquivo uma vez só.
+      // A chave é o arquivo: a extensão decide como o heurístico lê o texto (namespace do C#).
+      const byFile = new Map();
+      for (const t of [...testmap.tests, ...allNew]) {
+        if (t.project === p.id) byFile.set(t.file, [...(byFile.get(t.file) ?? []), t]);
       }
+      const testFiles = [...byFile].map(([file, group]) => ({
+        file, text: (group[0].files ?? [file]).map(read).join('\n'),
+      }));
+      for (const file of referencingTests({ symbols, testFiles }).keys()) hits.push(...byFile.get(file));
     }
     return hits;
   };
