@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -69,8 +70,11 @@ test('--list: ordem alfabética com * no ativo', async () => {
 
 test('rejeita nomes perigosos: exit 2 e nada escrito (nem fora do projeto)', async () => {
   for (const bad of ['..', 'a/b', 'a\\b', 'a/../../x', '!!!']) {
-    const root = project();
-    const parent = path.dirname(root);
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'acme-iso-'));
+    const root = path.join(parent, 'proj');
+    fs.mkdirSync(path.join(root, '.deviakit'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.deviakit', 'config.json'), '{}
+');
     const outsideBefore = fs.readdirSync(parent).sort();
     const h = treeHash(root);
     const r = await dossier(root, [bad]);
