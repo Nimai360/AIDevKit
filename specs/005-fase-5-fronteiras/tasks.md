@@ -386,7 +386,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - se `claude` existir: `claude plugin validate plugins/deviakit-dotnet` e `.../deviakit-ts` saem 0 (skip sem `claude`)
   - **VALIDATE**: `node --test cli/test/plugin-manifest.test.mjs cli/test/manifest.test.mjs`
 
-- [ ] T028 [US6] Passo 70 do `deviakit init` (`index`)
+- [x] T028 [US6] Passo 70 do `deviakit init` (`index`)
   - **Depende de**: T013; Fase 4 (`cli/src/init/registry.mjs`)
   - **FILES**: criar `cli/src/init/steps/index.mjs`, `cli/test/init/index-step.test.mjs`
   - **Exporta**: `id = 'index'`, `order = 70`, `run(ctx) → Outcome[]` (contrato da Fase 4: `specs/004-fase-4-contexto-sessao/contracts/init-steps.md`), chamando `runIndex` de `cli/src/index.mjs`
