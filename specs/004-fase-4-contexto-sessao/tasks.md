@@ -396,7 +396,7 @@
     - `claude plugin validate plugins/deviakit-core` sai 0 (skip se `claude` ausente).
   - **VALIDATE**: `node --test cli/test/commands.test.mjs`
 
-- [ ] T019 [P] Skills `feature-dossier` (S2) e `context-bootstrap` (S1)
+- [x] T019 [P] Skills `feature-dossier` (S2) e `context-bootstrap` (S1)
   - Ler: spec §7.3 S1/S2, `data-model.md` (Dossiê), `contracts/active-dossier.md`. Depende de T003.
   - **FILES**: `plugins/deviakit-core/skills/feature-dossier/SKILL.md`, `plugins/deviakit-core/skills/context-bootstrap/SKILL.md`,
     `plugins/deviakit-core/skills/context-bootstrap/references/module-claude-md.md`, `cli/test/skills-phase4.test.mjs`
