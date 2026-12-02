@@ -120,7 +120,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `istanbul json inválido` → lança com `Istanbul`
   - **VALIDATE**: `node --test cli/test/testmap/parsers.test.mjs`
 
-- [ ] T009 Módulo de stack .NET (descoberta + coleta)
+- [x] T009 Módulo de stack .NET (descoberta + coleta)
   - **FILES**: criar `cli/src/testmap/stacks/dotnet.mjs`, `cli/test/testmap/dotnet.test.mjs`
   - **Interface do módulo de stack** (documentar no topo): `detect(root) -> projects[]`; `discoverTests(project, root) -> [{id,file,files,filter,className}]`; `async collect({project, tests, root, config, run, tmp}) -> Map<testId,{covers,durationMs,ok,warning?}>`; `declaredSymbolsFile` via T004. `run` = runner injetável `(argv,{cwd,timeoutMs}) -> {code,stdout,stderr,durationMs}` (default em `cli/src/lib/exec.mjs`, que resolve `.cmd`/`.exe` no Windows).
   - Passos de `collect`: 1 `dotnet build <testproj> -v q -clp:ErrorsOnly [--artifacts-path <tmp>]` (conferir flags com `dotnet build --help`); 2 por classe: `dotnet-coverage collect -f cobertura -o <tmp>/<Classe>.xml "dotnet test <testproj> --no-build --filter FullyQualifiedName~<ClassFqn>"` (conferir com `dotnet-coverage collect --help` na versão 18.12.0); 3 parse com T008; falha/timeout → `ok:false` + aviso, sem lançar.
