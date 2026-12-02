@@ -146,7 +146,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `toolchain real` (skip sem `DEVIAKIT_TOOLCHAIN_TESTS=1` + npm): copia fixture p/ tmp, `npm install --no-audit --no-fund`, `collect` real → cobre a verdade
   - **VALIDATE**: `node --test cli/test/testmap/ts.test.mjs`
 
-- [ ] T011 Orquestrador `buildTestmap` (incremental, atômico, heurístico de reserva)
+- [x] T011 Orquestrador `buildTestmap` (incremental, atômico, heurístico de reserva)
   - **FILES**: criar `cli/src/testmap/build.mjs`, `cli/test/testmap/build.test.mjs`
   - **Exporta**: `async buildTestmap({root, config, stacks, run, now, force}) -> {testmap, written:boolean, warnings, stats:{collected, cached, heuristicOnly}}`. Fluxo: detectar stacks → descobrir testes → hash sha256 de testes/códigos (`sources`) → reaproveitar entrada anterior cuja hash do teste e de todos `covers[].file` não mudou e `tools` igual → coletar o resto → entradas com falha de coleta ou sem ferramenta recebem `source:'heuristic'` (T004: `covers` = arquivos de código cujos símbolos o teste cita, `methods:[]`) → validar (T003) → escrever `.deviakit/testmap.json` por arquivo temporário + rename, **só se o conteúdo (exceto `generatedAt`) mudou**.
   - **DO_NOT_CHANGE**: schema do testmap; nada fora de `.deviakit/` (e tmp) é escrito
