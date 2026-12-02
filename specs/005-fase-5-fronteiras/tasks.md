@@ -369,7 +369,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 8: User Story 6 — Empacotamento (P3)
 
-- [ ] T026 [P] [US6] Documentação de componentes
+- [x] T026 [P] [US6] Documentação de componentes
   - **Depende de**: T024 (latência medida)
   - **FILES**: criar `docs/components/boundaries.md` (index/adapters/consultas/H8: comandos, arquivos gerados, modo `denyOnce` e por quê — research D1 com a citação da doc —, latências medidas, limitações); editar `docs/components/hooks.md` (**só** +1 linha na tabela para H8 e 1 parágrafo do modo), `README.md` (**só** 1 linha na lista de comandos: `index`, `flow`, `impact`, `impl`, `route`); criar `cli/test/docs-fase5.test.mjs`
   - **DO_NOT_CHANGE**: demais linhas de `hooks.md`/`README.md`
@@ -386,7 +386,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - se `claude` existir: `claude plugin validate plugins/deviakit-dotnet` e `.../deviakit-ts` saem 0 (skip sem `claude`)
   - **VALIDATE**: `node --test cli/test/plugin-manifest.test.mjs cli/test/manifest.test.mjs`
 
-- [ ] T028 [US6] Passo 70 do `deviakit init` (`index`)
+- [x] T028 [US6] Passo 70 do `deviakit init` (`index`)
   - **Depende de**: T013; Fase 4 (`cli/src/init/registry.mjs`)
   - **FILES**: criar `cli/src/init/steps/index.mjs`, `cli/test/init/index-step.test.mjs`
   - **Exporta**: `id = 'index'`, `order = 70`, `run(ctx) → Outcome[]` (contrato da Fase 4: `specs/004-fase-4-contexto-sessao/contracts/init-steps.md`), chamando `runIndex` de `cli/src/index.mjs`
@@ -411,7 +411,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
   - **ACCEPT**: `npm test` verde na raiz (com skips justificados listados no relatório); `dotnet build adapters/dotnet/src/Deviakit.Boundaries.Dotnet -c Release` sai 0; `git diff --stat` só toca arquivos listados nas tarefas; `graphify-out/` não aparece no diff
   - **VALIDATE**: `npm ci --prefix adapters/ts && npm test`
 
-- [ ] T031 Atualizar a spec de design com as decisões da fase
+- [x] T031 Atualizar a spec de design com as decisões da fase
   - **Depende de**: T030
   - **FILES**: editar `docs/specs/2026-11-17-deviakit-design.md` (**só** §7.1 linha H8, §7.4 fontes, §8.1 integração/ADR itens 2–5, §9 `impactBrief.mode`/`messagePatterns`/`index`, §13 Q2 → resolvido com fonte e data; itens de research "Mudanças na spec de design")
   - **DO_NOT_CHANGE**: seções de outras fases
@@ -420,7 +420,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ---
 
-- [ ] T033 [P] [US4] Roteamento: linha `deviakit flow` na skill `code-navigation` e no CLAUDE.md do kit
+- [x] T033 [P] [US4] Roteamento: linha `deviakit flow` na skill `code-navigation` e no CLAUDE.md do kit
   - **Depende de**: T023 (o comando existe); Fase 2 T005 (cria a skill) e T013 (cria `home/CLAUDE.md` com a tabela `Pergunta | Ferramenta`)
   - **FILES**: editar `plugins/deviakit-core/skills/code-navigation/SKILL.md` (**só** +1 linha na tabela de roteamento e 1 parágrafo curto abaixo dela), `home/CLAUDE.md` (**só** +1 linha na tabela de roteamento), criar `cli/test/routing-fase5.test.mjs`
   - **Linha** (mesma redação nos dois): ``| como A chega em B atravessando HTTP/fila/DI | `deviakit flow <origem> <destino>` (exige `deviakit index`; `/dk-flow`) |``. Parágrafo na skill: `deviakit route|impl|impact` e que DI com 0 ou várias implementações segue sendo Serena `find_implementations`.

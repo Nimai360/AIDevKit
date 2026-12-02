@@ -72,20 +72,19 @@ function installedVersion(dir, name) {
 
 const escapePattern = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// O filtro do vitest é comparado ao caminho relativo ao diretório ATUAL do processo, que aqui não é o do
-// projeto (exec.mjs não aceita cwd); o caminho absoluto casa em qualquer diretório. No jest o padrão é
-// uma regex contra o caminho absoluto, então o relativo ao projeto basta.
+// O processo roda com cwd = diretório do projeto (runner da Fase 4): vitest e jest comparam o filtro ao
+// caminho relativo a ele, então o arquivo de teste vai relativo ao projeto e `--root`/`--rootDir` são dispensáveis.
 function collectArgv({ runner, bin, test, root, projectDir, outDir }) {
+  const file = path.relative(projectDir, path.join(root, test.file)).split(path.sep).join('/');
   if (runner === 'vitest') {
     return [
-      process.execPath, bin, 'run', path.join(root, test.file), '--root', projectDir,
+      process.execPath, bin, 'run', file,
       '--coverage.enabled', '--coverage.provider=v8', '--coverage.reporter=json',
       `--coverage.reportsDirectory=${outDir}`, '--coverage.all=false',
     ];
   }
   return [
-    process.execPath, bin, escapePattern(path.relative(projectDir, path.join(root, test.file))),
-    '--rootDir', projectDir,
+    process.execPath, bin, escapePattern(file),
     '--coverage', '--coverageReporters=json', `--coverageDirectory=${outDir}`, '--ci',
   ];
 }

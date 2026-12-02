@@ -13,6 +13,7 @@ Todos PreToolUse. Os `guard-*` sao fail-open (erro/timeout interno de 8 s -> sem
 | H9 change-tracker | PostToolUse `Edit\|Write\|MultiEdit` | nao (registra o arquivo em `state/<sid>.changed`) | 93 (med 73) | sim |
 | H10 verify-gate | Stop | sim (`decision: block`, ate `maxRounds`; sem pendencias: nao-op) | 117 (med 83) | sim |
 | H11 lesson-nudge | UserPromptSubmit | nao (injeta 1 linha de contexto) | 95 (med 71) | sim |
+| H8 impact-brief | PreToolUse `Edit\|MultiEdit` | sim (`deny` uma vez por arquivo e sessao, modo `denyOnce`) | nao medido | sem indice: libera sem spawn |
 
 Medicao em 2026-11-18, Windows 11, Node 22.13, rtk 0.42.x, maquina nao ociosa (valores oscilam entre rodadas: p95 do guard-read ja deu 368 e 563). Metodo: 50 execucoes sequenciais por linha com `child_process.spawnSync`, tempo de parede por execucao, p95 = 48o valor ordenado. Guards: `node <hook>.mjs` com payload minimo no stdin. H1: `spawnSync("rtk", ["hook","claude"], { input: <payload Bash minimo> })`, 50 execucoes.
 
@@ -31,3 +32,7 @@ PreToolUse `Bash|PowerShell`, opcional e inerte por padrão. Bloqueia `dotnet bu
 | hook | evento/matcher | bloqueia? |
 |---|---|---|
 | H12 guard-dotnet-gdrive | PreToolUse `Bash\|PowerShell` | sim (deny), só com `syncedPaths` configurado |
+
+## H8 impact-brief: modo
+
+Padrao `denyOnce`: a 1a edicao de um arquivo com impacto e negada com o resumo (`IMPACT ...`) e a seguinte passa. `additionalContext` do PreToolUse chega ao modelo depois da edicao, entao so o `deny` entrega o resumo antes dela. `impactBrief.mode = "additionalContext"` evita o round-trip. Detalhes e latencias em `boundaries.md`.

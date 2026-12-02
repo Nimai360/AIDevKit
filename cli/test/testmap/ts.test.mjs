@@ -98,7 +98,9 @@ test('collect com runner falso', async () => {
   assert.ok(argv.includes('run'));
   assert.ok(argv.includes('--coverage.provider=v8'));
   assert.ok(argv.some((a) => a.startsWith('--coverage.reportsDirectory=')));
-  assert.equal(argv[argv.indexOf('--root') + 1], path.join(env.root, 'web'));
+  assert.ok(!argv.includes('--root'), 'o runner usa cwd, não --root');
+  assert.ok(argv.some((a) => /^test\/\w+\.test\.ts$/.test(a)), argv.join(' '));
+  assert.ok(env.calls.every((c) => c.cwd === path.join(env.root, 'web')), 'cwd = diretório do projeto');
 });
 
 test('collect satisfaz o recall da verdade da fixture', async () => {

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -184,4 +185,76 @@ test('hooks.json registra Stop', () => {
   assert.ok(item, 'Stop sem verify-gate');
   assert.equal(item.type, 'command');
   assert.equal(item.timeout, 600);
+});
+
+// ---- Fase 7 T013: H10 usa os testes afetados (testmap) ----
+// Projeto "ts" com vitest falso (registra o argv e falha se existir o arquivo FAIL).
+function setupTestmap({ config } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-vgt-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-vgth-'));
+  const w = (rel, text) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
+  w('package.json', '{"name":"acme","private":true,"type":"module"}\n');
+  w('node_modules/vitest/package.json', '{"name":"vitest","bin":"cli.mjs"}\n');
+  w('node_modules/vitest/cli.mjs',
+    "import fs from 'node:fs';\nfs.appendFileSync('argv.log', process.argv.slice(2).join(' ') + String.fromCharCode(10));\n"
+    + "if (fs.existsSync('FAIL')) { console.log('FAIL ' + process.argv.slice(2).join(' ')); process.exit(1); }\n");
+  w('src/calc.js', 'export const add = (a, b) => a + b;\n');
+  w('src/other.js', 'export const x = 1;\n');
+  for (const n of ['calc', 'pipeline', 'slow']) w(`test/${n}.test.js`, '// teste\n');
+  const hash = (rel) => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, rel))).digest('hex');
+  const mk = (n, src) => ({ id: `ts:test/${n}.test.js`, project: 'web', file: `test/${n}.test.js`, filter: `test/${n}.test.js`, source: 'coverage', covers: [{ file: src }] });
+  const testmap = {
+    version: 1, generatedAt: new Date().toISOString(), commit: null, tools: {},
+    projects: [{ id: 'web', stack: 'ts', root: '.', manifest: 'package.json' }],
+    tests: [mk('calc', 'src/calc.js'), mk('pipeline', 'src/calc.js'), mk('slow', 'src/other.js')],
+    sources: Object.fromEntries(['src/calc.js', 'src/other.js', 'test/calc.test.js', 'test/pipeline.test.js', 'test/slow.test.js'].map((f) => [f, { hash: hash(f) }])),
+  };
+  fs.mkdirSync(path.join(root, '.deviakit'));
+  fs.writeFileSync(path.join(root, '.deviakit', 'testmap.json'), JSON.stringify(testmap));
+  if (config) fs.writeFileSync(path.join(root, '.deviakit', 'config.json'), JSON.stringify(config));
+  const file = path.join(root, 'src', 'calc.js');
+  appendChanged(home, 's1', file);
+  return { root, home, file, argv: () => (fs.existsSync(path.join(root, 'argv.log')) ? fs.readFileSync(path.join(root, 'argv.log'), 'utf8') : '') };
+}
+
+test('H10 com testmap roda só os testes afetados', () => {
+  const t = setupTestmap();
+  const r = run(t);
+  assert.equal(r.status, 0, r.stderr);
+  const argv = t.argv();
+  assert.match(argv, /calc\.test\.js/);
+  assert.match(argv, /pipeline\.test\.js/);
+  assert.doesNotMatch(argv, /slow\.test\.js/);
+});
+
+test('H10 falha de teste afetado bloqueia com o nome', () => {
+  const t = setupTestmap();
+  fs.writeFileSync(path.join(t.root, 'FAIL'), '');
+  const out = JSON.parse(run(t).stdout);
+  assert.equal(out.decision, 'block');
+  assert.ok(out.reason.split('\n').length <= 30);
+  assert.match(out.reason, /calc\.test\.js/);
+});
+
+test('H10 testmap corrompido → fail-open com linha no log', () => {
+  const t = setupTestmap();
+  fs.writeFileSync(path.join(t.root, '.deviakit', 'testmap.json'), '{');
+  const r = run(t);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!t.argv().includes('slow.test.js'));
+  assert.ok(r.log.some((l) => /testmap/.test(String(l.testmap ?? ''))), JSON.stringify(r.log));
+});
+
+test('H10 testmap.enabled=false ignora o testmap', () => {
+  const t = setupTestmap({ config: { testmap: { enabled: false } } });
+  run(t);
+  // fallback da Fase 3: vitest related <arquivo alterado>
+  assert.match(t.argv(), /^related .*calc\.js/);
+});
+
+test('H10 sem testmap = fallback da Fase 3', () => {
+  const t = setupTestmap();
+  fs.rmSync(path.join(t.root, '.deviakit', 'testmap.json'));
+  run(t);
+  assert.match(t.argv(), /^related .*calc\.js/);
 });
