@@ -1,8 +1,12 @@
 // Impact brief (data-model §7; formato da spec §7.4). Compartilhado pelo H8 e pelo `deviakit impact` (research D9).
 // Lê só arquivos de .deviakit/ (+ graphify-out/graph.json como fallback); nunca roda adapters nem merge.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { graphifyAffected, defaultRun } from './graphify.mjs';
+import { loadConfig } from './config.mjs';
+import { loadTestmap } from './testmap.mjs';
+import { selectTests } from './test-selection.mjs';
 import { parseLessonEntries, lessonsMentioning, formatLesson } from './lessons.mjs';
 
 const MAX_SYMBOLS = 3;
@@ -76,13 +80,35 @@ function routeOf(b) {
   return m;
 }
 
+// Nome curto do teste: classe (.NET) ou arquivo (TS).
+const shortTest = (id) => {
+  const body = String(id).replace(/^(dotnet|ts):/, '');
+  return String(id).startsWith('ts:') ? body.split('/').at(-1) : body.split('.').at(-1);
+};
+
+// Testes afetados pelo alvo (mesma `selectTests` do H10 e do `tests-for`). null = sem testmap, desligado, erro ou fallback.
+function affectedTests(root, rel, config) {
+  try {
+    if (!fs.existsSync(path.join(root, '.deviakit', 'testmap.json'))) return null;
+    const cfg = config ?? loadConfig({ cwd: root, home: process.env.DEVIAKIT_HOME || os.homedir() }).config;
+    if (cfg?.testmap?.enabled === false) return null;
+    const { testmap } = loadTestmap({ root });
+    if (!testmap) return null;
+    const sel = selectTests({ root, changedFiles: [path.join(root, rel)], config: cfg, testmap });
+    if (sel.mode !== 'testmap' && sel.mode !== 'heuristic') return null;
+    const names = [...new Set(sel.tests.map((t) => shortTest(t.id)))];
+    if (names.length === 0) return null;
+    return names.length > MAX_SHOWN ? [...names.slice(0, MAX_SHOWN), `(+${names.length - MAX_SHOWN})`] : names;
+  } catch { return null; }
+}
+
 function withBudget(promise, ms) {
   let timer;
   return Promise.race([promise, new Promise((res) => { timer = setTimeout(() => res(undefined), ms); })]).finally(() => clearTimeout(timer));
 }
 
 // target: caminho de arquivo (relativo ou absoluto) ou label/símbolo do grafo.
-export async function buildImpactBrief({ root, target, run = defaultRun, budgetMs = 1200, now = Date.now() }) {
+export async function buildImpactBrief({ root, target, run = defaultRun, budgetMs = 1200, now = Date.now(), config }) {
   const gFile = graphSource(root);
   const graph = gFile ? readJson(gFile) : null;
   const bFile = path.join(root, '.deviakit', 'boundaries.json');
@@ -113,7 +139,7 @@ export async function buildImpactBrief({ root, target, run = defaultRun, budgetM
     symbols: ranked.filter((n) => !BOUNDARY_KINDS.has(n.deviakit_kind)).map((n) => n.label).slice(0, 6),
     callers: null,
     boundaries: boundaryLines(b, rel),
-    tests: null, // Fase 7 T018 preenche a partir de .deviakit/testmap.json
+    tests: affectedTests(root, rel, config),
     lessons: null,
   };
 
@@ -156,7 +182,7 @@ export function formatImpactBrief(brief) {
   if (brief.symbols?.length) lines.push(`símbolos públicos: ${brief.symbols.map(bare).join(', ')}`);
   if (brief.callers?.total) lines.push(`chamadores (${brief.callers.total}): ${brief.callers.shown.join(', ')}${brief.callers.more ? `, ... (+${brief.callers.more})` : ''}`);
   if (brief.boundaries?.length) lines.push(`fronteiras: ${brief.boundaries.join(' | ')}`);
-  if (brief.tests?.length) lines.push(`testes: ${brief.tests.join(', ')}`);
+  if (brief.tests?.length) lines.push(`testes: ${brief.tests.join(', ').replace(', (+', ' (+')}`);
   if (brief.lessons?.length) lines.push(`invariantes/lições: ${brief.lessons.map((l) => `"${l}"`).join('; ')}`);
   return lines.slice(0, 12).join('\n');
 }

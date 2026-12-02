@@ -11,13 +11,31 @@ import {
 } from './lib/verifiers/index.mjs';
 import { runCommand, summarize } from './lib/verifiers/run.mjs';
 import { findProjectRoot, refreshGraphIfDirty } from './lib/graph-refresh.mjs';
+import { loadTestmap } from './lib/testmap.mjs';
+import { selectTests } from './lib/test-selection.mjs';
 
 const MAX_BUDGET_SEC = 570;
 const MAX_REASON_LINES = 30;
 
 // Ponto de troca da Fase 7 (contracts/verifier.md §Alinhamento): chamado com UM grupo por vez.
+// Testes afetados via testmap; sem testmap, desligado ou qualquer erro → fallback da Fase 3 (fail-open).
+// Avisos vão para `ctx.notes` e entram na linha do hooks.log.
 function testCommandsFor(groups, ctx) {
-  return fallbackTestCommands(groups, ctx);
+  if (ctx.config?.testmap?.enabled === false) return fallbackTestCommands(groups, ctx);
+  try {
+    const { testmap, warnings } = loadTestmap({ root: ctx.root });
+    ctx.notes?.push(...warnings);
+    if (!testmap) return fallbackTestCommands(groups, ctx);
+    const changedFiles = groups.flatMap((g) => g.files);
+    const selection = selectTests({
+      root: ctx.root, changedFiles, config: ctx.config, artifactsDir: ctx.artifactsDir, testmap,
+    });
+    ctx.notes?.push(...selection.warnings);
+    return selection.commands;
+  } catch (e) {
+    ctx.notes?.push(`testmap: seleção falhou (${e?.message ?? e}); usando o fallback`);
+    return fallbackTestCommands(groups, ctx);
+  }
 }
 
 function budgetMs(vg) {
@@ -103,10 +121,10 @@ async function gate(payload, { config, home }, root) {
   // Nova cadeia (o turno não é continuação de um bloqueio do Stop) zera a rodada (research.md D2).
   const round0 = payload.stop_hook_active === true ? state.round : 0;
   const budget = budgetMs(vg);
-  const ctx = { root, artifactsDir: artifactsDirFor(root), config };
+  const ctx = { root, artifactsDir: artifactsDirFor(root), config, notes: [] };
   const stacks = [...new Set(groups.map((g) => g.verifier.id))];
   const result = await verify(groups, ctx, t0 + budget);
-  const log = (outcome, round) => ({ ...stateLog, outcome, ...(round === undefined ? {} : { round }), stacks, durationMs: Date.now() - t0 });
+  const log = (outcome, round) => ({ ...stateLog, ...(ctx.notes.length ? { testmap: ctx.notes.join('; ') } : {}), outcome, ...(round === undefined ? {} : { round }), stacks, durationMs: Date.now() - t0 });
 
   if (result.timedOut) {
     const s = Math.round(budget / 1000);

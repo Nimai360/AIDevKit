@@ -1,6 +1,7 @@
 // T022: impact brief (lib compartilhada H8 ↔ CLI; data-model §7, formato §7.4).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -111,12 +112,57 @@ test('idade com fmtAge', async () => {
   assert.match(formatImpactBrief(brief).split('\n')[0], /\(graph: 2h, boundaries: 2h\)/);
 });
 
-test('testmap não é lido nesta fase', async () => {
+const SERVICES = 'Acme.Receive/Services.cs';
+
+// Testmap mínimo: N classes de teste .NET cobrindo Services.cs.
+function withTestmap(root, names, raw) {
+  const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex');
+  const doc = {
+    version: 1, generatedAt: new Date().toISOString(), commit: null, tools: {},
+    projects: [{ id: 'tests', stack: 'dotnet', root: 'Acme.Receive', manifest: 'Acme.Receive/Acme.Tests.csproj' }],
+    tests: names.map((n) => ({ id: `dotnet:Acme.Tests.${n}`, project: 'tests', file: `Acme.Receive/${n}.cs`, filter: `FullyQualifiedName~Acme.Tests.${n}`, source: 'coverage', covers: [{ file: SERVICES }] })),
+    sources: { [SERVICES]: { hash: sha(SERVICES) } },
+  };
+  fs.writeFileSync(path.join(root, '.deviakit', 'testmap.json'), raw ?? JSON.stringify(doc));
+}
+const brief4 = (root, extra = {}) => buildImpactBrief({ root, target: SERVICES, run: fakeRun().run, ...extra });
+
+test('com testmap: linha testes', async () => {
   const root = project();
-  fs.writeFileSync(path.join(root, '.deviakit', 'testmap.json'), '{"version":1}');
-  const brief = await buildImpactBrief({ root, target: 'Acme.Receive/Services.cs', run: fakeRun().run });
+  withTestmap(root, ['CalcTests', 'PipelineTests']);
+  const brief = await brief4(root);
+  assert.deepEqual(brief.tests, ['CalcTests', 'PipelineTests']);
+  assert.match(formatImpactBrief(brief), /^testes: CalcTests, PipelineTests$/m);
+});
+
+test('sem testmap: sem linha', async () => {
+  const brief = await brief4(project());
   assert.equal(brief.tests, null);
   assert.doesNotMatch(formatImpactBrief(brief), /^testes:/m);
+});
+
+test('testmap corrompido: sem linha e sem lançar', async () => {
+  const root = project();
+  withTestmap(root, [], '{');
+  const brief = await brief4(root);
+  assert.equal(brief.tests, null);
+});
+
+test('testmap.enabled=false: sem linha', async () => {
+  const root = project();
+  withTestmap(root, ['CalcTests']);
+  const brief = await brief4(root, { config: { testmap: { enabled: false } } });
+  assert.equal(brief.tests, null);
+});
+
+test('10 testes afetados: trunca em 3 + (+7) e mantém ≤ 12 linhas', async () => {
+  const root = project();
+  withTestmap(root, Array.from({ length: 10 }, (_, i) => `T${String(i).padStart(2, '0')}Tests`));
+  const brief = await brief4(root);
+  assert.equal(brief.tests.length, 4);
+  const text = formatImpactBrief(brief);
+  assert.match(text, /^testes: T00Tests, T01Tests, T02Tests \(\+7\)$/m);
+  assert.ok(text.split(String.fromCharCode(10)).length <= 12);
 });
 
 test('desatualizado', async () => {

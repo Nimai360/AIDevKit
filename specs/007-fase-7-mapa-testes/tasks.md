@@ -178,7 +178,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `index --tests`: com runner falso gera `.deviakit/testmap.json`; `deviakit index` sem a flag continua igual (regressão dos testes da Fase 5)
   - **VALIDATE**: `node --test cli/test/testmap/tests-for.test.mjs cli/test/testmap/build.test.mjs`
 
-- [ ] T013 H10 usa testes afetados
+- [x] T013 H10 usa testes afetados
   - **FILES**: editar `plugins/deviakit-core/hooks/verify-gate.mjs` e `verify-gate.test.mjs` (Fase 3 T010; **só** o corpo de `testCommandsFor([group], ctx)`). **Não** editar `hooks.json` (o `Stop` já foi registrado pela Fase 3)
   - **Mudança**: no corpo de `testCommandsFor([group], ctx)` (ponto único, `specs/003-fase-3-feedback-licao/contracts/verifier.md`), chamar `loadTestmap` + `selectTests({ root, changedFiles: group.files, config: ctx.config, artifactsDir: ctx.artifactsDir, testmap })` (T003/T006); `selection.commands` (normalizados por `normalizeCommand`) substituem o fallback; qualquer exceção na seleção → fallback da Fase 3 + linha em `hooks.log` (fail-open); `testmap.enabled=false` → comportamento da Fase 3 intacto. Typecheck do H10 e o limite de 2 rodadas/30 linhas não mudam.
   - **DO_NOT_CHANGE**: protocolo de saída do Stop (`decision:block`, ≤ 30 linhas, `maxRounds`); contrato de fail-open; ordem typecheck → testes; timeout próprio < declarado
@@ -229,7 +229,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `repo-hygiene` continua verde
   - **VALIDATE**: `node --test cli/test/doctor.test.mjs cli/test/doctor-project.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T018 [US1] Impact brief (H8/`deviakit impact`) mostra os testes afetados
+- [x] T018 [US1] Impact brief (H8/`deviakit impact`) mostra os testes afetados
   - **Depende de**: T003, T006; Fase 5 T022 (`lib/impact-brief.mjs`, que deixa `brief.tests = null` até aqui)
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/impact-brief.mjs` (**só** preencher `brief.tests` e a linha `testes:` de `formatImpactBrief`), `plugins/deviakit-core/hooks/lib/impact-brief.test.mjs` (acrescentar casos e **trocar** o caso `testmap não é lido nesta fase` da Fase 5)
   - **Mudança**: se `.deviakit/testmap.json` existir e `testmap.enabled`: `brief.tests = nomes curtos de selectTests({ root, changedFiles:[target], config, testmap }).tests` (máx. 3 + `(+N)`; só `mode` `testmap`/`heuristic`; **mesma função** do H10 e do `tests-for`); senão `null`. Linha `testes: CalcTests, PipelineTests (+1)`. O cache do impacto já invalida por `testmapMtimeMs` (Fase 5 data-model §6).
