@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Testes
+        env:
+          DEVIAKIT_TOOLCHAIN_TESTS: ${{ matrix.node == 22 && '1' || '' }}
         run: npm test
       - name: Install dry-run
         shell: bash

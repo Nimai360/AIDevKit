@@ -229,7 +229,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `teste detecta violação`: toml com `[[tools]] name="execute_sql"` sem `readonly` → função de validação devolve erro `execute_sql sem readonly`
   - **VALIDATE**: `node --test cli/test/mcp-config.test.mjs cli/test/plugin-manifest.test.mjs cli/test/manifest.test.mjs`
 
-- [ ] T015 DBHub real: DML falha (aceite da fase)
+- [x] T015 DBHub real: DML falha (aceite da fase)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T014
   - **FILES**: criar `cli/test/db-readonly.test.mjs`; editar `.github/workflows/ci.yml` (só acrescentar `env: DEVIAKIT_TOOLCHAIN_TESTS: ${{ matrix.node == 22 && '1' || '' }}` ao passo "Testes", mantendo o resto)
@@ -329,7 +329,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 8: Documentação, alinhamento da spec e fechamento
 
-- [ ] T022 Documentação das ferramentas externas + README
+- [x] T022 Documentação das ferramentas externas + README
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T001, T012, T014, T006
   - **FILES**: criar `docs/components/external-tools.md`, `cli/test/external-tools-doc.test.mjs`; editar `README.md` (só acrescentar uma seção curta "Ferramentas externas" com link e os comandos `docs-ingest` e `doctor`)

@@ -18,7 +18,7 @@ function mergeEnv(base, over) {
 }
 
 // No Windows `child.kill()` mata só o processo direto (cmd.exe/npx), não os netos: taskkill encerra a árvore.
-function killTree(child) {
+export function killTree(child) {
   if (!child || child.exitCode !== null || child.pid === undefined) return;
   if (process.platform === 'win32') {
     try { spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' }); } catch { /* já morto */ }
