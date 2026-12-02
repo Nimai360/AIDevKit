@@ -81,6 +81,20 @@
           "properties": { "httpClients": { "type": "array", "items": { "type": "string" } } }
         }
       }
+    },
+    "docsIngest": {
+      "type": "object",
+      "properties": {
+        "outDir": { "type": "string", "default": "docs/_ingested" },
+        "maxLines": { "type": "integer", "minimum": 20, "default": 400 },
+        "extensions": { "type": "array", "items": { "type": "string", "pattern": "^\\." } }
+      }
+    },
+    "mcpHygiene": {
+      "type": "object",
+      "properties": {
+        "deny": { "type": "array", "items": { "type": "string" } }
+      }
     }
   }
 }

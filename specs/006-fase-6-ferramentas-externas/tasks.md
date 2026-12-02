@@ -28,7 +28,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `doctor.test.mjs` existente continua passando
   - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/doctor.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T002 [P] Config `docsIngest` e `mcpHygiene`
+- [x] T002 [P] Config `docsIngest` e `mcpHygiene`
   - **MODELO**: Haiku (baixo)
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/config.mjs` (só acrescentar `docsIngest` e `mcpHygiene` em `DEFAULTS`, valores de `data-model.md`), `cli/schema/config.schema.json` (só acrescentar as duas propriedades), `plugins/deviakit-core/hooks/lib/config.test.mjs` (acrescentar casos)
   - **DO_NOT_CHANGE**: chaves/valores existentes de `DEFAULTS` (inclusive `guards.syncedPaths`); assinatura `loadConfig({cwd,home})`; semântica de merge (arrays substituem, tipo errado cai no default com erro)

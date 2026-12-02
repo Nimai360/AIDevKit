@@ -21,6 +21,8 @@ export const DEFAULTS = {
     dotnet: { messagePatterns: [{ publish: 'IReceivedFileSink.Notify*', topicFrom: 'typeName' }] },
     ts: { httpClients: ['fetch', 'axios', 'api.*'] },
   },
+  docsIngest: { outDir: 'docs/_ingested', maxLines: 400, extensions: ['.docx', '.pdf', '.pptx', '.xlsx'] },
+  mcpHygiene: { deny: [] },
 };
 
 const kind = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);

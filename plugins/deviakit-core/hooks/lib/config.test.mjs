@@ -132,3 +132,38 @@ test('schema da fase 4: tipos e defaults', () => {
   assert.deepEqual(schema.properties.sessionBrief.properties.enabled, { type: 'boolean', default: true });
   assert.deepEqual(schema.properties.sessionBrief.properties.compactDossierMaxLines, { type: 'integer', minimum: 1, default: 120 });
 });
+
+test('docsIngest defaults e mcpHygiene', () => {
+  const { config } = loadConfig({ cwd: tmp(), home: tmp() });
+  assert.deepEqual(config.docsIngest, { outDir: 'docs/_ingested', maxLines: 400, extensions: ['.docx', '.pdf', '.pptx', '.xlsx'] });
+  assert.deepEqual(config.mcpHygiene, { deny: [] });
+});
+
+test('docsIngest override parcial', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { docsIngest: { maxLines: 120 } });
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.equal(config.docsIngest.maxLines, 120);
+  assert.equal(config.docsIngest.outDir, 'docs/_ingested');
+  assert.deepEqual(errors, []);
+});
+
+test('docsIngest tipo errado', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { docsIngest: { maxLines: 'muito' } });
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.equal(config.docsIngest.maxLines, 400);
+  assert.ok(errors.some((e) => e.includes('docsIngest.maxLines')));
+});
+
+test('mcpHygiene override', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { mcpHygiene: { deny: ['claude.ai Claude Docs'] } });
+  assert.deepEqual(loadConfig({ cwd, home: tmp() }).config.mcpHygiene.deny, ['claude.ai Claude Docs']);
+});
+
+test('schema fase 6', () => {
+  const schema = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../../../../cli/schema/config.schema.json', import.meta.url)), 'utf8'));
+  assert.equal(schema.properties.docsIngest.properties.maxLines.minimum, 20);
+  assert.equal(schema.properties.mcpHygiene.properties.deny.items.type, 'string');
+});
