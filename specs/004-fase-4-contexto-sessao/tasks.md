@@ -326,7 +326,7 @@
     - gitignore `2ª execução` → bytes idênticos; `dry-run` → arquivo intocado.
   - **VALIDATE**: `node --test cli/test/init/step-dotdir.test.mjs cli/test/init/step-gitignore.test.mjs`
 
-- [ ] T014 [P] Passo `suggest`
+- [x] T014 [P] Passo `suggest`
   - Ler: spec §8 passo 8. Depende de T009.
   - **FILES**: `cli/src/init/steps/suggest.mjs`, `cli/test/init/step-suggest.test.mjs`
   - `id='suggest'`, `order=80`. Só devolve Outcomes `ok` com texto; nunca executa comando.
