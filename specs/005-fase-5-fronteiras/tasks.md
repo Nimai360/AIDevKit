@@ -301,7 +301,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `real` (skip sem graphify): mesmo aceite com `defaultRun` sobre o mesclado da fixture
   - **VALIDATE**: `node --test cli/test/query/flow.test.mjs`
 
-- [ ] T022 [P] [US4] Impact brief (lib compartilhada) + `deviakit impact`
+- [x] T022 [P] [US4] Impact brief (lib compartilhada) + `deviakit impact`
   - **Depende de**: T005, T010; Fase 3 T022 (`hooks/lib/lessons.mjs`) e Fase 4 T005 (`fmtAge` em `hooks/lib/session-brief.mjs`) — importar, não reimplementar
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/impact-brief.mjs`, `plugins/deviakit-core/hooks/lib/impact-brief.test.mjs`, `cli/src/impact.mjs`, `cli/test/query/impact.test.mjs`
   - **Exporta**: `buildImpactBrief({ root, target, run, budgetMs, now }) → Brief` (data-model §7); `formatImpactBrief(brief) → string`; `impactKey(root, file)`. `impact.mjs`: `main(args)` usando as mesmas funções
