@@ -173,7 +173,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `fingerprint estável e sensível`: 2 chamadas iguais → mesmo sha1; `touch` com novo mtime em input → muda; arquivo em `exclude` → não muda
   - **VALIDATE**: `node --test cli/test/index/adapters.test.mjs`
 
-- [ ] T013 [US1] Comando `deviakit index`
+- [x] T013 [US1] Comando `deviakit index`
   - **Depende de**: T009, T010, T012
   - **FILES**: criar `cli/src/index.mjs`, `cli/test/index/index.test.mjs`; editar `cli/bin/deviakit.mjs` (**só** acrescentar `'index'` em `COMMANDS`)
   - **Exporta**: `main(args)`, `runIndex({ root, kitRoot, home, runner, now, force }) → IndexReport` (contracts/cli.md)
