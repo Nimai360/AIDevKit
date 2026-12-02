@@ -65,3 +65,10 @@ test('manifest: graphify fixado', () => {
   assert.equal(t.pin, '0.9.65');
   assert.ok(t.install.any.includes('graphifyy==0.9.65'));
 });
+
+test('manifest: serena fixado', () => {
+  const t = loadManifest(kitRoot).tools.find((x) => x.name === 'serena');
+  assert.equal(t.pin, '2.1.0');
+  assert.equal(t.install.any, 'uv tool install serena-agent==2.1.0');
+  assert.ok(!t.install.any.includes('--prerelease'));
+});

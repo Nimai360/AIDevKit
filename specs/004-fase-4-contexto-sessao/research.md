@@ -203,3 +203,17 @@ Análise cruzada das Fases 3–7 (Fase 2 fixa; ordem de implementação 3 → 4 
   com a menor evidência necessária (flag `--project-from-cwd` + contexto `claude-code`). Item que pode exigir decisão do usuário
   se 2.0.0/2.1.0 não tiverem a flag.
 - **`cwd` do runner**: é desta fase (T001); a Fase 6 deixa de reimplementá-lo.
+
+### T023 — pin do serena (verificado em 2026-12-02, `uvx --from serena-agent==<v>`)
+
+| Versão | `serena --version` | `start-mcp-server --help` contém `--project-from-cwd` | `serena context list` contém `claude-code` |
+|---|---|---|---|
+| 2.1.0 | `Serena 2.1.0` | sim | sim |
+| 2.0.0 | (não impresso; testadas as mesmas duas condições) | sim | sim |
+
+Escolhida a mais alta que passa: **2.1.0** (estável; sem `--prerelease=allow`). O manifest passa a fixar
+`serena` em `2.1.0` com `uv tool install serena-agent==2.1.0`. A máquina de dev tem `2.0.0.dev0` (de git), abaixo do
+pin: o `doctor` acusará `tool:serena` até `uv tool install serena-agent==2.1.0` (ou `deviakit install`).
+
+Achado do T015 (init real): `serena project create <root>` sem `--language` faz perguntas interativas (ex.: "Enable vue?") e
+aborta com stdin fechado; o passo `serena` responde com Enter (`input: '\n'` repetido, padrão `[N]`).

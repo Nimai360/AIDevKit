@@ -434,7 +434,7 @@
     - Sem caminho de usuário/e-mail nos dois arquivos (`PRIVATE` de `cli/test/helpers/privacy.mjs`).
   - **VALIDATE**: `node --test cli/test/docs-phase4.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T023 [P] Corrigir o pin do serena no manifest
+- [x] T023 [P] Corrigir o pin do serena no manifest
   - **Evidência** (2026-11-23): o PyPI de `serena-agent` lista …, 1.7.0, 2.0.0, 2.1.0 e **nenhuma** versão `*.dev0`; o install atual do manifest (`uv tool install --prerelease=allow serena-agent==1.6.2.dev0`) não resolve a partir do PyPI. A máquina de dev tem `2.0.0.dev0` instalada de `git+https://github.com/oraios/serena`. O passo `serena` (T011) depende de `--project-from-cwd` e do contexto `claude-code`.
   - **Procedimento**: em ambiente descartável (`uvx --from serena-agent==<v> serena …`), testar `2.1.0` e depois `2.0.0`: `serena start-mcp-server --help` contém `--project-from-cwd` e `serena context list` contém `claude-code`; escolher a **mais alta que passa**, registrar as saídas na seção "Reconciliação" do `research.md`. Nenhuma passa → parar e reportar ao usuário (decisão: pin por git ref ou manter `.dev0` só como mínimo documentado).
   - **FILES**: editar `deviakit.manifest.json` (**só** `tools[name=serena].pin` e `install.any`), `cli/test/manifest.test.mjs` (+1 caso), `cli/test/doctor.test.mjs` e `cli/test/install/e2e.test.mjs` (**só** `TOOLS.serena`), `specs/004-fase-4-contexto-sessao/research.md`
