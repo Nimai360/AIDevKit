@@ -116,7 +116,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 **Goal**: ADR 0001 implementado e provado. **Independent Test**: T010 + T011.
 
-- [ ] T009 [US1] Merge de boundaries por adapter
+- [x] T009 [US1] Merge de boundaries por adapter
   - **Depende de**: T004, T007, T008
   - **FILES**: criar `cli/src/index/merge.mjs`, `cli/test/index/merge.test.mjs`
   - **Exporta**: `mergeBoundaries(list: Boundaries[]) → Boundaries` (sem `lang`, com `adapters`, ordenação data-model §1); `joinRoutes(b) → { pairs: [{route, servers[], clients[]}], orphans: { servers[], clients[] } }`
