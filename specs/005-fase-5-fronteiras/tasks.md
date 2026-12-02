@@ -244,7 +244,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 5: User Story 3 — Adapter TS (P1)
 
-- [ ] T018 [US3] Adapter TS: pacote, entrada e `fetch`
+- [x] T018 [US3] Adapter TS: pacote, entrada e `fetch`
   - **Depende de**: T003, T004, T007
   - **FILES**: criar `adapters/ts/package.json` (`"ts-morph": "28.0.0"` exato, `type: module`, `private`), `adapters/ts/package-lock.json` (gerado por `npm install --prefix adapters/ts`), `adapters/ts/adapter.json`, `adapters/ts/bin/boundaries-ts.mjs`, `adapters/ts/src/extract.mjs`, `adapters/ts/test/boundaries.test.mjs`
   - **Exporta** (`extract.mjs`): `extractBoundaries({ root, config }) → Boundaries`; importa `normalizeRoute`/`routeId` de `../../../cli/src/index/routes.mjs` (mesma regra do núcleo, sem cópia)

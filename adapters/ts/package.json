@@ -1,0 +1,6 @@
+{
+  "name": "deviakit-boundaries-ts",
+  "private": true,
+  "type": "module",
+  "dependencies": { "ts-morph": "28.0.0" }
+}
