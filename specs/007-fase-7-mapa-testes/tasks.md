@@ -50,7 +50,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - `ageDays`: `generatedAt` 20 dias antes de `now` → 20
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/testmap.test.mjs`
 
-- [ ] T004 [P] Heurístico por referência de símbolo
+- [x] T004 [P] Heurístico por referência de símbolo
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/test-heuristic.mjs`, `plugins/deviakit-core/hooks/lib/test-heuristic.test.mjs`
   - **Exporta**: `declaredSymbols(filePath, text) -> string[]` (cs: class/record/struct/interface/enum; ts: `export` class/function/const/let/interface/type/enum, `export default function Nome`); `referencingTests({symbols, testFiles: [{file, text}]}) -> Map<testFile, string[] símbolos citados>` (`\bNome\b`, ignora comentários `//` e `/* */`; símbolos com < 3 caracteres ignorados).
   - **DO_NOT_CHANGE**: nada existente (arquivo novo)
