@@ -362,7 +362,7 @@
 
 ## Onda 4 — Dossiê, comandos, skills, docs
 
-- [ ] T017 CLI `deviakit dossier`
+- [x] T017 CLI `deviakit dossier`
   - Ler: spec.md US3, `data-model.md`, `contracts/active-dossier.md`. Depende de T003, T009 (`COMMANDS`).
   - **FILES**: `cli/src/dossier.mjs`, `cli/bin/deviakit.mjs`, `cli/test/dossier.test.mjs`
   - `main(argv, ioIn)`: `deviakit dossier [nome] [--list]`. Rejeita **antes** de normalizar nomes com `/`, `\` ou segmento `..`
