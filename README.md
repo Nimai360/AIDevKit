@@ -56,6 +56,12 @@ Atenção: se você colocar a chave inline em `mcpServers.<nome>.env` de `~/.cla
 - Hooks falham abertos: erro vira linha em `~/.claude/deviakit/logs/hooks.log`, não bloqueio.
 - Dúvida sobre o estado da instalação: `deviakit doctor`.
 
+## Ferramentas externas
+
+- `deviakit docs-ingest <arquivo|pasta>`: converte `.docx`, `.pdf`, `.pptx` e `.xlsx` em Markdown fatiado em `docs/_ingested/` (MarkItDown); idempotente, e o hook de leitura passa a apontar o `.md`.
+- `deviakit doctor`: uma linha por ferramenta e MCP (Spec Kit, MarkItDown, ast-grep, context7, Microsoft Learn, DBHub).
+- Versões fixadas, MCPs, banco somente leitura e como desligar MCP por projeto: `docs/components/external-tools.md`.
+
 ## Estilo, statusline e CLAUDE.md enxuto
 
 - O `install`/`sync` instala o output style `terse` e uma statusline (branch, contexto, custo, modelo, cache). Detalhes em `docs/components/output-style.md` e `docs/components/statusline.md`.
