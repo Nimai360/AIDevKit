@@ -240,7 +240,7 @@
     - `helpers.treeHash`: determinístico; muda ao alterar 1 byte; ignora `.git/`.
   - **VALIDATE**: `node --test cli/test/init/init-framework.test.mjs`
 
-- [ ] T010 [P] Passo `plugins` (adapters no escopo do projeto)
+- [x] T010 [P] Passo `plugins` (adapters no escopo do projeto)
   - Ler: `research.md` D4, spec FR-009. Depende de T009.
   - **FILES**: `cli/src/init/steps/plugins.mjs`, `cli/test/init/step-plugins.test.mjs`
   - `id='plugins'`, `order=20`. Usa `readJsonPreserving`/`writeJsonPreserving`; `runner.run('claude', [...], { cwd: root, timeoutMs: 120000 })`.
