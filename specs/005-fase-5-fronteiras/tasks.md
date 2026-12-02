@@ -271,7 +271,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 6: User Story 4 — Consultas (P2)
 
-- [ ] T020 [P] [US4] `resolveQuery` + `deviakit route` + `deviakit impl`
+- [x] T020 [P] [US4] `resolveQuery` + `deviakit route` + `deviakit impl`
   - **Depende de**: T009
   - **FILES**: criar `cli/src/query/resolve.mjs`, `cli/src/route.mjs`, `cli/src/impl.mjs`, `cli/test/query/route-impl.test.mjs`, `cli/test/query/resolve.test.mjs`
   - **Exporta**: `resolveQuery(merged, q) → { status:'ok'|'none'|'ambiguous', label?, id?, candidates? }` (aceita `ReceiveController.Post`, `ReceiveController.Post()`, nome simples único, id `cs:...`, caminho de arquivo); `main(args)` em `route.mjs`/`impl.mjs`
