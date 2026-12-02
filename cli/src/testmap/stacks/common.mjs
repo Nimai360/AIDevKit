@@ -58,13 +58,12 @@ export async function safeRun(run, argv, options) {
 }
 
 // Runner padrão: `createRunner` de lib/exec.mjs (resolve .cmd/.exe no Windows) + duração medida.
-// `cwd` não é suportado por exec.mjs (arquivo fora do escopo desta fase): os módulos de stack passam
-// caminhos absolutos e opções de raiz (`--root`, `--rootDir`) em vez de depender do diretório atual.
+// `cwd` vai para o runner (opção da Fase 4): os módulos de stack rodam as ferramentas no diretório do projeto.
 export function defaultRun() {
   const runner = createRunner();
-  return async (argv, { timeoutMs: limit } = {}) => {
+  return async (argv, { timeoutMs: limit, cwd } = {}) => {
     const started = Date.now();
-    const r = await runner.run(argv[0], argv.slice(1), { timeoutMs: limit });
+    const r = await runner.run(argv[0], argv.slice(1), { timeoutMs: limit, cwd });
     return { ...r, durationMs: Date.now() - started };
   };
 }
