@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-23T00:00:00.000Z",
+  "commit": null,
+  "lang": "dotnet",
+  "nodes": [
+    {
+      "id": "cfg:Converter",
+      "kind": "config",
+      "name": "Converter"
+    },
+    {
+      "id": "cs:Acme.Receive.Controllers.FilesController.Get",
+      "kind": "method",
+      "name": "Get",
+      "owner": "FilesController",
+      "file": "Acme.Receive/Controllers.cs",
+      "line": 25,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Controllers.ReceiveController.Post",
+      "kind": "method",
+      "name": "Post",
+      "owner": "ReceiveController",
+      "file": "Acme.Receive/Controllers.cs",
+      "line": 13,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Messaging.ConvertedHandler",
+      "kind": "type",
+      "name": "ConvertedHandler",
+      "file": "Acme.Receive/Messaging.cs",
+      "line": 23,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Messaging.ConvertedHandler.Handle",
+      "kind": "method",
+      "name": "Handle",
+      "owner": "ConvertedHandler",
+      "file": "Acme.Receive/Messaging.cs",
+      "line": 25,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Messaging.IAcmeBus",
+      "kind": "type",
+      "name": "IAcmeBus",
+      "file": "Acme.Receive/Messaging.cs",
+      "line": 3,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Messaging.IAcmeBus.Publish",
+      "kind": "method",
+      "name": "Publish",
+      "owner": "IAcmeBus",
+      "file": "Acme.Receive/Messaging.cs",
+      "line": 5,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Messaging.IAcmeHandler<Acme.Receive.Messaging.FileConverted>",
+      "kind": "type",
+      "name": "IAcmeHandler",
+      "file": "Acme.Receive/Messaging.cs",
+      "line": 16,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Messaging.IAcmeHandler<Acme.Receive.Messaging.FileConverted>.Handle",
+      "kind": "method",
+      "name": "Handle",
+      "owner": "IAcmeHandler",
+      "file": "Acme.Receive/Messaging.cs",
+      "line": 18,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Messaging.InMemoryBus",
+      "kind": "type",
+      "name": "InMemoryBus",
+      "file": "Acme.Receive/Messaging.cs",
+      "line": 8,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Messaging.InMemoryBus.Publish",
+      "kind": "method",
+      "name": "Publish",
+      "owner": "InMemoryBus",
+      "file": "Acme.Receive/Messaging.cs",
+      "line": 10,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Services.ConverterOptions",
+      "kind": "type",
+      "name": "ConverterOptions",
+      "file": "Acme.Receive/Services.cs",
+      "line": 18,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Services.FileProcessor",
+      "kind": "type",
+      "name": "FileProcessor",
+      "file": "Acme.Receive/Services.cs",
+      "line": 10,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Services.FileProcessor.ProcessFile",
+      "kind": "method",
+      "name": "ProcessFile",
+      "owner": "FileProcessor",
+      "file": "Acme.Receive/Services.cs",
+      "line": 12,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Services.IFileProcessor",
+      "kind": "type",
+      "name": "IFileProcessor",
+      "file": "Acme.Receive/Services.cs",
+      "line": 5,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Services.IFileProcessor.ProcessFile",
+      "kind": "method",
+      "name": "ProcessFile",
+      "owner": "IFileProcessor",
+      "file": "Acme.Receive/Services.cs",
+      "line": 7,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive.Services.WorkerJob",
+      "kind": "type",
+      "name": "WorkerJob",
+      "file": "Acme.Receive/Services.cs",
+      "line": 23,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Acme.Receive/Program.cs#lambda@16",
+      "kind": "method",
+      "name": "lambda@16",
+      "file": "Acme.Receive/Program.cs",
+      "line": 16,
+      "lang": "cs"
+    },
+    {
+      "id": "cs:Microsoft.Extensions.Hosting.IHostedService",
+      "kind": "type",
+      "name": "IHostedService",
+      "lang": "cs"
+    },
+    {
+      "id": "http:GET /api/files/{}",
+      "kind": "route",
+      "method": "GET",
+      "path": "/api/files/{}"
+    },
+    {
+      "id": "http:GET /api/health",
+      "kind": "route",
+      "method": "GET",
+      "path": "/api/health"
+    },
+    {
+      "id": "http:POST /api/receive",
+      "kind": "route",
+      "method": "POST",
+      "path": "/api/receive"
+    },
+    {
+      "id": "msg:FileConverted",
+      "kind": "topic",
+      "name": "FileConverted"
+    }
+  ],
+  "edges": [
+    {
+      "from": "msg:FileConverted",
+      "to": "cs:Acme.Receive.Messaging.ConvertedHandler.Handle",
+      "kind": "consumes",
+      "meta": {
+        "pattern": "IAcmeHandler<*>.Handle",
+        "at": "Acme.Receive/Messaging.cs:25"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Messaging.IAcmeBus",
+      "to": "cs:Acme.Receive.Messaging.InMemoryBus",
+      "kind": "di_binds",
+      "meta": {
+        "lifetime": "Singleton",
+        "at": "Acme.Receive/Program.cs:8",
+        "registration": "AddSingleton"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Messaging.IAcmeBus.Publish",
+      "to": "cs:Acme.Receive.Messaging.InMemoryBus.Publish",
+      "kind": "di_binds",
+      "meta": {
+        "member": true,
+        "lifetime": "Singleton",
+        "at": "Acme.Receive/Program.cs:8"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Messaging.IAcmeHandler<Acme.Receive.Messaging.FileConverted>",
+      "to": "cs:Acme.Receive.Messaging.ConvertedHandler",
+      "kind": "di_binds",
+      "meta": {
+        "lifetime": "Transient",
+        "at": "Acme.Receive/Program.cs:9",
+        "registration": "AddTransient"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Messaging.IAcmeHandler<Acme.Receive.Messaging.FileConverted>.Handle",
+      "to": "cs:Acme.Receive.Messaging.ConvertedHandler.Handle",
+      "kind": "di_binds",
+      "meta": {
+        "member": true,
+        "lifetime": "Transient",
+        "at": "Acme.Receive/Program.cs:9"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Services.IFileProcessor",
+      "to": "cs:Acme.Receive.Services.FileProcessor",
+      "kind": "di_binds",
+      "meta": {
+        "lifetime": "Scoped",
+        "at": "Acme.Receive/Program.cs:7",
+        "registration": "AddScoped"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Services.IFileProcessor.ProcessFile",
+      "to": "cs:Acme.Receive.Services.FileProcessor.ProcessFile",
+      "kind": "di_binds",
+      "meta": {
+        "member": true,
+        "lifetime": "Scoped",
+        "at": "Acme.Receive/Program.cs:7"
+      }
+    },
+    {
+      "from": "cs:Microsoft.Extensions.Hosting.IHostedService",
+      "to": "cs:Acme.Receive.Services.WorkerJob",
+      "kind": "di_binds",
+      "meta": {
+        "lifetime": "Singleton",
+        "hosted": true,
+        "at": "Acme.Receive/Program.cs:10",
+        "registration": "AddHostedService"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Controllers.FilesController.Get",
+      "to": "http:GET /api/files/{}",
+      "kind": "http_serves",
+      "meta": {
+        "request": null,
+        "response": null,
+        "at": "Acme.Receive/Controllers.cs:24"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Controllers.ReceiveController.Post",
+      "to": "http:POST /api/receive",
+      "kind": "http_serves",
+      "meta": {
+        "request": "Acme.Receive.Controllers.ReceiveRequest",
+        "response": null,
+        "at": "Acme.Receive/Controllers.cs:12"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive/Program.cs#lambda@16",
+      "to": "http:GET /api/health",
+      "kind": "http_serves",
+      "meta": {
+        "request": null,
+        "response": null,
+        "at": "Acme.Receive/Program.cs:16"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Services.FileProcessor.ProcessFile",
+      "to": "msg:FileConverted",
+      "kind": "publishes",
+      "meta": {
+        "pattern": "IAcmeBus.Publish*",
+        "at": "Acme.Receive/Services.cs:14"
+      }
+    },
+    {
+      "from": "cs:Acme.Receive.Services.ConverterOptions",
+      "to": "cfg:Converter",
+      "kind": "reads_config",
+      "meta": {
+        "at": "Acme.Receive/Program.cs:11"
+      }
+    }
+  ],
+  "stats": {
+    "files": 4,
+    "unresolved": 0
+  }
+}
