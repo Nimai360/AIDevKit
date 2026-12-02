@@ -194,7 +194,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 
 ## Phase 4: User Story 2 — Adapter .NET (P1)
 
-- [ ] T014 [US2] Projeto do adapter .NET (esqueleto, I/O, modelo)
+- [x] T014 [US2] Projeto do adapter .NET (esqueleto, I/O, modelo)
   - **FILES**: criar `adapters/dotnet/adapter.json` (data-model §3), `adapters/dotnet/src/Deviakit.Boundaries.Dotnet/Deviakit.Boundaries.Dotnet.csproj`, `.../Program.cs` (args `--root --config --out`, `MSBuildLocator.RegisterDefaults()`, abre solução/projetos, `syncedPaths` → `UseArtifactsOutput`/`ArtifactsPath` temp, exit 3 sem `project.assets.json`, escrita atômica), `.../Model.cs` (records de nó/aresta + serialização ordenada camelCase), `adapters/dotnet/test/boundaries.test.mjs`; editar `.gitignore` (**só** acrescentar `adapters/dotnet/**/bin/`, `adapters/dotnet/**/obj/`, `adapters/ts/node_modules/`)
   - **Versões**: `net8.0`, `RollForward Major`, `Microsoft.Build.Locator 1.11.2`, `Microsoft.CodeAnalysis.Workspaces.MSBuild 5.6.0`, `Microsoft.CodeAnalysis.CSharp.Workspaces 5.6.0` (research D7). `Microsoft.Build*` transitivos com `ExcludeAssets="runtime"` se o build avisar.
   - **DO_NOT_CHANGE**: `contracts/adapter.md`; esquema `boundaries`

@@ -1,3 +1,6 @@
 .superpowers/
 node_modules/
 .serena/
+adapters/dotnet/**/bin/
+adapters/dotnet/**/obj/
+adapters/ts/node_modules/
