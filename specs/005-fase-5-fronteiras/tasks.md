@@ -399,7 +399,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `registro da Fase 4` (skip se `cli/src/init/registry.mjs` ausente): `loadSteps()` inclui `{id:'index', order:70}` entre `gitignore` (60) e `suggest` (80)
   - **VALIDATE**: `node --test cli/test/init/index-step.test.mjs`
 
-- [ ] T029 [US6] Conferir o pin do graphify 0.9.65 (**sem editar o manifest**: o pin é da Fase 3 T021)
+- [x] T029 [US6] Conferir o pin do graphify 0.9.65 (**sem editar o manifest**: o pin é da Fase 3 T021)
   - **Depende de**: T011 verde com graphify 0.9.65 na máquina; Fase 3 T021
   - **FILES**: nenhum (só verificação). Se `graphify.pin` ainda não for `0.9.65` (Fase 3 não aplicada), parar e executar a T021 da Fase 3 antes — não duplicar a edição
   - **ACCEPT**: o teste `manifest: graphify fixado` da Fase 3 T021 passa; `graphify-contract.test.mjs` (T011) passa na máquina
