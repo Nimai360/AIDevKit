@@ -15,7 +15,10 @@ public static class Program
     public sealed record Settings(IReadOnlyList<MessagePattern> Patterns);
 
     // Extratores registrados (T015–T017).
-    private static readonly Extractor[] Extractors = [];
+    private static readonly Extractor[] Extractors =
+    [
+        DiExtractor.Extract,
+    ];
 
     public static async Task<int> Main(string[] args)
     {

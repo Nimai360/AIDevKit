@@ -85,3 +85,37 @@ test('determinístico', { skip, ...T }, () => {
   const again = runAdapter(root).doc;
   assert.equal(JSON.stringify({ ...again, generatedAt: null }), JSON.stringify({ ...out, generatedAt: null }));
 });
+
+// ---- T015: DI ----
+test('di_binds IFileProcessor', { skip, ...T }, () => {
+  const e = edge('di_binds', `${S}IFileProcessor`, `${S}FileProcessor`);
+  assert.ok(e);
+  assert.equal(e.meta.lifetime, 'Scoped');
+  assert.equal(e.meta.registration, 'AddScoped');
+  assert.equal(e.meta.at, `Acme.Receive/Program.cs:${lineOf('Program.cs', 'AddScoped<IFileProcessor')}`);
+});
+
+test('di_binds membro', { skip, ...T }, () => {
+  const e = edge('di_binds', `${S}IFileProcessor.ProcessFile`, `${S}FileProcessor.ProcessFile`);
+  assert.ok(e);
+  assert.equal(e.meta.member, true);
+  assert.equal(e.meta.lifetime, 'Scoped');
+});
+
+test('genérico fechado', { skip, ...T }, () => {
+  const e = edge('di_binds', `${M}IAcmeHandler<Acme.Receive.Messaging.FileConverted>`, `${M}ConvertedHandler`);
+  assert.ok(e);
+  assert.equal(e.meta.lifetime, 'Transient');
+});
+
+test('hosted', { skip, ...T }, () => {
+  const e = edge('di_binds', 'cs:Microsoft.Extensions.Hosting.IHostedService', `${S}WorkerJob`);
+  assert.ok(e);
+  assert.equal(e.meta.lifetime, 'Singleton');
+  assert.equal(e.meta.hosted, true);
+});
+
+test('Singleton IAcmeBus e total de di_binds de tipo', { skip, ...T }, () => {
+  assert.equal(edge('di_binds', `${M}IAcmeBus`, `${M}InMemoryBus`)?.meta.lifetime, 'Singleton');
+  assert.equal(out.edges.filter((e) => e.kind === 'di_binds' && !e.meta.member).length, 4);
+});

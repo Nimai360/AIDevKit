@@ -205,7 +205,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `determinístico`: 2 execuções → JSON igual ignorando `generatedAt`
   - **VALIDATE**: `dotnet build adapters/dotnet/src/Deviakit.Boundaries.Dotnet -c Release` e `node --test adapters/dotnet/test/boundaries.test.mjs`
 
-- [ ] T015 [US2] Extrator de DI
+- [x] T015 [US2] Extrator de DI
   - **Depende de**: T014
   - **FILES**: criar `adapters/dotnet/src/Deviakit.Boundaries.Dotnet/DiExtractor.cs`; editar `Program.cs` (só registrar o extrator), `adapters/dotnet/test/boundaries.test.mjs` (casos)
   - **DO_NOT_CHANGE**: `Model.cs` (formato), I/O do `Program.cs`
