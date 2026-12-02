@@ -170,7 +170,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `enableProjectPlugin`: `enabledPlugins` deepEqual `{'deviakit-db@deviakit':true}`; 2ª chamada `unchanged`; outras chaves de `enabledPlugins` mantidas
   - **VALIDATE**: `node --test cli/test/init/project-settings.test.mjs`
 
-- [ ] T011 Passos da Fase 6 registrados no `deviakit init` (registro da Fase 4)
+- [x] T011 Passos da Fase 6 registrados no `deviakit init` (registro da Fase 4)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T002, T008, T009, T010; Fase 4 T009 (registro `cli/src/init/registry.mjs`, flags declaradas por passo e `ctx`)
   - **FILES**: criar `cli/src/init/steps/speckit.mjs`, `cli/src/init/steps/docs-ingest.mjs`, `cli/src/init/steps/mcp-hygiene.mjs`, `cli/src/init/steps/db-plugin.mjs`, `cli/test/init/steps-fase6.test.mjs`
