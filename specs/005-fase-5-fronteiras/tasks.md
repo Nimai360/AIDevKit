@@ -128,7 +128,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `generatedAt = maior dos adapters`; aresta duplicada (mesmo kind/from/to) aparece 1×
   - **VALIDATE**: `node --test cli/test/index/merge.test.mjs`
 
-- [ ] T010 [US1] Construção do grafo mesclado (ADR 0001)
+- [x] T010 [US1] Construção do grafo mesclado (ADR 0001)
   - **Depende de**: T009
   - **FILES**: criar `cli/src/index/graph-merge.mjs`, `cli/test/index/graph-merge.test.mjs`
   - **Exporta**: `qualifyMethodLabels(graph) → graph` (cópia); `resolveNode(graph, bNode) → nodeId|null`; `buildMergedGraph({ graph, boundaries, sourceGraph, sourceBuiltAt, boundariesSha1 }) → { merged, stats: { addedNodes, addedLinks, unresolved } }` — **pura**, nunca muta `graph`
