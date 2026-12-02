@@ -319,7 +319,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `CLI`: `impact Acme.Receive/Services.cs` exit 0, saída = `formatImpactBrief` do mesmo brief (mesma função)
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/impact-brief.test.mjs cli/test/query/impact.test.mjs`
 
-- [ ] T023 [US4] Registrar comandos + reservar `tests-for` + aceites ponta a ponta
+- [x] T023 [US4] Registrar comandos + reservar `tests-for` + aceites ponta a ponta
   - **Depende de**: T013, T020, T021, T022
   - **FILES**: editar `cli/bin/deviakit.mjs` (**só** acrescentar `'route','impl','flow','impact'` em `COMMANDS` e `const RESERVED = { 'tests-for': 'Fase 7' }` tratado antes do erro de comando desconhecido); criar `cli/test/query/acceptance.test.mjs`
   - **DO_NOT_CHANGE**: despacho dinâmico; mensagem/exit 2 de comando desconhecido; a Fase 7 (T012) removerá `tests-for` de `RESERVED` ao adicioná-lo a `COMMANDS` **e removerá o caso `tests-for reservado` de `acceptance.test.mjs`** (o caso só vale até lá)
