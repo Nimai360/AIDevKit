@@ -302,7 +302,7 @@
       existe; `treeHash` entre execuções difere **no máximo** em `graphify-out/cache/**` (asserção explícita da exceção); `.claude/skills/graphify/SKILL.md` existe.
   - **VALIDATE**: `node --test cli/test/init/step-graphify.test.mjs`
 
-- [ ] T013 [P] Passos `dotdir` e `gitignore`
+- [x] T013 [P] Passos `dotdir` e `gitignore`
   - Ler: `contracts/gitignore-block.md`, `contracts/lessons-format.md`, `data-model.md` (Config nova). Depende de T009, T002.
   - **FILES**: `cli/src/init/steps/dotdir.mjs`, `cli/src/init/steps/gitignore.mjs`, `cli/test/init/step-dotdir.test.mjs`, `cli/test/init/step-gitignore.test.mjs`
   - `dotdir` (`order=50`): cria `.deviakit/config.json` = `{\n  "dossier": {\n    "versioned": false\n  }\n}\n`,
