@@ -84,7 +84,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `schema`: `properties.impactBrief.properties.mode.default === 'denyOnce'`; enum de `topicFrom` deepEqual `['typeName','typeArg','firstArgLiteral']`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/config.test.mjs cli/test/doctor.test.mjs`
 
-- [ ] T007 [P] Normalização de rota
+- [x] T007 [P] Normalização de rota
   - **FILES**: criar `cli/src/index/routes.mjs`, `cli/test/index/routes.test.mjs`
   - **Exporta**: `normalizeRoute(method, rawPath) → { method, path, confidence } | null`; `routeId(method, path) → 'http:<M> <path>'`; `routeNodeId(method, path) → 'http_<m>_<...>'`; `routeLabel`
   - **DO_NOT_CHANGE**: regras de research D12
