@@ -286,7 +286,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `sem índice`: sem `.deviakit/boundaries.json` → exit 1 `rode deviakit index`
   - **VALIDATE**: `node --test cli/test/query/route-impl.test.mjs cli/test/query/resolve.test.mjs`
 
-- [ ] T021 [US4] `deviakit flow`
+- [x] T021 [US4] `deviakit flow`
   - **Depende de**: T005, T010, T020
   - **FILES**: criar `cli/src/flow.mjs`, `cli/test/query/flow.test.mjs`
   - **Exporta**: `main(args)`, `runFlow({ root, from, to, run }) → { status, hops }` (anota `kind`/`lifetime`/`confidence` de cada salto pelo `boundaries.json`, não pelo texto do graphify)
