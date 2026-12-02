@@ -1,0 +1,116 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createRunner } from '../../src/lib/exec.mjs';
+import { run, id, order } from '../../src/init/steps/graphify.mjs';
+import { effectRunner, makeProject, treeHash, write } from './helpers.mjs';
+
+// Emula o graphify com efeitos em disco; `hookInstalled` vira true após `hook install`.
+function emu(root, { git = true, extractFails = false } = {}) {
+  const state = { hook: false };
+  return effectRunner({
+    'graphify install --project': { effect: () => write(path.join(root, '.claude', 'skills', 'graphify', 'SKILL.md'), '# graphify\n') },
+    'graphify extract . --code-only': extractFails
+      ? { code: 1, stderr: 'boom' }
+      : { effect: () => write(path.join(root, 'graphify-out', 'graph.json'), '{}') },
+    'graphify hook status': () => ({ stdout: git ? `post-commit: ${state.hook ? 'installed' : 'not installed'}\n` : 'Not in a git repository.\n' }),
+    'graphify hook install': { effect: () => { state.hook = true; } },
+  });
+}
+const ctxOf = (root, runner, dryRun = false) => ({ root, runner, suggestions: [], flags: { dryRun } });
+
+test('metadados', () => { assert.equal(id, 'graphify'); assert.equal(order, 40); });
+
+test('tudo ausente: chamadas exatas em ordem, extract com timeout 600000, cwd = root', async () => {
+  const root = makeProject({ git: true });
+  const ctx = ctxOf(root, emu(root));
+  await run(ctx);
+  assert.deepEqual(ctx.runner.calls, ['graphify install --project', 'graphify extract . --code-only', 'graphify hook status', 'graphify hook install']);
+  assert.equal(ctx.runner.callOpts[1].timeoutMs, 600000);
+  assert.ok(ctx.runner.callOpts.every((o) => o.cwd === root));
+  assert.deepEqual(ctx.suggestions, ['graphify cluster-only . (gera graphify-out/GRAPH_REPORT.md)']);
+});
+
+test('2ª execução: só hook status, nenhuma escrita', async () => {
+  const root = makeProject({ git: true });
+  const runner = emu(root);
+  await run(ctxOf(root, runner));
+  const h = treeHash(root);
+  const second = ctxOf(root, runner);
+  runner.calls.length = 0;
+  await run(second);
+  assert.deepEqual(runner.calls, ['graphify hook status']);
+  assert.equal(treeHash(root), h);
+});
+
+test('fora de git: install e extract rodam; hook install não; warn "não é repositório git"', async () => {
+  const root = makeProject();
+  const ctx = ctxOf(root, emu(root, { git: false }));
+  const out = await run(ctx);
+  assert.deepEqual(ctx.runner.calls, ['graphify install --project', 'graphify extract . --code-only', 'graphify hook status']);
+  assert.ok(out.some((o) => o.level === 'warn' && o.detail.includes('não é repositório git')));
+});
+
+test('graph.json e SKILL.md existentes dispensam extract e install --project', async () => {
+  const root = makeProject({ git: true, files: { 'graphify-out/graph.json': '{}', '.claude/skills/graphify/SKILL.md': 'x' } });
+  const ctx = ctxOf(root, emu(root));
+  await run(ctx);
+  assert.deepEqual(ctx.runner.calls, ['graphify hook status', 'graphify hook install']);
+});
+
+test('graphify ausente: 1 warn com deviakit install, zero escrita', async () => {
+  const root = makeProject({ git: true });
+  const h = treeHash(root);
+  const out = await run(ctxOf(root, effectRunner({})));
+  assert.equal(out.length, 1);
+  assert.equal(out[0].level, 'warn');
+  assert.match(out[0].detail, /deviakit install/);
+  assert.equal(treeHash(root), h);
+});
+
+test('extract falha: fail com stderr; hook status e install ainda tentados', async () => {
+  const root = makeProject({ git: true });
+  const ctx = ctxOf(root, emu(root, { extractFails: true }));
+  const out = await run(ctx);
+  const f = out.find((o) => o.level === 'fail');
+  assert.match(f.detail, /boom/);
+  assert.ok(ctx.runner.calls.includes('graphify hook status') && ctx.runner.calls.includes('graphify hook install'));
+});
+
+test('dry-run: só hook status; warn dry-run; nada escrito', async () => {
+  const root = makeProject({ git: true });
+  const h = treeHash(root);
+  const ctx = ctxOf(root, emu(root), true);
+  const out = await run(ctx);
+  assert.deepEqual(ctx.runner.calls, ['graphify hook status']);
+  assert.ok(out.every((o) => o.level === 'warn' && o.detail === 'dry-run'));
+  assert.equal(treeHash(root), h);
+});
+
+const hasGraphify = !spawnSync('graphify', ['--help'], { shell: process.platform === 'win32' }).error;
+test('graphify real: 2 execuções; treeHash difere no máximo em graphify-out/cache/**', { skip: hasGraphify ? false : 'graphify ausente', timeout: 300000 }, async () => {
+  const root = makeProject({ git: true, files: { 'src/a.ts': 'export function a() { return 1; }\nexport function b() { return a() + 1; }\n' } });
+  const runner = createRunner();
+  const first = await run(ctxOf(root, runner));
+  assert.ok(first.every((o) => o.level !== 'fail'), JSON.stringify(first));
+  assert.ok(fs.existsSync(path.join(root, 'graphify-out', 'graph.json')));
+  assert.ok(fs.existsSync(path.join(root, '.claude', 'skills', 'graphify', 'SKILL.md')));
+  const snap = (dir) => {
+    const m = new Map();
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const f = path.join(d, e.name); const rel = path.relative(dir, f).split(path.sep).join('/');
+      if (rel === '.git' || rel.startsWith('.git/')) continue;
+      if (e.isDirectory()) walk(f); else m.set(rel, fs.readFileSync(f, 'utf8'));
+    } };
+    walk(dir);
+    return m;
+  };
+  const a = snap(root);
+  const second = await run(ctxOf(root, runner));
+  assert.ok(second.every((o) => o.level !== 'fail'), JSON.stringify(second));
+  const b = snap(root);
+  const diff = [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k));
+  assert.ok(diff.every((k) => k.startsWith('graphify-out/cache/')), `diferiu fora do cache: ${diff.join(', ')}`);
+});

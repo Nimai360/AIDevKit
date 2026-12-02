@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync, readFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, delimiter } from 'node:path';
 import { createRunner, resolveWindows } from '../src/lib/exec.mjs';
+import { fakeRunner } from './helpers/fake-runner.mjs';
 
 const WIN = { skip: process.platform !== 'win32' };
 
@@ -63,4 +64,40 @@ console.log(JSON.stringify(process.argv.slice(2)));
     assert.equal(readFileSync(log, 'utf8').length, before, 'não deve ter spawnado');
     assert.ok(existsSync(log));
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('runner: cwd muda o diretório do filho', async () => {
+  const d = tmp();
+  try {
+    const r = await createRunner().run(process.execPath, ['-p', 'process.cwd()'], { cwd: d });
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(realpathSync(r.stdout.trim()), realpathSync(d));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('runner: sem cwd mantém o do processo', async () => {
+  const r = await createRunner().run(process.execPath, ['-p', 'process.cwd()']);
+  assert.equal(r.stdout.trim(), process.cwd());
+});
+
+test('runner: cwd vale para .cmd', WIN, async () => {
+  const d = tmp();
+  try {
+    const bin = join(d, 'bin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'acme-cwd.cmd'), '@echo off\r\necho %CD%\r\n');
+    const work = join(d, 'work dir');
+    mkdirSync(work);
+    const env = { ...process.env, PATH: bin + delimiter + process.env.PATH };
+    const r = await createRunner().run('acme-cwd', [], { env, cwd: work });
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(realpathSync(r.stdout.trim()), realpathSync(work));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('fakeRunner: callOpts registra as opções', async () => {
+  const r = fakeRunner({ x: { code: 0 } });
+  await r.run('x', ['a'], { cwd: '/p' });
+  assert.equal(r.callOpts[0].cwd, '/p');
+  assert.equal(r.calls[0], 'x a');
 });

@@ -19,11 +19,12 @@ export function readState(home) {
 const union = (a = [], b = []) => [...new Set([...a, ...b])];
 
 // Funde no estado anterior: installedAt/backupDir só na primeira vez; listas são uniões entre execuções.
-export function mergeState(prev, { kitVersion, now = new Date(), backup, installed, marketplacesAdded, retired, mcpRemoved }) {
+export function mergeState(prev, { kitVersion, kitRoot, now = new Date(), backup, installed, marketplacesAdded, retired, mcpRemoved }) {
   const p = prev ?? {};
   const iso = now.toISOString();
   return {
     kitVersion,
+    kitRoot: kitRoot ?? p.kitRoot,
     installedAt: p.installedAt ?? iso,
     updatedAt: iso,
     backupDir: p.backupDir ?? backup ?? null,

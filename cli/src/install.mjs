@@ -181,7 +181,7 @@ export async function applyPluginsStep(ctx) {
 export function persistState(ctx, { backup, plugins }) {
   const { io, flags, manifest } = ctx;
   const next = mergeState(readState(flags.home), {
-    kitVersion: manifest.kitVersion, now: io.now(), backup,
+    kitVersion: manifest.kitVersion, kitRoot: io.kitRoot, now: io.now(), backup,
     installed: plugins?.installed, marketplacesAdded: plugins?.marketplacesAdded,
     retired: plugins?.retired, mcpRemoved: plugins?.mcpRemoved,
   });

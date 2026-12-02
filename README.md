@@ -24,7 +24,11 @@ node cli/bin/deviakit.mjs doctor      # diagnóstico (--json disponível)
 node cli/bin/deviakit.mjs uninstall   # restaura os arquivos a partir do backup
 node cli/bin/deviakit.mjs sync        # reaplica o manifest
 node cli/bin/deviakit.mjs metrics     # uso a partir de transcripts locais; nada sai da máquina
+deviakit init [--dry-run]             # prepara o projeto atual (Serena, graphify, .deviakit/, .gitignore); idempotente
+deviakit dossier [nome] [--list]      # cria/ativa o dossiê da feature (estado vivo reinjetado a cada sessão)
 ```
+
+`init` e `dossier` rodam dentro do projeto; o comando curto `deviakit` vem do shim do plugin (veja `docs/components/session-context.md`), ou use `node <clone>/cli/bin/deviakit.mjs init`.
 
 Dentro do Claude Code (plugin `deviakit-core`):
 

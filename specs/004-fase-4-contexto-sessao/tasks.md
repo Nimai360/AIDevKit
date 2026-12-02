@@ -15,7 +15,7 @@
 
 ## Onda 1 — Fundações (todas `[P]`)
 
-- [ ] T001 [P] Runner com opção `cwd`
+- [x] T001 [P] Runner com opção `cwd`
   - Ler: `research.md` D4.
   - **FILES**: `cli/src/lib/exec.mjs`, `cli/test/exec.test.mjs`, `cli/test/helpers/fake-runner.mjs`
   - **Nota de fase**: o `cwd` do runner é **desta** tarefa; a Fase 6 (Spec Kit) o consome e não o reimplementa.
@@ -31,7 +31,7 @@
       e `r.calls[0] === 'x a'`.
   - **VALIDATE**: `node --test cli/test/exec.test.mjs`
 
-- [ ] T002 [P] Config: chaves novas
+- [x] T002 [P] Config: chaves novas
   - Ler: `data-model.md` (Config nova), `research.md` D1.
   - **FILES**: `plugins/deviakit-core/hooks/lib/config.mjs`, `plugins/deviakit-core/hooks/lib/config.test.mjs`, `cli/schema/config.schema.json`
   - **DO_NOT_CHANGE**: chaves/valores existentes de `DEFAULTS`; precedência projeto > global > default;
@@ -45,7 +45,7 @@
       `sessionBrief.enabled` boolean default true, `sessionBrief.compactDossierMaxLines` integer mínimo 1 default 120).
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/config.test.mjs`
 
-- [ ] T003 [P] Lib do dossiê (slug, template, parse, ponteiro ativo, raiz do projeto)
+- [x] T003 [P] Lib do dossiê (slug, template, parse, ponteiro ativo, raiz do projeto)
   - Ler: `data-model.md`, `contracts/active-dossier.md`.
   - **FILES**: `plugins/deviakit-core/hooks/lib/dossier.mjs`, `plugins/deviakit-core/hooks/lib/dossier.test.mjs`
   - Exporta: `slugifyDossier(nome) → string|null`, `isValidSlug(s)`, `dossierTemplate(slug)`,
@@ -73,7 +73,7 @@
       `.deviakit` a 9 níveis acima → `null` (maxUp 8).
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/dossier.test.mjs`
 
-- [ ] T004 [P] Shim `bin/deviakit` e `kitRoot` no estado do install
+- [x] T004 [P] Shim `bin/deviakit` e `kitRoot` no estado do install
   - Ler: `research.md` D7.
   - **FILES**: `plugins/deviakit-core/bin/deviakit`, `cli/src/install/state.mjs`, `cli/src/install.mjs`,
     `cli/test/bin-shim.test.mjs`, (se necessário) 1 teste existente de estado que compare o objeto por deepEqual
@@ -98,7 +98,7 @@
     - `shim: estado com kitRoot inexistente` → status 1, stderr cita o caminho.
   - **VALIDATE**: `node --test cli/test/bin-shim.test.mjs`
 
-- [ ] T008 [P] Detecção de stacks + passo `stacks`
+- [x] T008 [P] Detecção de stacks + passo `stacks`
   - Ler: `contracts/init-steps.md`, `data-model.md` (Passo do init), spec §8 passo 1.
   - **FILES**: `cli/src/init/stacks.mjs`, `cli/src/init/steps/stacks.mjs`, `cli/test/init/stacks.test.mjs`
   - `detectStacks(root, { maxDepth = 3 }) → { stacks: ('dotnet'|'ts'|'python')[], evidence }`
@@ -120,7 +120,7 @@
       sem flag → detecção; nenhum stack → Outcome `warn`, `ctx.stacks === []`.
   - **VALIDATE**: `node --test cli/test/init/stacks.test.mjs`
 
-- [ ] T016 [P] Checks `project:*` do `doctor`
+- [x] T016 [P] Checks `project:*` do `doctor`
   - Ler: spec §5.5 "no diretório atual", spec.md US5.
   - **FILES**: `cli/src/doctor/project-checks.mjs`, `cli/src/doctor/checks.mjs`, `cli/test/doctor-project.test.mjs`
   - Depende de T001 (runner `cwd`). `projectChecks(ctx) → Check[]` (ctx = `{ runner, cwd }`); em
@@ -146,7 +146,7 @@
 
 ## Onda 2 — Hooks (sequencial: compartilham `hooks.json`)
 
-- [ ] T005 H6: lógica do brief
+- [x] T005 H6: lógica do brief
   - Ler: `contracts/session-brief.md`, `contracts/lessons-format.md`, `data-model.md`. Depende de T002, T003.
   - **FILES**: `plugins/deviakit-core/hooks/lib/session-brief.mjs`, `plugins/deviakit-core/hooks/lib/session-brief.test.mjs`
   - Exporta `buildBrief`, `parseLessons`, `fmtAge`, `defaultGit`. `parseLessons` = `parseLessonEntries(...).slice(-n).map(formatLesson)` importados de `hooks/lib/lessons.mjs` (Fase 3 T022); **sem regex própria**. `fmtAge` é reutilizada pela Fase 5 (impact-brief).
@@ -174,7 +174,7 @@
     - `git real` (repo tmp com 1 commit + 1 arquivo modificado + `defaultGit`): contém o nome da branch real e a linha ` M <arquivo>`.
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/session-brief.test.mjs`
 
-- [ ] T006 H6: entrada do hook + registro em `hooks.json`
+- [x] T006 H6: entrada do hook + registro em `hooks.json`
   - Ler: `contracts/session-brief.md`, research D5. Depende de T005.
   - **FILES**: `plugins/deviakit-core/hooks/session-brief.mjs`, `plugins/deviakit-core/hooks/session-brief.test.mjs`, `plugins/deviakit-core/hooks/hooks.json`
   - Hook: `runHook('session-brief', …, { timeoutMs: 5000 })`; `config.sessionBrief.enabled === false` →
@@ -194,7 +194,7 @@
     - `latência`: 20 execuções em repo tmp (500 arquivos versionados) → p95 ≤ 1000 ms (≤ 2000 ms quando `process.env.CI`); imprime o p95.
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/session-brief.test.mjs plugins/deviakit-core/hooks/lib/runtime.test.mjs`
 
-- [ ] T007 H7 graph-refresh + registro em `hooks.json`
+- [x] T007 H7 graph-refresh + registro em `hooks.json`
   - Ler: `contracts/graph-dirty.md`. Depende de T003, T006 (mesmo `hooks.json`).
   - **FILES**: `plugins/deviakit-core/hooks/graph-refresh.mjs`, `plugins/deviakit-core/hooks/graph-refresh.test.mjs`, `plugins/deviakit-core/hooks/hooks.json`
   - Hook: `runHook('graph-refresh', …)`; usa `findProjectRoot`, `isCodeFile` (de `lib/guard-common.mjs`) e grava o marcador
@@ -215,7 +215,7 @@
 
 ## Onda 3 — `deviakit init`
 
-- [ ] T009 Framework do init + helpers de teste
+- [x] T009 Framework do init + helpers de teste
   - Ler: `contracts/init-steps.md`, `data-model.md`. Depende de T001, T008.
   - **FILES**: `cli/src/init.mjs`, `cli/src/init/registry.mjs`, `cli/bin/deviakit.mjs`, `cli/test/init/init-framework.test.mjs`, `cli/test/init/helpers.mjs`
   - `main(argv, ioIn)` via `runCommand('init', …)` (raiz = `ioIn.cwd ?? process.cwd()`; `ioIn.stepsDir` injeta diretório de
@@ -240,7 +240,7 @@
     - `helpers.treeHash`: determinístico; muda ao alterar 1 byte; ignora `.git/`.
   - **VALIDATE**: `node --test cli/test/init/init-framework.test.mjs`
 
-- [ ] T010 [P] Passo `plugins` (adapters no escopo do projeto)
+- [x] T010 [P] Passo `plugins` (adapters no escopo do projeto)
   - Ler: `research.md` D4, spec FR-009. Depende de T009.
   - **FILES**: `cli/src/init/steps/plugins.mjs`, `cli/test/init/step-plugins.test.mjs`
   - `id='plugins'`, `order=20`. Usa `readJsonPreserving`/`writeJsonPreserving`; `runner.run('claude', [...], { cwd: root, timeoutMs: 120000 })`.
@@ -256,7 +256,7 @@
     - `stacks []` → nenhum Outcome de erro, zero chamadas; plugin sem `enableWhen` (`deviakit-db`) nunca tocado; stack `ts` só → só `deviakit-ts`.
   - **VALIDATE**: `node --test cli/test/init/step-plugins.test.mjs`
 
-- [ ] T011 [P] Passo `serena`
+- [x] T011 [P] Passo `serena`
   - Ler: `research.md` D2. Depende de T009.
   - **FILES**: `cli/src/init/steps/serena.mjs`, `cli/test/init/step-serena.test.mjs`
   - `id='serena'`, `order=30`. Fluxo: `serena start-mcp-server --help` (read-only) deve conter `--project-from-cwd`;
@@ -281,7 +281,7 @@
       `treeHash` igual entre 1ª e 2ª; exit sem `fail`.
   - **VALIDATE**: `node --test cli/test/init/step-serena.test.mjs`
 
-- [ ] T012 [P] Passo `graphify`
+- [x] T012 [P] Passo `graphify`
   - Ler: `research.md` D3. Depende de T009.
   - **FILES**: `cli/src/init/steps/graphify.mjs`, `cli/test/init/step-graphify.test.mjs`
   - `id='graphify'`, `order=40`. Comandos (cwd = root): `graphify install --project` se
@@ -302,7 +302,7 @@
       existe; `treeHash` entre execuções difere **no máximo** em `graphify-out/cache/**` (asserção explícita da exceção); `.claude/skills/graphify/SKILL.md` existe.
   - **VALIDATE**: `node --test cli/test/init/step-graphify.test.mjs`
 
-- [ ] T013 [P] Passos `dotdir` e `gitignore`
+- [x] T013 [P] Passos `dotdir` e `gitignore`
   - Ler: `contracts/gitignore-block.md`, `contracts/lessons-format.md`, `data-model.md` (Config nova). Depende de T009, T002.
   - **FILES**: `cli/src/init/steps/dotdir.mjs`, `cli/src/init/steps/gitignore.mjs`, `cli/test/init/step-dotdir.test.mjs`, `cli/test/init/step-gitignore.test.mjs`
   - `dotdir` (`order=50`): cria `.deviakit/config.json` = `{\n  "dossier": {\n    "versioned": false\n  }\n}\n`,
@@ -326,7 +326,7 @@
     - gitignore `2ª execução` → bytes idênticos; `dry-run` → arquivo intocado.
   - **VALIDATE**: `node --test cli/test/init/step-dotdir.test.mjs cli/test/init/step-gitignore.test.mjs`
 
-- [ ] T014 [P] Passo `suggest`
+- [x] T014 [P] Passo `suggest`
   - Ler: spec §8 passo 8. Depende de T009.
   - **FILES**: `cli/src/init/steps/suggest.mjs`, `cli/test/init/step-suggest.test.mjs`
   - `id='suggest'`, `order=80`. Só devolve Outcomes `ok` com texto; nunca executa comando.
@@ -339,7 +339,7 @@
     - `zero chamadas` ao runner (`runner.calls` vazio) e `dry-run` não muda nada.
   - **VALIDATE**: `node --test cli/test/init/step-suggest.test.mjs`
 
-- [ ] T015 E2E do init: idempotência e preservação
+- [x] T015 E2E do init: idempotência e preservação
   - Ler: spec.md US2, SC-001, SC-004. Depende de T010–T014, T016.
   - **FILES**: `cli/test/init/e2e.test.mjs`
   - **DO_NOT_CHANGE**: qualquer arquivo de produção (se o e2e falhar, abrir correção na tarefa dona e registrar).
@@ -362,7 +362,7 @@
 
 ## Onda 4 — Dossiê, comandos, skills, docs
 
-- [ ] T017 CLI `deviakit dossier`
+- [x] T017 CLI `deviakit dossier`
   - Ler: spec.md US3, `data-model.md`, `contracts/active-dossier.md`. Depende de T003, T009 (`COMMANDS`).
   - **FILES**: `cli/src/dossier.mjs`, `cli/bin/deviakit.mjs`, `cli/test/dossier.test.mjs`
   - `main(argv, ioIn)`: `deviakit dossier [nome] [--list]`. Rejeita **antes** de normalizar nomes com `/`, `\` ou segmento `..`
@@ -382,7 +382,7 @@
     - `CLI real`: `node cli/bin/deviakit.mjs dossier --bogus` → status 2, stderr `uso: deviakit dossier`.
   - **VALIDATE**: `node --test cli/test/dossier.test.mjs`
 
-- [ ] T018 [P] Comandos `/dk-dossier` e `/dk-doctor`
+- [x] T018 [P] Comandos `/dk-dossier` e `/dk-doctor`
   - Ler: `research.md` D6, D7. Depende de T004, T017.
 `  - **FILES**: `plugins/deviakit-core/commands/dk-dossier.md`, `plugins/deviakit-core/commands/dk-doctor.md`, `cli/test/commands.test.mjs`; **também** `plugins/deviakit-core/commands/dk-metrics.md` e `cli/test/plugin-commands.test.mjs` (Fase 3 T015): com o shim `deviakit` existindo, `dk-metrics` passa a usar `deviakit metrics $ARGUMENTS` (`allowed-tools: Bash(deviakit metrics:*)`) como os demais comandos, em vez do caminho `${CLAUDE_PLUGIN_ROOT}/../../cli/bin/deviakit.mjs` que só funciona dentro do clone; os 2 casos de `dk-metrics` do teste da Fase 3 (`chama o CLI do kit`, `caminho do CLI resolve no repo`) são trocados por `usa o shim: corpo contém `deviakit metrics $ARGUMENTS``
   - Frontmatter: `description` (pt-BR), `argument-hint: [nome]` (dossier), `allowed-tools: Bash(deviakit dossier:*)` / `Bash(deviakit doctor:*)`.
@@ -396,7 +396,7 @@
     - `claude plugin validate plugins/deviakit-core` sai 0 (skip se `claude` ausente).
   - **VALIDATE**: `node --test cli/test/commands.test.mjs`
 
-- [ ] T019 [P] Skills `feature-dossier` (S2) e `context-bootstrap` (S1)
+- [x] T019 [P] Skills `feature-dossier` (S2) e `context-bootstrap` (S1)
   - Ler: spec §7.3 S1/S2, `data-model.md` (Dossiê), `contracts/active-dossier.md`. Depende de T003.
   - **FILES**: `plugins/deviakit-core/skills/feature-dossier/SKILL.md`, `plugins/deviakit-core/skills/context-bootstrap/SKILL.md`,
     `plugins/deviakit-core/skills/context-bootstrap/references/module-claude-md.md`, `cli/test/skills-phase4.test.mjs`
@@ -421,7 +421,7 @@
     - `modelo`: `references/module-claude-md.md` ≤ 60 linhas e contém os 6 títulos do CLAUDE.md de módulo.
   - **VALIDATE**: `node --test cli/test/skills-phase4.test.mjs`
 
-- [ ] T020 Documentação do componente
+- [x] T020 Documentação do componente
   - Ler: `docs/components/hooks.md` (formato de página). Depende de T015, T017, T018, T019.
   - **FILES**: `docs/components/session-context.md`, `README.md`, `cli/test/docs-phase4.test.mjs`
   - Página: H6, H7, `init` (tabela de passos e ordens), contratos (`active-dossier`, `graph-dirty`, `lessons`), Q8 (decisão e como mudar),
@@ -434,7 +434,7 @@
     - Sem caminho de usuário/e-mail nos dois arquivos (`PRIVATE` de `cli/test/helpers/privacy.mjs`).
   - **VALIDATE**: `node --test cli/test/docs-phase4.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T023 [P] Corrigir o pin do serena no manifest
+- [x] T023 [P] Corrigir o pin do serena no manifest
   - **Evidência** (2026-11-23): o PyPI de `serena-agent` lista …, 1.7.0, 2.0.0, 2.1.0 e **nenhuma** versão `*.dev0`; o install atual do manifest (`uv tool install --prerelease=allow serena-agent==1.6.2.dev0`) não resolve a partir do PyPI. A máquina de dev tem `2.0.0.dev0` instalada de `git+https://github.com/oraios/serena`. O passo `serena` (T011) depende de `--project-from-cwd` e do contexto `claude-code`.
   - **Procedimento**: em ambiente descartável (`uvx --from serena-agent==<v> serena …`), testar `2.1.0` e depois `2.0.0`: `serena start-mcp-server --help` contém `--project-from-cwd` e `serena context list` contém `claude-code`; escolher a **mais alta que passa**, registrar as saídas na seção "Reconciliação" do `research.md`. Nenhuma passa → parar e reportar ao usuário (decisão: pin por git ref ou manter `.dev0` só como mínimo documentado).
   - **FILES**: editar `deviakit.manifest.json` (**só** `tools[name=serena].pin` e `install.any`), `cli/test/manifest.test.mjs` (+1 caso), `cli/test/doctor.test.mjs` e `cli/test/install/e2e.test.mjs` (**só** `TOOLS.serena`), `specs/004-fase-4-contexto-sessao/research.md`
@@ -445,7 +445,7 @@
 
 ## Onda 5 — Fechamento
 
-- [ ] T021 Gate da fase (automatizado)
+- [x] T021 Gate da fase (automatizado)
   - Depende de todas as anteriores. Sem FILES novos.
   - **FILES**: nenhum (só verificação; se algo falhar, reabrir a tarefa dona)
   - **DO_NOT_CHANGE**: tudo.

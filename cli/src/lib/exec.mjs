@@ -52,7 +52,7 @@ function plan(cmd, args, env) {
 
 export function createRunner() {
   return {
-    run(cmd, args = [], { timeoutMs = 60000, input, env } = {}) {
+    run(cmd, args = [], { timeoutMs = 60000, input, env, cwd } = {}) {
       return new Promise((resolve) => {
         const p = plan(cmd, args, env ?? process.env);
         if (!p) return resolve({ code: null, stdout: '', stderr: '', notFound: true });
@@ -65,7 +65,7 @@ export function createRunner() {
         const finish = (r) => { if (!done) { done = true; clearTimeout(timer); resolve(r); } };
         let child;
         try {
-          child = spawn(p.file, p.args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, env: env ?? process.env, ...p.opts });
+          child = spawn(p.file, p.args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, env: env ?? process.env, ...(cwd ? { cwd } : {}), ...p.opts });
         } catch (e) {
           return finish({ code: null, stdout, stderr: String(e.message), notFound: e.code === 'ENOENT' });
         }

@@ -6,6 +6,7 @@ import { readJsonPreserving } from '../lib/fsx.mjs';
 import { mcpHandshake } from '../lib/mcp-handshake.mjs';
 import { MAX_LINES, MAX_BYTES, checkBudget, measureWithImports } from '../lib/claude-md-budget.mjs';
 import { loadConfig } from '../../../plugins/deviakit-core/hooks/lib/config.mjs';
+import { projectChecks } from './project-checks.mjs';
 
 const CORE = 'deviakit-core@deviakit';
 const BRIDGE = 'llm-bridge';
@@ -227,5 +228,6 @@ export async function runChecks(ctx) {
   checks.push(...skillChecks(ctx, coreOn));
   checks.push(claudeMdCheck(ctx));
   checks.push(configCheck(ctx));
+  checks.push(...(await projectChecks(ctx)));
   return checks;
 }

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { PRIVATE, loadDenylist } from "./helpers/privacy.mjs";
 
 const pluginRoot = fileURLToPath(new URL("../../plugins/deviakit-core/", import.meta.url));
@@ -23,14 +23,11 @@ test("dk-lesson: frontmatter e skill", () => {
   assert.ok(body.includes("$ARGUMENTS"));
 });
 
-test("dk-metrics: chama o CLI do kit", () => {
+test("dk-metrics: usa o shim", () => {
   const { fm, body } = parse("dk-metrics");
-  assert.ok(body.includes('${CLAUDE_PLUGIN_ROOT}/../../cli/bin/deviakit.mjs" metrics $ARGUMENTS'));
-  assert.match(fm, /^allowed-tools:\s*Bash\(node \*\)\s*$/m);
-});
-
-test("dk-metrics: caminho do CLI resolve no repo", () => {
-  assert.ok(existsSync(resolve(pluginRoot, "../../cli/bin/deviakit.mjs")));
+  assert.ok(body.includes("deviakit metrics $ARGUMENTS"));
+  assert.ok(!body.includes("cli/bin/deviakit.mjs"));
+  assert.match(fm, /^allowed-tools:\s*Bash\(deviakit metrics:\*\)\s*$/m);
 });
 
 test("comandos: higiene", () => {
