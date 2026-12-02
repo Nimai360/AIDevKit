@@ -6,7 +6,8 @@ export const PRIVATE = [
   [/C:[\/]+Users/i, "caminho de usuário Windows"],
   [/\/home\/[^\s/]+/, "caminho /home/<x>"],
   [/\/Users\/[^\s/]+/, "caminho /Users/<x>"],
-  [/[\w.+-]+@[\w-]+\.[\w.-]+/, "e-mail"],
+  // TLD alfabético evita falso positivo em pacote npm versionado (@escopo/pkg@1.2.3)
+  [/[\w.+-]+@[\w-]+(\.[\w-]+)*\.[A-Za-z]{2,}\b/, "e-mail"],
   [/~\/\.claude\/skills\//, "referência a ~/.claude/skills/"],
   [/Ap[êe]ndice [CD]\b/, "apêndices de engajamento real removidos"],
 ];

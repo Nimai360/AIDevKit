@@ -195,7 +195,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 4: MCPs (US3)
 
-- [ ] T012 `.mcp.json` do core com context7 + testes estáticos de MCP
+- [x] T012 `.mcp.json` do core com context7 + testes estáticos de MCP
   - **MODELO**: Haiku (baixo)
   - **FILES**: editar `plugins/deviakit-core/.mcp.json` (só acrescentar `context7`, JSON de `contracts/mcp-servers.md`), criar `cli/test/mcp-config.test.mjs`
   - **DO_NOT_CHANGE**: entrada `llm-bridge` (o teste `.mcp.json declara llm-bridge (D5)` de `cli/test/skills.test.mjs` faz `deepEqual` nela)
