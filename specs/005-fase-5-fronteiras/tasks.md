@@ -353,7 +353,7 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
     - `hooks.json`: `plugin-manifest.test.mjs` passa com o novo matcher
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/impact-brief.test.mjs cli/test/plugin-manifest.test.mjs`
 
-- [ ] T025 [P] [US5] Skill S3 `impact-analysis` + comandos `/dk-flow` e `/dk-impact`
+- [x] T025 [P] [US5] Skill S3 `impact-analysis` + comandos `/dk-flow` e `/dk-impact`
   - **Depende de**: T023 (nomes de comando)
   - **FILES**: criar `plugins/deviakit-core/skills/impact-analysis/SKILL.md`, `plugins/deviakit-core/commands/dk-flow.md`, `plugins/deviakit-core/commands/dk-impact.md`, `cli/test/commands-fase5.test.mjs`
   - **Conteúdo**: SKILL.md com frontmatter `name: impact-analysis` e `description` de gatilho ("antes de mudar assinatura, contrato, comportamento público ou código com muitos chamadores"); corpo ≤ 200 linhas com o roteiro §7.3 S3 (contrato → chamadores via Serena + `deviakit impact` → fronteiras via `deviakit route/impl/flow` → testes → invariantes/lições → riscos) e template de saída ≤ 25 linhas. Comandos: frontmatter `description` + `argument-hint`; corpo roda `deviakit flow $ARGUMENTS` / `deviakit impact $ARGUMENTS` (shim da Fase 4; fallback `node "<kitRoot>/cli/bin/deviakit.mjs"` documentado na própria página) e repassa a saída sem reinterpretar
