@@ -343,7 +343,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `README` contém `docs-ingest` e o link `docs/components/external-tools.md`; higiene do repo verde
   - **VALIDATE**: `node --test cli/test/external-tools-doc.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T023 Alinhar a spec de design (só os trechos desta fase; reler o arquivo antes: as Fases 2–5 e 7 também o editam)
+- [x] T023 Alinhar a spec de design (só os trechos desta fase; reler o arquivo antes: as Fases 2–5 e 7 também o editam)
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T022
   - **FILES**: editar `docs/specs/2026-11-17-deviakit-design.md` (somente os trechos abaixo), criar `cli/test/spec-fase6.test.mjs`
