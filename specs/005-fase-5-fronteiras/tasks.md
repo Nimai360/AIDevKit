@@ -451,3 +451,15 @@ ausentes ao implementar, seguir o fallback descrito na tarefa e registrar a pend
 - US4: T020 e T022 em paralelo; T021 depois de T020; T023 por último.
 - US5: T024 depois de T022; T025 depois de T023. US6: T026 depois de T024; T027 depois de T024; T028 depois de T013; T029 depois de T011. T033 depois de T023 (em paralelo com T024/T025).
 - Arquivos compartilhados e quem os toca: `config.mjs`/`config.schema.json` (T006), `cli/bin/deviakit.mjs` (T013, T023), `hooks.json` (T024), `plugin-manifest.test.mjs` (T024, T027), `marketplace.json` (T027), `code-navigation/SKILL.md` e `home/CLAUDE.md` (T033), `ci.yml` (T019), `.gitignore` (T014), `README.md` e `docs/components/hooks.md` (T026), spec de design (T031).
+
+---
+
+## Converge (2026-12-02)
+
+Conferido (código + teste pelo caminho de produção): FR-001..FR-014 e SC-001..SC-003 (schema, index/cache/<2 s, merge ADR 0001 com original byte-idêntico, route/impl/flow/impact com exit codes e `--json`, adapters .NET/TS incl. `meta.request` e URL não resolvida, H8 denyOnce/additionalContext/fail-open/1× por sessão, S3 + comandos, plugins/marketplace, passo 70, `tests-for` reservado, ADRs, contrato com graphify real com skip). SC-004/SC-005 são manuais (T032). Única lacuna construível:
+
+- [x] T034 [P] [US5] Teste do gate `minCallers` do H8 (hoje só o default 1 é coberto, em `config.test.mjs`)
+  - **FILES**: editar `plugins/deviakit-core/hooks/impact-brief.test.mjs` (só acrescentar casos)
+  - **DO_NOT_CHANGE**: `impact-brief.mjs` (linhas 84-85: `callers < minCallers && boundaryEdges === 0` → libera), esquema de config, demais testes
+  - **ACCEPT**: `minCallers=3 com 1 chamador e 0 fronteira libera sem deny`; `minCallers=3 com 1 chamador e ≥1 aresta de fronteira ainda nega com resumo`; `minCallers=1 (default) com 1 chamador nega` — todos via `.deviakit/config.json` da fixture e o processo/handler real do hook
+  - **VALIDATE**: `node --test plugins/deviakit-core/hooks/impact-brief.test.mjs`

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { handler } from './impact-brief.mjs';
-import { DEFAULTS } from './lib/config.mjs';
+import { DEFAULTS, loadConfig } from './lib/config.mjs';
 import { mergeBoundaries } from '../../../cli/src/index/merge.mjs';
 import { buildMergedGraph } from '../../../cli/src/index/graph-merge.mjs';
 
@@ -184,4 +184,34 @@ test('latência', { skip: process.env.DEVIAKIT_PERF_TESTS !== '1' && 'benchmark 
     warm.push(Date.now() - t);
   }
   assert.ok(p95(warm) <= 1500, `com índice p95 ${p95(warm)}`);
+});
+
+// --- Fase 5 converge (T034): gate minCallers, com a config lida de .deviakit/config.json pelo loader de produção ---
+function noBoundaries(root) {
+  const empty = mergeBoundaries([]);
+  fs.writeFileSync(path.join(root, '.deviakit', 'boundaries.json'), JSON.stringify(empty));
+  fs.writeFileSync(path.join(root, '.deviakit', 'graph.merged.json'), JSON.stringify(buildMergedGraph({ graph: load('graph.json'), boundaries: empty }).merged));
+  return root;
+}
+const callWithProjectConfig = (p, home = tmp()) => call(p, { home, config: loadConfig({ cwd: p.cwd, home }).config });
+
+test('minCallers=3 com 1 chamador e 0 fronteira libera sem deny', async () => {
+  const root = noBoundaries(project({ config: { impactBrief: { minCallers: 3 } } }));
+  assert.equal(await callWithProjectConfig(payload('edit-services.json', root)), undefined);
+});
+
+test('minCallers=3 com 1 chamador e ≥1 aresta de fronteira ainda nega com resumo', async () => {
+  const root = project({ config: { impactBrief: { minCallers: 3 } } });
+  const d = await callWithProjectConfig(payload('edit-services.json', root));
+  assert.equal(d.decision, 'deny');
+  assert.equal(d.log.callers, 1);
+  assert.ok(d.log.boundaryEdges >= 1);
+  assert.match(d.reason, /^IMPACT Services\.cs/);
+});
+
+test('minCallers=1 (default) com 1 chamador nega', async () => {
+  const root = noBoundaries(project());
+  const d = await callWithProjectConfig(payload('edit-services.json', root));
+  assert.equal(d.decision, 'deny');
+  assert.deepEqual([d.log.callers, d.log.boundaryEdges], [1, 0]);
 });
