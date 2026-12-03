@@ -1,0 +1,5 @@
+{
+  "web/src/math.ts": ["web/test/math.test.ts", "web/test/index.test.ts"],
+  "web/src/format.ts": ["web/test/format.test.ts"],
+  "web/src/unused.ts": []
+}

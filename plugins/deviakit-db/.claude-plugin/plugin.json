@@ -1,0 +1,2 @@
+{ "name": "deviakit-db", "version": "0.1.0", "description": "Schema de banco somente leitura via MCP (DBHub). Opt-in por projeto.",
+  "author": { "name": "DevIAKit contributors" }, "license": "MIT" }

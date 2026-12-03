@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "dbhub": {
+      "command": "npx",
+      "args": ["-y", "@bytebase/dbhub@2.1.0", "--config", "${CLAUDE_PLUGIN_ROOT}/dbhub.toml"],
+      "env": { "DEVIAKIT_DB_DSN": "${DEVIAKIT_DB_DSN}" }
+    }
+  }
+}

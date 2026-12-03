@@ -1,0 +1,133 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DevIAKit config",
+  "type": "object",
+  "properties": {
+    "guards": {
+      "type": "object",
+      "properties": {
+        "readLargeCodeLines": { "type": "integer", "minimum": 1, "default": 300 },
+        "maxReadBytes": { "type": "integer", "minimum": 1, "default": 262144 },
+        "binaryExtensions": { "type": "array", "items": { "type": "string" } },
+        "syncedPaths": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "impactBrief": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "mode": { "enum": ["additionalContext", "denyOnce"], "default": "denyOnce" },
+        "minCallers": { "type": "integer", "minimum": 0, "default": 1 }
+      }
+    },
+    "verifyGate": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "timeoutSec": { "type": "integer", "minimum": 1, "default": 180 },
+        "maxRounds": { "type": "integer", "minimum": 1, "default": 2 },
+        "commands": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "typecheck": { "type": ["array", "null"], "items": { "type": "string" } },
+              "tests": { "type": ["array", "null"], "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "lessonNudge": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "correctionPatterns": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sessionBrief": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "maxLines": { "type": "integer", "minimum": 1, "default": 40 },
+        "compactDossierMaxLines": { "type": "integer", "minimum": 1, "default": 120 }
+      }
+    },
+    "dossier": {
+      "type": "object",
+      "properties": {
+        "versioned": { "type": "boolean", "default": false }
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "properties": {
+        "dotnet": {
+          "type": "object",
+          "properties": {
+            "messagePatterns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "publish": { "type": "string" },
+                  "consume": { "type": "string" },
+                  "topicFrom": { "enum": ["typeName", "typeArg", "firstArgLiteral"], "default": "typeName" }
+                }
+              }
+            }
+          }
+        },
+        "ts": {
+          "type": "object",
+          "properties": { "httpClients": { "type": "array", "items": { "type": "string" } } }
+        }
+      }
+    },
+    "index": {
+      "type": "object",
+      "properties": {
+        "adapterTimeoutSec": { "type": "integer", "minimum": 1, "default": 300 }
+      }
+    },
+    "docsIngest": {
+      "type": "object",
+      "properties": {
+        "outDir": { "type": "string", "default": "docs/_ingested" },
+        "maxLines": { "type": "integer", "minimum": 20, "default": 400 },
+        "extensions": { "type": "array", "items": { "type": "string", "pattern": "^\\." } }
+      }
+    },
+    "mcpHygiene": {
+      "type": "object",
+      "properties": {
+        "deny": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "testmap": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "staleAfterDays": { "type": "integer", "minimum": 1, "default": 14 },
+        "heuristicFallback": { "type": "boolean", "default": true },
+        "dotnet": {
+          "type": "object",
+          "properties": {
+            "coverageTool": { "type": "string", "default": "dotnet-coverage" },
+            "maxFilterClasses": { "type": "integer", "minimum": 1, "default": 50 },
+            "coverageTimeoutSec": { "type": "integer", "minimum": 1, "default": 900 }
+          }
+        },
+        "ts": {
+          "type": "object",
+          "properties": {
+            "runner": { "type": "string", "enum": ["auto", "vitest", "jest"], "default": "auto" },
+            "coverageTimeoutSec": { "type": "integer", "minimum": 1, "default": 900 }
+          }
+        }
+      }
+    }
+  }
+}

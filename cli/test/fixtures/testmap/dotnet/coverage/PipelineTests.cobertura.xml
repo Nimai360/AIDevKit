@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<coverage line-rate="1" branch-rate="1" version="1.9">
+  <packages>
+    <package name="Acme.Calc">
+      <classes>
+        <class name="Acme.Calc.Calc" filename="/work/src/Acme.Calc/Calc.cs">
+          <methods>
+            <method name="Add" signature="()">
+              <lines>
+                <line number="3" hits="1" />
+              </lines>
+            </method>
+          </methods>
+        </class>
+        <class name="Acme.Calc.Formatter" filename="/work/src/Acme.Calc/Formatter.cs">
+          <methods>
+            <method name="Money" signature="()">
+              <lines>
+                <line number="3" hits="1" />
+              </lines>
+            </method>
+          </methods>
+        </class>
+      </classes>
+    </package>
+  </packages>
+</coverage>

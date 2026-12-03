@@ -1,0 +1,298 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { readJsonPreserving, writeJsonPreserving, writeAtomic } from '../lib/fsx.mjs';
+
+const ITEMS = ['CLAUDE.md', 'RTK.md', 'settings.json', 'output-styles', 'statusline'];
+const PREFIX = 'deviakit-';
+const PRE_PREFIX = 'pre-restore-';
+const MCP_FILE = 'claude.json.mcpServers.json';
+
+const pad = (n) => String(n).padStart(2, '0');
+const stamp = (d) =>
+  `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+
+// Desempate por nome: timestamp, depois sufixo numérico (-2, -3...; sem sufixo = 1). -10 > -9.
+function sortKey(name) {
+  const m = /^deviakit-(\d{8}-\d{6})(?:-(\d+))?$/.exec(name);
+  return m ? [m[1], Number(m[2] ?? 1)] : null;
+}
+const cmpKey = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]);
+
+const LINK_AS_CONTENT = 'link copiado como conteúdo: sem permissão para criar symlink';
+
+// Copia a árvore; links aninhados viram links com o alvo literal (sem seguir: ciclo não dá ELOOP).
+// Sem permissão para criar symlink (EPERM/EACCES), aquele link é copiado pelo conteúdo e avisado.
+// opts.symlink e opts.onWarn: injeção para teste e para o relatório; default real.
+function copyTree(src, dst, { symlink = fs.symlinkSync, onWarn = () => {} } = {}) {
+  const root = path.resolve(src);
+  fs.cpSync(src, dst, {
+    recursive: true,
+    verbatimSymlinks: true,
+    filter(from, to) {
+      if (path.resolve(from) === root || !fs.lstatSync(from).isSymbolicLink()) return true;
+      const isDir = fs.statSync(from, { throwIfNoEntry: false })?.isDirectory() ?? false;
+      try {
+        symlink(fs.readlinkSync(from), to, isDir ? 'dir' : 'file');
+      } catch (e) {
+        if (e.code !== 'EPERM' && e.code !== 'EACCES') throw e;
+        fs.cpSync(from, to, { recursive: true, dereference: true });
+        onWarn({ file: from, reason: LINK_AS_CONTENT });
+      }
+      return false;
+    },
+  });
+}
+
+function moveDir(src, dst, opts) {
+  fs.mkdirSync(path.dirname(dst), { recursive: true });
+  try {
+    fs.renameSync(src, dst);
+  } catch (e) {
+    if (e.code !== 'EXDEV') throw e;
+    copyTree(src, dst, opts);
+    fs.rmSync(src, { recursive: true, force: true });
+  }
+}
+
+function makeBackupDir(root, prefix, now) {
+  fs.mkdirSync(root, { recursive: true });
+  const base = `${prefix}${stamp(now)}`;
+  for (let n = 1; ; n++) {
+    const dir = path.join(root, n === 1 ? base : `${base}-${n}`);
+    try {
+      fs.mkdirSync(dir);
+      return dir;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+  }
+}
+
+// Copia ITEMS + mcpServers para dir; devolve o manifest (já gravado, sem skills).
+function snapshot(home, dir, now, cjData, opts) {
+  const claude = path.join(home, '.claude');
+  const manifest = {
+    createdAt: now.toISOString(), existed: [], missing: [], mcpServers: 'no-file', skillsMoved: [],
+  };
+  for (const rel of ITEMS) {
+    const src = path.join(claude, rel);
+    if (fs.existsSync(src)) {
+      // Item de topo que é symlink entra no backup pelo conteúdo do alvo; links aninhados ficam links.
+      const real = fs.lstatSync(src).isSymbolicLink() ? fs.realpathSync.native(src) : src;
+      copyTree(real, path.join(dir, 'files', rel), opts);
+      manifest.existed.push(rel);
+    } else {
+      manifest.missing.push(rel);
+    }
+  }
+  if (cjData !== undefined) {
+    if (cjData && typeof cjData === 'object' && Object.hasOwn(cjData, 'mcpServers')) {
+      fs.writeFileSync(path.join(dir, MCP_FILE), JSON.stringify(cjData.mcpServers));
+      manifest.mcpServers = 'present';
+      manifest.mcpServersIndex = Object.keys(cjData).indexOf('mcpServers');
+    } else {
+      manifest.mcpServers = 'absent';
+    }
+  }
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  return manifest;
+}
+
+// Nome de skill é um único segmento: sem separador, sem '.'/'..' (não escapa de skills/).
+const validSkill = (s) => typeof s === 'string' && s !== '' && s !== '.' && s !== '..' && !/[\\/]/.test(s);
+
+export function createBackup(home, { skills = [], now = new Date(), ...opts } = {}) {
+  for (const s of skills) {
+    if (!validSkill(s)) throw new Error(`nome de skill inválido: ${s}`);
+  }
+  const claude = path.join(home, '.claude');
+  const cj = path.join(home, '.claude.json');
+  // Valida .claude.json antes de criar qualquer coisa: JSON inválido aborta sem efeito colateral.
+  const cjData = fs.existsSync(cj) ? readJsonPreserving(cj).data : undefined;
+
+  const dir = makeBackupDir(path.join(claude, 'backups'), PREFIX, now);
+  const manifest = snapshot(home, dir, now, cjData, opts);
+  for (const s of skills) {
+    const src = path.join(claude, 'skills', s);
+    if (!fs.existsSync(src)) continue;
+    moveDir(src, path.join(dir, 'skills', s), opts);
+    manifest.skillsMoved.push(s);
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n'); // crash no meio não perde o rastro
+  }
+  return dir;
+}
+
+function readManifest(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {
+    throw new Error(`manifest ilegível: ${file}: ${e.message}`);
+  }
+}
+
+// Backups do kit (nunca pre-restore-*), ordenados por createdAt ISO, desempate por nome.
+// Manifest ilegível: backup pulado e anotado em corrupt ({ file, reason }).
+function listBackups(home, corrupt = []) {
+  const root = path.join(home, '.claude', 'backups');
+  if (!fs.existsSync(root)) return [];
+  const out = [];
+  for (const name of fs.readdirSync(root)) {
+    if (!sortKey(name)) continue;
+    const mf = path.join(root, name, 'manifest.json');
+    if (!fs.existsSync(mf)) continue;
+    try {
+      out.push({ name, dir: path.join(root, name), man: readManifest(mf) });
+    } catch (e) {
+      corrupt.push({ file: mf, reason: e.message });
+    }
+  }
+  return out.sort((a, b) =>
+    a.man.createdAt < b.man.createdAt ? -1 : a.man.createdAt > b.man.createdAt ? 1 : cmpKey(sortKey(a.name), sortKey(b.name)));
+}
+
+export function restoreLatest(home, opts) {
+  const all = listBackups(home);
+  return all.length ? restoreBackup(home, all.at(-1).dir, opts) : null;
+}
+
+// opts: { symlink, onWarn } — ver copyTree.
+export function restoreBackup(home, dir, opts = {}) {
+  const claude = path.join(home, '.claude');
+  dir = path.resolve(dir);
+  const man = readManifest(path.join(dir, 'manifest.json'));
+
+  // 1) VALIDAÇÃO: tudo antes de tocar em qualquer coisa.
+  // Manifest adulterado não pode apontar restore/remoção para fora de ~/.claude: só ITEMS e skills de um segmento.
+  const badManifest = (file, what) => new Error(`manifest inválido: ${file}: ${what}`);
+  const mfFile = path.join(dir, 'manifest.json');
+  for (const key of ['existed', 'missing']) {
+    for (const rel of man[key]) if (!ITEMS.includes(rel)) throw badManifest(mfFile, `${key} contém "${rel}" fora dos itens do kit`);
+  }
+
+  // Skills: união de dir e backups posteriores (createdAt >=), cada uma do backup mais antigo que a guarda.
+  const skillSrc = new Map();
+  const corrupt = [];
+  const addSkills = (bdir, list) => {
+    for (const s of list) {
+      if (!validSkill(s)) throw badManifest(path.join(bdir, 'manifest.json'), `skillsMoved contém "${s}" inválido`);
+      if (!skillSrc.has(s)) skillSrc.set(s, path.join(bdir, 'skills', s));
+    }
+  };
+  for (const b of listBackups(home, corrupt)) {
+    if (b.man.createdAt >= man.createdAt) addSkills(b.dir, b.man.skillsMoved);
+  }
+  addSkills(dir, man.skillsMoved);
+
+  for (const rel of man.existed) {
+    if (!fs.existsSync(path.join(dir, 'files', rel))) throw new Error(`backup corrompido: falta files/${rel} em ${dir}`);
+  }
+  let mcpValue;
+  if (man.mcpServers === 'present') {
+    const f = path.join(dir, MCP_FILE);
+    try { mcpValue = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {
+      throw new Error(`backup corrompido: ${f} ilegível: ${e.message}`);
+    }
+  }
+  const cj = path.join(home, '.claude.json');
+  let cjState = null;
+  if (man.mcpServers !== 'no-file' && fs.existsSync(cj)) {
+    cjState = readJsonPreserving(cj); // lança InvalidJsonError
+    if (cjState.data === null || typeof cjState.data !== 'object' || Array.isArray(cjState.data)) {
+      throw new Error(`${cj} não é um objeto JSON`);
+    }
+  }
+
+  // 2) snapshot do estado atual (rede de segurança)
+  const preRestoreDir = makeBackupDir(path.join(claude, 'backups'), PRE_PREFIX, new Date());
+  snapshot(home, preRestoreDir, new Date(), cjState ? cjState.data : undefined, opts);
+
+  const restored = [];
+  const failed = [];
+
+  // 3) MUTAÇÃO
+  for (const rel of man.existed) {
+    restoreItem(path.join(dir, 'files', rel), path.join(claude, rel), opts);
+    restored.push(rel);
+  }
+  for (const rel of man.missing) {
+    const dst = path.join(claude, rel);
+    if (fs.existsSync(dst)) {
+      fs.rmSync(dst, { recursive: true, force: true });
+      restored.push(rel);
+    }
+  }
+
+  if (man.mcpServers === 'present') {
+    if (cjState) {
+      writeJsonPreserving(cj, withKeyAt(cjState.data, 'mcpServers', mcpValue, man.mcpServersIndex), cjState);
+    } else {
+      writeJsonPreserving(cj, { mcpServers: mcpValue });
+    }
+    restored.push('mcpServers');
+  } else if (man.mcpServers === 'absent' && cjState && Object.hasOwn(cjState.data, 'mcpServers')) {
+    delete cjState.data.mcpServers;
+    writeJsonPreserving(cj, cjState.data, cjState);
+    restored.push('mcpServers');
+  }
+
+  for (const [s, src] of skillSrc) {
+    const item = `skills/${s}`;
+    const dst = path.join(claude, 'skills', s);
+    // Marca gravada no backup após mover a skill de volta: só ela prova que dst veio deste backup.
+    const mark = path.join(path.dirname(path.dirname(src)), 'restored-skills', s);
+    try {
+      if (!fs.existsSync(src) && fs.existsSync(dst) && fs.existsSync(mark)) {
+        restored.push(item); // já movida de volta por um restore anterior
+      } else if (!fs.existsSync(src)) {
+        failed.push({ item, reason: `origem ${src} não existe; nada restaurado` });
+      } else if (fs.existsSync(dst)) {
+        failed.push({ item, reason: `${dst} já existe e não foi sobrescrito; o backup permanece em ${src}` });
+      } else {
+        moveDir(src, dst, opts);
+        fs.mkdirSync(path.dirname(mark), { recursive: true });
+        fs.writeFileSync(mark, `${dst}\n`);
+        restored.push(item);
+      }
+    } catch (e) {
+      failed.push({ item, reason: `falha ao mover ${src} para ${dst}: ${e.message}` });
+    }
+  }
+  return { dir, restored, failed, preRestoreDir, corrupt };
+}
+
+// Symlink do usuário é preservado: arquivo é regravado através do link (writeAtomic segue o link,
+// e o destino nunca fica ausente se a escrita falhar); diretório-link tem o conteúdo do ALVO
+// trocado pelo do backup. Fora isso, destino de tipo diferente do backup é substituído.
+function restoreItem(src, dst, opts) {
+  let lst = null;
+  try { lst = fs.lstatSync(dst); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  let target = dst;
+  if (lst?.isSymbolicLink()) {
+    try { target = fs.realpathSync.native(dst); } catch { target = null; } // link quebrado
+  }
+  const tst = target ? fs.statSync(target, { throwIfNoEntry: false }) : null;
+  if (fs.statSync(src).isDirectory()) {
+    if (tst?.isDirectory() && target !== dst) {
+      for (const e of fs.readdirSync(target)) fs.rmSync(path.join(target, e), { recursive: true, force: true });
+      copyTree(src, target, opts);
+      return;
+    }
+    fs.rmSync(dst, { recursive: true, force: true });
+    copyTree(src, dst, opts);
+    return;
+  }
+  if (!target || tst?.isDirectory()) {
+    fs.rmSync(dst, { recursive: true, force: true });
+    target = dst;
+  }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  writeAtomic(target, fs.readFileSync(src));
+}
+
+// Define key na posição original (idx), movendo-a se já existir noutra posição.
+function withKeyAt(obj, key, value, idx) {
+  const entries = Object.entries(obj).filter(([k]) => k !== key);
+  const at = Number.isInteger(idx) ? Math.min(idx, entries.length) : entries.length;
+  entries.splice(at, 0, [key, value]);
+  return Object.fromEntries(entries);
+}

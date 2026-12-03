@@ -1,0 +1,39 @@
+// `deviakit index --tests`: gera/atualiza `.deviakit/testmap.json` (buildTestmap) e imprime o resumo.
+import os from 'node:os';
+import { loadConfig } from '../../../plugins/deviakit-core/hooks/lib/config.mjs';
+import { buildTestmap } from './build.mjs';
+import { defaultRun } from './stacks/common.mjs';
+
+const MAX_LINES = 25;
+const MAX_WARNINGS = 8;
+
+export function formatTestmapIndex(r) {
+  const s = r.stats;
+  const head = !r.testmap
+    ? 'testmap: não gerado'
+    : `testmap: ${r.testmap.tests.length} testes (${s.collected} coletados, ${s.cached} em cache, ${s.heuristicOnly} só heurístico)`
+      + (r.written ? ' → .deviakit/testmap.json' : ' (sem mudanças)');
+  const warns = r.warnings.slice(0, MAX_WARNINGS).map((w) => `aviso: ${w}`);
+  if (r.warnings.length > MAX_WARNINGS) warns.push(`… +${r.warnings.length - MAX_WARNINGS} avisos`);
+  return [head, ...warns].slice(0, MAX_LINES);
+}
+
+// `args`: flags já lidas por `deviakit index` ({force, json}). `io`: {write, run, home, now}.
+export async function runTestmapIndex({ root, args = {}, io = {} }) {
+  const {
+    write = (s) => process.stdout.write(s), writeErr = (s) => process.stderr.write(s),
+    run = defaultRun(), home = process.env.DEVIAKIT_HOME || os.homedir(), now = new Date(),
+  } = io;
+  const { config, errors } = loadConfig({ cwd: root, home });
+  let r;
+  try {
+    r = await buildTestmap({ root, config, run, now, force: !!args.force });
+  } catch (e) {
+    writeErr(`index --tests falhou: ${e.message}\n`);
+    return 1;
+  }
+  r.warnings = [...errors.map((e) => `config: ${e}`), ...r.warnings];
+  if (args.json) write(`${JSON.stringify({ written: r.written, stats: r.stats, warnings: r.warnings, tests: r.testmap?.tests.length ?? 0 }, null, 2)}\n`);
+  else write(`${formatTestmapIndex(r).join('\n')}\n`);
+  return 0;
+}

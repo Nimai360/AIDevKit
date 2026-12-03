@@ -1,0 +1,9 @@
+{
+  "name": "deviakit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "deviakit": "cli/bin/deviakit.mjs" },
+  "scripts": { "test": "node --test" }
+}

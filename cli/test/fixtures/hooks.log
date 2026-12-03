@@ -1,0 +1,5 @@
+{"ts":"2026-01-02T10:00:00.000Z","hook":"guard-read","event":"PreToolUse","decision":"deny","reason":"large read"}
+{"ts":"2026-01-02T10:00:01.000Z","hook":"guard-read","event":"PreToolUse","decision":"allow"}
+{"ts":"2026-01-02T10:00:02.000Z","hook":"guard-bash","event":"PreToolUse","decision":"deny","reason":"binary"}
+{"ts":"2026-01-02T10:00:03.000Z","hook":"guard-bash","event":"PreToolUse","decision":"error"}
+not json

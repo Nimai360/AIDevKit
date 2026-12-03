@@ -1,0 +1,7 @@
+{
+  "name": "deviakit-dotnet",
+  "version": "0.1.0",
+  "description": "Stack .NET do DevIAKit: adapter Roslyn de fronteiras (DI, HTTP, mensageria, config) usado por deviakit index.",
+  "author": { "name": "DevIAKit contributors" },
+  "license": "MIT"
+}
