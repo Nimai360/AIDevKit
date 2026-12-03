@@ -91,6 +91,20 @@
       "properties": {
         "adapterTimeoutSec": { "type": "integer", "minimum": 1, "default": 300 }
       }
+    },
+    "docsIngest": {
+      "type": "object",
+      "properties": {
+        "outDir": { "type": "string", "default": "docs/_ingested" },
+        "maxLines": { "type": "integer", "minimum": 20, "default": 400 },
+        "extensions": { "type": "array", "items": { "type": "string", "pattern": "^\\." } }
+      }
+    },
+    "mcpHygiene": {
+      "type": "object",
+      "properties": {
+        "deny": { "type": "array", "items": { "type": "string" } }
+      }
     }
   }
 }

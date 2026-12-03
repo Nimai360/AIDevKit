@@ -1,0 +1,8 @@
+[
+  { "id": "ts-fetch-com-opcoes", "lang": "ts", "pattern": "fetch($URL, $$$)", "fixture": "cli/test/fixtures/code-navigation/acme.ts", "expect": 2 },
+  { "id": "ts-console-log", "lang": "ts", "pattern": "console.log($$$ARGS)", "fixture": "cli/test/fixtures/code-navigation/acme.ts", "expect": 1 },
+  { "id": "ts-async-function", "lang": "ts", "pattern": "async function $NAME($$$) { $$$ }", "fixture": "cli/test/fixtures/code-navigation/acme.ts", "expect": 2 },
+  { "id": "cs-catch-vazio", "lang": "cs", "pattern": "try { $$$ } catch (Exception) { }", "fixture": "cli/test/fixtures/code-navigation/Acme.cs", "expect": 1 },
+  { "id": "cs-new-httpclient", "lang": "cs", "pattern": "new HttpClient()", "fixture": "cli/test/fixtures/code-navigation/Acme.cs", "expect": 1 },
+  { "id": "cs-async-void", "lang": "cs", "pattern": "class C { public async void $NAME($$$) { $$$ } }", "selector": "method_declaration", "fixture": "cli/test/fixtures/code-navigation/Acme.cs", "expect": 1 }
+]

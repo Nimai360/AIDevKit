@@ -22,6 +22,8 @@ export const DEFAULTS = {
     ts: { httpClients: ['fetch', 'axios', 'api.*'] },
   },
   index: { adapterTimeoutSec: 300 },
+  docsIngest: { outDir: 'docs/_ingested', maxLines: 400, extensions: ['.docx', '.pdf', '.pptx', '.xlsx'] },
+  mcpHygiene: { deny: [] },
 };
 
 const kind = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);

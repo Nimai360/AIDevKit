@@ -21,7 +21,11 @@
     { "name": "ccusage", "check": "npx -y ccusage@20.0.51 --version", "pin": "20.0.51", "optional": true, "install": null,
       "note": "referência cruzada do deviakit metrics; usar `ccusage claude daily` (o default soma Codex e outros agentes)" },
     { "name": "specify", "check": "specify --version", "pin": "1.4.3", "optional": true,
-      "install": { "any": "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3" } }
+      "install": { "any": "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3" } },
+    { "name": "markitdown", "check": "markitdown --version", "pin": "0.1.9", "optional": true,
+      "install": { "any": "uv tool install \"markitdown[docx,pdf,pptx,xlsx]==0.1.9\"" } },
+    { "name": "ast-grep", "check": "ast-grep --version", "pin": "0.51.3", "optional": true,
+      "install": { "any": "npm i -g @ast-grep/cli@0.51.3" } }
   ],
   "marketplaces": [
     { "name": "claude-plugins-official", "source": "builtin" },
@@ -40,7 +44,9 @@
   ],
   "retire": ["prompt-caching@ercan-ermis"],
   "envVars": [
-    { "name": "GEMINI_API_KEY", "usedBy": "llm-bridge", "required": false }
+    { "name": "GEMINI_API_KEY", "usedBy": "llm-bridge", "required": false },
+    { "name": "CONTEXT7_API_KEY", "usedBy": "context7", "required": false },
+    { "name": "DEVIAKIT_DB_DSN", "usedBy": "deviakit-db", "required": false, "onlyWhenPlugin": "deviakit-db@deviakit" }
   ],
   "skillsMigrated": ["codex-collaboration", "codex-review-gate", "parallel-worktrees", "pentest-protection"],
   "legacyHooks": [

@@ -58,3 +58,22 @@ graphify install --project    # CLAUDE.md do projeto + hooks PreToolUse
 graphify . --code-only        # --code-only evita exigir chave de LLM para docs e PDF
 graphify hook install         # rebuild no commit e no checkout
 ```
+
+## Receitas ast-grep
+
+Para padrão estrutural (achar ou refatorar por AST), use o `ast-grep` pela CLI, antes de qualquer MCP.
+As receitas verificadas estão em [`recipes.json`](recipes.json); cada uma roda contra uma fixture
+e o teste confere o nº de acertos.
+
+- `ts-fetch-com-opcoes`: `fetch($URL, $$$)` (só chamadas com 2 ou mais argumentos)
+- `ts-console-log`: `console.log($$$ARGS)`
+- `ts-async-function`: `async function $NAME($$$) { $$$ }`
+- `cs-catch-vazio`: `try { $$$ } catch (Exception) { }` (catch engolindo exceção)
+- `cs-new-httpclient`: `new HttpClient()`
+- `cs-async-void`: método `async void` (padrão com contexto `class C { ... }` e `--selector method_declaration`)
+
+Uso: `ast-grep run -p '<pattern>' -l <ts|cs> --json=compact <arquivo-ou-pasta>`.
+Em C#, declaração de membro não parseia sozinha: embrulhe em `class C { ... }` e passe `--selector`.
+
+Pegadinha de instalação sem global: `npx -y -p @ast-grep/cli@0.51.3 ast-grep ...` (o `-p` escolhe o
+pacote; sem ele o `npx` procura um pacote chamado `ast-grep`).

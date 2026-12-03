@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const COMMANDS = ['metrics', 'install', 'sync', 'uninstall', 'doctor', 'init', 'dossier', 'index', 'route', 'impl', 'flow', 'impact'];
+const COMMANDS = ['metrics', 'install', 'sync', 'uninstall', 'doctor', 'init', 'dossier', 'index', 'route', 'impl', 'flow', 'impact', 'docs-ingest'];
 // Comandos planejados: nome → fase que os entrega (a fase remove daqui ao implementar).
 const RESERVED = { 'tests-for': 'Fase 7' };
 const [cmd, ...rest] = process.argv.slice(2);

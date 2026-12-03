@@ -16,7 +16,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 1: Fundações
 
-- [ ] T001 [P] Manifest: `markitdown`, `ast-grep` e envVars (o `specify` é da Fase 2 T014: só consumir)
+- [x] T001 [P] Manifest: `markitdown`, `ast-grep` e envVars (o `specify` é da Fase 2 T014: só consumir)
   - **MODELO**: Haiku (baixo)
   - **Depende de**: Fase 2 T014 (acrescenta `specify` 1.4.3 ao fim de `tools`). Se ainda não aplicada, acrescentar `markitdown` e `ast-grep` ao fim e a Fase 2 mescla; **não** criar a entrada `specify`.
   - **FILES**: editar `deviakit.manifest.json` (só acrescentar ao fim de `tools` `markitdown` e `ast-grep`, e ao fim de `envVars` as 2 variáveis, como em `data-model.md`), `cli/test/manifest.test.mjs` (acrescentar casos; a lista de nomes passa a conter, nesta ordem, `..., 'ccusage','specify','markitdown','ast-grep'` (a Fase 7 T001 acrescenta `dotnet-coverage` ao fim)), `cli/test/doctor.test.mjs` (só acrescentar `markitdown: '0.1.9', 'ast-grep': '0.51.3'` à constante `TOOLS`)
@@ -28,7 +28,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `doctor.test.mjs` existente continua passando
   - **VALIDATE**: `node --test cli/test/manifest.test.mjs cli/test/doctor.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T002 [P] Config `docsIngest` e `mcpHygiene`
+- [x] T002 [P] Config `docsIngest` e `mcpHygiene`
   - **MODELO**: Haiku (baixo)
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/config.mjs` (só acrescentar `docsIngest` e `mcpHygiene` em `DEFAULTS`, valores de `data-model.md`), `cli/schema/config.schema.json` (só acrescentar as duas propriedades), `plugins/deviakit-core/hooks/lib/config.test.mjs` (acrescentar casos)
   - **DO_NOT_CHANGE**: chaves/valores existentes de `DEFAULTS` (inclusive `guards.syncedPaths`); assinatura `loadConfig({cwd,home})`; semântica de merge (arrays substituem, tipo errado cai no default com erro)
@@ -108,7 +108,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `INDEX com duas fontes`: ordenado por fonte e depois ordem do documento; célula sem `|` nem quebra de linha (título `A|B` → `A\|B` ou `A/B`: escolher `A/B` e testar)
   - **VALIDATE**: `node --test cli/test/docs-ingest/ingest.test.mjs cli/test/docs-ingest/split.test.mjs`
 
-- [ ] T006 Comando `deviakit docs-ingest` + registro no bin + e2e com MarkItDown real
+- [x] T006 Comando `deviakit docs-ingest` + registro no bin + e2e com MarkItDown real
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T003, T005, T007
   - **FILES**: criar `cli/src/docs-ingest.mjs`, `cli/test/docs-ingest/cli.test.mjs`; editar `cli/bin/deviakit.mjs` (só acrescentar `'docs-ingest'` ao fim de `COMMANDS`)
@@ -170,7 +170,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `enableProjectPlugin`: `enabledPlugins` deepEqual `{'deviakit-db@deviakit':true}`; 2ª chamada `unchanged`; outras chaves de `enabledPlugins` mantidas
   - **VALIDATE**: `node --test cli/test/init/project-settings.test.mjs`
 
-- [ ] T011 Passos da Fase 6 registrados no `deviakit init` (registro da Fase 4)
+- [x] T011 Passos da Fase 6 registrados no `deviakit init` (registro da Fase 4)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T002, T008, T009, T010; Fase 4 T009 (registro `cli/src/init/registry.mjs`, flags declaradas por passo e `ctx`)
   - **FILES**: criar `cli/src/init/steps/speckit.mjs`, `cli/src/init/steps/docs-ingest.mjs`, `cli/src/init/steps/mcp-hygiene.mjs`, `cli/src/init/steps/db-plugin.mjs`, `cli/test/init/steps-fase6.test.mjs`
@@ -195,7 +195,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 4: MCPs (US3)
 
-- [ ] T012 `.mcp.json` do core com context7 + testes estáticos de MCP
+- [x] T012 `.mcp.json` do core com context7 + testes estáticos de MCP
   - **MODELO**: Haiku (baixo)
   - **FILES**: editar `plugins/deviakit-core/.mcp.json` (só acrescentar `context7`, JSON de `contracts/mcp-servers.md`), criar `cli/test/mcp-config.test.mjs`
   - **DO_NOT_CHANGE**: entrada `llm-bridge` (o teste `.mcp.json declara llm-bridge (D5)` de `cli/test/skills.test.mjs` faz `deepEqual` nela)
@@ -229,7 +229,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `teste detecta violação`: toml com `[[tools]] name="execute_sql"` sem `readonly` → função de validação devolve erro `execute_sql sem readonly`
   - **VALIDATE**: `node --test cli/test/mcp-config.test.mjs cli/test/plugin-manifest.test.mjs cli/test/manifest.test.mjs`
 
-- [ ] T015 DBHub real: DML falha (aceite da fase)
+- [x] T015 DBHub real: DML falha (aceite da fase)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T014
   - **FILES**: criar `cli/test/db-readonly.test.mjs`; editar `.github/workflows/ci.yml` (só acrescentar `env: DEVIAKIT_TOOLCHAIN_TESTS: ${{ matrix.node == 22 && '1' || '' }}` ao passo "Testes", mantendo o resto)
@@ -245,7 +245,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 5: doctor e handshake (US4)
 
-- [ ] T016 Handshake: `.cmd` no Windows, HTTP, `timedOut`, kill de árvore
+- [x] T016 Handshake: `.cmd` no Windows, HTTP, `timedOut`, kill de árvore
   - **MODELO**: Sonnet (médio)
   - **FILES**: editar `cli/src/lib/exec.mjs` (exportar `planSpawn(cmd, args, env)` extraindo a lógica de `plan()`; sem mudar comportamento), `cli/src/lib/mcp-handshake.mjs`; criar `cli/test/mcp-handshake.test.mjs`
   - **Contrato**: `mcpHandshake(command,args,env,{timeoutMs})` mantém a assinatura e passa a (a) resolver `.cmd/.bat` no Windows via `planSpawn`, (b) devolver `{ok:false, timedOut:true, error}` em timeout, (c) encerrar a árvore no Windows (`taskkill /pid <pid> /T /F`); novo `mcpHttpHandshake(url, { timeoutMs = 5000 })` → `{ok, serverName?, error?, timedOut?}` com `fetch` + `AbortSignal.timeout`, `POST` `{jsonrpc:'2.0',id:1,method:'initialize',params:{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'deviakit-doctor',version:'0'}}}`, headers `content-type: application/json` e `accept: application/json, text/event-stream`; aceita resposta JSON ou SSE (`data: {...}`).
@@ -263,7 +263,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `windows mata a árvore` (`t.skip` fora do Windows): `.cmd` que lança `node` longo gravando o pid em arquivo; após timeout de 300 ms o pid **não** existe mais em até 3 s (`process.kill(pid,0)` lança)
   - **VALIDATE**: `node --test cli/test/mcp-handshake.test.mjs cli/test/exec.test.mjs cli/test/doctor.test.mjs`
 
-- [ ] T017 `doctor`: uma linha por ferramenta/MCP da fase
+- [x] T017 `doctor`: uma linha por ferramenta/MCP da fase
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T001, T012, T013, T014, T016
   - **FILES**: editar `cli/src/doctor/checks.mjs`, `cli/src/doctor.mjs` (só `buildCtx`: repassar `io.handshake`, `io.httpHandshake`, `io.nodeVersion` ao ctx), `cli/test/doctor.test.mjs` (só o helper `doctor()` e a chamada direta do 1º teste: passar `handshake` que só executa de verdade quando `command==='node'` e devolve `{ok:true}` para os demais, mantendo os testes offline); criar `cli/test/doctor-tools.test.mjs`
@@ -314,7 +314,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `spec-driven: acréscimos`: contém `assumptions-first`, `impact-analysis`, `dossier` e a expressão `antes da implementação`
   - **VALIDATE**: `node --test cli/test/skills-fase6.test.mjs`
 
-- [ ] T021 [P] Receitas ast-grep verificadas na skill `code-navigation` (a skill é da Fase 2 T005)
+- [x] T021 [P] Receitas ast-grep verificadas na skill `code-navigation` (a skill é da Fase 2 T005)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T019 (helper) e Fase 2 T005 (cria `code-navigation/SKILL.md`)
   - **FILES**: criar `plugins/deviakit-core/skills/code-navigation/recipes.json`, `cli/test/fixtures/code-navigation/acme.ts`, `cli/test/fixtures/code-navigation/Acme.cs`; editar `plugins/deviakit-core/skills/code-navigation/SKILL.md` (só **acrescentar** a seção `## Receitas ast-grep` ao fim: lista de `id`s com link para `recipes.json`, a regra "CLI antes de MCP" e a pegadinha `npx -y -p @ast-grep/cli@0.51.3 ast-grep` de D2), `cli/test/skills-fase6.test.mjs` (acrescentar casos)
@@ -329,7 +329,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
 
 ## Phase 8: Documentação, alinhamento da spec e fechamento
 
-- [ ] T022 Documentação das ferramentas externas + README
+- [x] T022 Documentação das ferramentas externas + README
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T001, T012, T014, T006
   - **FILES**: criar `docs/components/external-tools.md`, `cli/test/external-tools-doc.test.mjs`; editar `README.md` (só acrescentar uma seção curta "Ferramentas externas" com link e os comandos `docs-ingest` e `doctor`)
@@ -372,7 +372,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
   - **ACCEPT** (`skills-fase6.test.mjs`): `roteamento ast-grep e Context7`: SKILL.md e `home/CLAUDE.md` casam `/ast-grep/` e `/Context7/` dentro da tabela; `tabela com 6 linhas`: linhas de dados sob `Pergunta | Ferramenta` em `home/CLAUDE.md` = 6; `orçamento`: `measureClaudeMd` de `home/CLAUDE.md` ≤ 120 linhas e 6144 bytes
   - **VALIDATE**: `node --test cli/test/skills-fase6.test.mjs cli/test/skills-content.test.mjs cli/test/routing-fase5.test.mjs cli/test/claude-md-budget.test.mjs cli/test/claude-md-migration.test.mjs`
 
-- [ ] T025 Gate final da fase
+- [x] T025 Gate final da fase
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T001–T023 e T026 (menos T018)
   - **FILES**: nenhum (só verificação)

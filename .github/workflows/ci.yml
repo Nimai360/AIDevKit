@@ -24,6 +24,8 @@ jobs:
       - name: Deps do adapter TS
         run: npm ci --prefix adapters/ts
       - name: Testes
+        env:
+          DEVIAKIT_TOOLCHAIN_TESTS: ${{ matrix.node == 22 && '1' || '' }}
         run: npm test
       - name: Install dry-run
         shell: bash

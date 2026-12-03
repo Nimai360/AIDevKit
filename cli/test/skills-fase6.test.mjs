@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { checkSkill, readSkill } from './helpers/skill-check.mjs';
+import { createRunner } from '../src/lib/exec.mjs';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -51,3 +52,38 @@ test('spec-driven: tabela da constitution cobre as áreas', (t) =>
     refs: ['constitution-from-claude-md.md'],
     pins: { 'constitution-from-claude-md.md': ['Verificação', 'Diagnóstico', 'Arquitetura', 'Configuração', 'Segurança'] },
   }));
+
+// ---- code-navigation: receitas ast-grep (T021) ----
+const CODE_NAV = join(REPO, 'plugins', 'deviakit-core', 'skills', 'code-navigation');
+const recipes = JSON.parse(readFileSync(join(CODE_NAV, 'recipes.json'), 'utf8'));
+const astGrepMissing = (await createRunner().run('ast-grep', ['--version'])).code !== 0;
+
+test('code-navigation: receitas listadas', () => {
+  const skill = readSkill('code-navigation');
+  assert.ok(recipes.length >= 6);
+  for (const r of recipes) {
+    assert.ok(skill.includes(r.id), r.id);
+    assert.ok(existsSync(join(REPO, r.fixture)), r.fixture);
+  }
+});
+
+test('code-navigation: receitas casam', { skip: astGrepMissing && 'ast-grep ausente' }, async () => {
+  const runner = createRunner();
+  for (const r of recipes) {
+    const args = ['run', '-p', r.pattern, '-l', r.lang, ...(r.selector ? ['--selector', r.selector] : []), '--json=compact', join(REPO, r.fixture)];
+    const res = await runner.run('ast-grep', args);
+    assert.equal(res.code, 0, `${r.id}: ${res.stderr}`);
+    assert.equal(JSON.parse(res.stdout).length, r.expect, r.id);
+  }
+});
+
+test('code-navigation: sem MCP de ast-grep', () => {
+  const dir = join(REPO, 'plugins');
+  for (const p of readdirSync(dir)) {
+    const f = join(dir, p, '.mcp.json');
+    if (!existsSync(f)) continue;
+    for (const [name, s] of Object.entries(JSON.parse(readFileSync(f, 'utf8')).mcpServers ?? {})) {
+      assert.ok(!`${name} ${(s.args ?? []).join(' ')}`.includes('ast-grep'), `${p}/${name}`);
+    }
+  }
+});

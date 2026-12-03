@@ -13,8 +13,10 @@ import { loadManifest } from '../src/lib/manifest.mjs';
 const KIT = fileURLToPath(new URL('../../', import.meta.url));
 const CORE_DIR = path.join(KIT, 'plugins', 'deviakit-core');
 const SECRET = 'sk-acme-secret-value-123';
-const TOOLS = toolPins({ include: ['codex', 'specify'] });
+const TOOLS = toolPins({ include: ['codex', 'specify', 'markitdown', 'ast-grep'] });
 const manifest = loadManifest(KIT);
+// Offline: só executa de verdade servidor `node`; npx/http (context7 etc.) respondem ok sem rede.
+const handshake = (command, args, env, opts) => (command === 'node' ? mcpHandshake(command, args, env, opts) : Promise.resolve({ ok: true }));
 const SILENT = "process.stdin.on('data', () => {}); setInterval(() => {}, 1000);\n";
 
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
@@ -45,7 +47,7 @@ async function doctor({ runner = machine(), env = { GEMINI_API_KEY: SECRET }, se
   const home = tmp('dk doctor ');
   setup?.(home);
   const out = []; const err = [];
-  const code = await main([...args, '--home', home], { out: (l) => out.push(l), err: (l) => err.push(l), runner, env, os: 'linux', cwd: home });
+  const code = await main([...args, '--home', home], { out: (l) => out.push(l), err: (l) => err.push(l), runner, env, os: 'linux', cwd: home, handshake });
   return { code, out, err, home, text: out.join('\n') };
 }
 
@@ -53,7 +55,7 @@ test('máquina limpa pós-install: só ok/warn, exit 0, nada escrito', async () 
   const home = tmp('dk doctor ');
   const before = fs.readdirSync(home);
   const out = [];
-  const code = await main(['--json', '--home', home], { out: (l) => out.push(l), err() {}, runner: machine(), env: { GEMINI_API_KEY: SECRET }, os: 'linux', cwd: home });
+  const code = await main(['--json', '--home', home], { out: (l) => out.push(l), err() {}, runner: machine(), env: { GEMINI_API_KEY: SECRET }, os: 'linux', cwd: home, handshake });
   const j = JSON.parse(out.join('\n'));
   assert.equal(code, 0, JSON.stringify(j.checks.filter((c) => c.status === 'fail')));
   assert.ok(j.checks.every((c) => c.status !== 'fail'));
