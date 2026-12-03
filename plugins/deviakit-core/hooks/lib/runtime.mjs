@@ -2,13 +2,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { loadConfig } from './config.mjs';
-import { kitHome } from './paths.mjs';
+import { kitDir, sessionConfigDir } from './paths.mjs';
 
 const MAX_LOG_BYTES = 1048576;
 
-function appendLog(home, entry) {
+function appendLog(configDir, entry) {
   try {
-    const dir = path.join(kitHome(home), 'logs');
+    const dir = path.join(kitDir(configDir), 'logs');
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, 'hooks.log');
     try {
@@ -36,10 +36,11 @@ function write(s) {
 }
 
 export async function runHook(name, handler, { timeoutMs = 8000 } = {}) {
+  const configDir = sessionConfigDir(process.env);
   const home = process.env.DEVIAKIT_HOME || os.homedir();
   let event;
   // `extra` (campo `log` da decisão) entra na linha sem sobrescrever os campos base.
-  const log = (decision, reason, extra) => appendLog(home, {
+  const log = (decision, reason, extra) => appendLog(configDir, {
     ...(extra && typeof extra === 'object' ? extra : {}),
     ts: new Date().toISOString(), hook: name, event, decision, ...(reason ? { reason } : {}),
   });
@@ -53,9 +54,9 @@ export async function runHook(name, handler, { timeoutMs = 8000 } = {}) {
     try { payload = JSON.parse(await readStdin()); } catch (e) { throw new Error(`stdin JSON inválido: ${e.message}`); }
     event = payload?.hook_event_name;
     const cwd = payload?.cwd;
-    const { config, errors } = loadConfig({ cwd, home });
+    const { config, errors } = loadConfig({ cwd, configDir });
     if (errors.length) log('error', `config: ${errors.join('; ')}`);
-    const d = await withTimeout(Promise.resolve().then(() => handler(payload, { config, home, cwd })), timeoutMs);
+    const d = await withTimeout(Promise.resolve().then(() => handler(payload, { config, home, configDir, cwd })), timeoutMs);
     if (!d) return;
     if (d.decision === 'allow') {
       if (d.log) log('allow', undefined, d.log);

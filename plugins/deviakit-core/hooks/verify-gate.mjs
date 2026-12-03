@@ -76,14 +76,14 @@ await runHook('verify-gate', async (payload, ctx) => {
   return withGraph(await gate(payload, ctx, root), graph);
 }, { timeoutMs: 590000 });
 
-async function gate(payload, { config, home }, root) {
+async function gate(payload, { config, configDir }, root) {
   const t0 = Date.now();
   const vg = config.verifyGate;
   if (vg.enabled === false) return { decision: 'allow' };
 
   const sid = payload.session_id;
-  const changed = readChanged(home, sid);
-  const state = readVerifyState(home, sid);
+  const changed = readChanged({ configDir }, sid);
+  const state = readVerifyState({ configDir }, sid);
   const stateLog = state.corrupt ? { stateError: 'verify.json ilegível; tratado como zeros' } : {};
   const total = changed.length;
   const verified = Math.min(state.verifiedLines, total);
@@ -92,7 +92,7 @@ async function gate(payload, { config, home }, root) {
 
   const groups = resolveGroups(pending, { root });
   if (groups.length === 0) {
-    writeVerifyState(home, sid, { verifiedLines: total, round: state.round });
+    writeVerifyState({ configDir }, sid, { verifiedLines: total, round: state.round });
     return state.corrupt ? { decision: 'allow', log: stateLog } : { decision: 'allow' };
   }
 
@@ -109,17 +109,17 @@ async function gate(payload, { config, home }, root) {
     return { decision: 'allow', message: `verify-gate: tempo esgotado (${s}s); turno liberado sem verificar.`, log: log('timeout', state.round) };
   }
   if (result.blocks.length === 0) {
-    writeVerifyState(home, sid, { verifiedLines: total, round: 0 });
+    writeVerifyState({ configDir }, sid, { verifiedLines: total, round: 0 });
     return { decision: 'allow', log: log('pass', round0) };
   }
   const round = round0 + 1;
   const maxRounds = vg.maxRounds;
   if (round <= maxRounds) {
-    writeVerifyState(home, sid, { verifiedLines: verified, round });
+    writeVerifyState({ configDir }, sid, { verifiedLines: verified, round });
     const header = `verify-gate: falhou (rodada ${round}/${maxRounds}). Corrija e termine de novo.`;
     return { decision: 'block', reason: summarize(header, result.blocks, MAX_REASON_LINES), log: log('fail', round) };
   }
-  writeVerifyState(home, sid, { verifiedLines: verified, round: 0 });
+  writeVerifyState({ configDir }, sid, { verifiedLines: verified, round: 0 });
   return {
     decision: 'allow',
     message: `verify-gate: ${round}ª falha seguida; turno liberado sem passar. Pendências ficam para o próximo turno.`,

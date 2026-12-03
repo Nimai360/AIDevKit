@@ -10,10 +10,11 @@ import { readJsonPreserving, writeJsonPreserving, InvalidJsonError } from './lib
 import { checkTools, installTool, compareVersions, refreshedPath, postInstallCommand, runToolCommand } from './install/tools.mjs';
 import { envHint } from './doctor/checks.mjs';
 import { mergeSettings } from './install/settings-merge.mjs';
-import { createBackup } from './install/backup.mjs';
+import { createBackup, sharedItemsOf } from './install/backup.mjs';
 import { syncHome } from './install/home-sync.mjs';
 import { applyPlugins } from './install/plugins.mjs';
-import { readState, mergeState, writeState } from './install/state.mjs';
+import { readState, mergeState, writeState, updatePeers } from './install/state.mjs';
+import { resolveConfigDir, claudeEnv, looksLikeConfigDir } from '../../plugins/deviakit-core/hooks/lib/paths.mjs';
 
 export const KIT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PROFILES = ['minimal', 'full'];
@@ -37,13 +38,15 @@ export function makeIo(io = {}) {
     now: io.now ?? (() => new Date()),
     os: io.os ?? process.platform,
     kitRoot: io.kitRoot ?? KIT_ROOT,
+    home: io.home, // gancho de teste: substitui os.homedir() quando --home não vem
   };
 }
 
-// spec = { bool: [...], value: [...] } (nomes sem "--").
+// spec = { bool: [...], value: [...], multi?: [...] } (nomes sem "--"); multi acumula em <nome>s (ex.: configDirs).
 export function parseFlags(argv, spec) {
-  const o = { home: os.homedir(), profile: 'full', dryRun: false, skipDeps: false, yes: false };
+  const o = { home: os.homedir(), homeExplicit: false, profile: 'full', dryRun: false, skipDeps: false, yes: false };
   const camel = (n) => n.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  for (const m of spec.multi ?? []) o[`${camel(m)}s`] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const name = a.startsWith('--') ? a.slice(2) : null;
@@ -51,11 +54,33 @@ export function parseFlags(argv, spec) {
     else if (name && spec.value.includes(name)) {
       if (i + 1 >= argv.length) throw new UsageError(`--${name} exige valor`);
       o[camel(name)] = argv[++i];
+      if (name === 'home') o.homeExplicit = true;
+    } else if (name && spec.multi?.includes(name)) {
+      if (i + 1 >= argv.length) throw new UsageError(`--${name} exige valor`);
+      o[`${camel(name)}s`].push(argv[++i]);
     } else throw new UsageError(`argumento desconhecido: ${a}`);
   }
   if (!PROFILES.includes(o.profile)) throw new UsageError(`--profile inválido: ${o.profile} (minimal|full)`);
   return o;
 }
+
+// Contas-alvo do comando: uma por --config-dir (deduplicadas por caminho resolvido); sem a flag, uma só (D1).
+export function targets(flags, env) {
+  const flagsList = flags.configDirs?.length ? flags.configDirs : [undefined];
+  const seen = new Set();
+  const out = [];
+  for (const flag of flagsList) {
+    const t = resolveConfigDir({ flag, env, home: flags.home, homeExplicit: flags.homeExplicit });
+    const key = process.platform === 'win32' ? t.dir.toLowerCase() : t.dir;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(t);
+  }
+  return out;
+}
+
+// Env dos subprocessos `claude` da conta, calculado na hora (o PATH do io.env pode ter sido atualizado).
+export const childEnvOf = (io, target) => claudeEnv(target, io.env);
 
 export function makeReporter(io, extraNames = []) {
   const state = { failed: 0 };
@@ -96,8 +121,16 @@ async function checkPrereq(runner, cmd, spec) {
 }
 
 // Validação antes de qualquer escrita (ruling 3). Lança AbortError; devolve o contexto lido.
-export async function validate(io, flags, rep) {
-  const { home } = flags;
+// settings.json da conta, relido a cada chamada (contas que linkam o mesmo arquivo enxergam a escrita da anterior).
+export function loadSettings(target) {
+  const settingsFile = path.join(target.dir, 'settings.json');
+  let settings = { data: {}, bom: false, eol: '\n', indent: '  ', finalNewline: true };
+  if (fs.existsSync(settingsFile)) settings = readJsonPreserving(settingsFile);
+  return { settings, settingsFile };
+}
+
+// opts.prereqs=false: pula node/git/python (checados uma vez por comando, na 1ª conta).
+export async function validate(io, flags, rep, target, { prereqs: checkPrereqs = true } = {}) {
   const problems = [];
   let manifest;
   try {
@@ -107,34 +140,37 @@ export async function validate(io, flags, rep) {
   }
   rep.addNames(manifest.envVars.map((v) => v.name));
   const prereqs = manifest.prereqs ?? {};
-  for (const [name, spec] of [['node', prereqs.node], ['git', prereqs.git]]) {
-    const r = await checkPrereq(io.runner, name, spec);
-    if (r.ok) rep.ok('prereq', name, r.detail);
-    else problems.push(`prereq ${name}: ${r.detail}`);
+  if (checkPrereqs) {
+    for (const [name, spec] of [['node', prereqs.node], ['git', prereqs.git]]) {
+      const r = await checkPrereq(io.runner, name, spec);
+      if (r.ok) rep.ok('prereq', name, r.detail);
+      else problems.push(`prereq ${name}: ${r.detail}`);
+    }
+    let py = await checkPrereq(io.runner, 'python', prereqs.python);
+    if (!py.ok && py.missing) py = await checkPrereq(io.runner, 'python3', prereqs.python);
+    if (py.ok) rep.ok('prereq', 'python', py.detail);
+    else rep.warn('prereq', 'python', `${py.detail} (opcional)`);
   }
-  let py = await checkPrereq(io.runner, 'python', prereqs.python);
-  if (!py.ok && py.missing) py = await checkPrereq(io.runner, 'python3', prereqs.python);
-  if (py.ok) rep.ok('prereq', 'python', py.detail);
-  else rep.warn('prereq', 'python', `${py.detail} (opcional)`);
 
-  const settingsFile = path.join(home, '.claude', 'settings.json');
-  let settings = { data: {}, bom: false, eol: '\n', indent: '  ', finalNewline: true };
+  if (target.explicit && !looksLikeConfigDir(target.dir)) {
+    throw new AbortError(`${rep.clean(target.dir)} não parece pasta de config do Claude Code; inicialize com CLAUDE_CONFIG_DIR=${rep.clean(target.dir)} claude e /login`);
+  }
+  let loaded = { settings: undefined, settingsFile: path.join(target.dir, 'settings.json') };
   try {
-    if (fs.existsSync(settingsFile)) settings = readJsonPreserving(settingsFile);
-    const cj = path.join(home, '.claude.json');
-    if (fs.existsSync(cj)) readJsonPreserving(cj);
+    loaded = loadSettings(target);
+    if (fs.existsSync(target.claudeJson)) readJsonPreserving(target.claudeJson);
   } catch (e) {
     if (e instanceof InvalidJsonError) problems.push(e.message);
     else throw e;
   }
   if (problems.length) throw new AbortError(problems.join('\n'));
   const fragment = JSON.parse(fs.readFileSync(path.join(io.kitRoot, 'home', 'settings.fragment.json'), 'utf8'));
-  return { manifest, settings, settingsFile, fragment };
+  return { manifest, settings: loaded.settings, settingsFile: loaded.settingsFile, fragment };
 }
 
 export function applyHome(ctx) {
   const { io, flags, rep } = ctx;
-  const r = syncHome(io.kitRoot, flags.home, { dryRun: flags.dryRun });
+  const r = syncHome(io.kitRoot, ctx.target.dir, { dryRun: flags.dryRun });
   for (const rel of r.copied) flags.dryRun ? rep.warn('copy', rel, 'dry-run') : rep.ok('copy', rel);
   if (r.unchanged.length) rep.ok('home', `${r.unchanged.length} arquivo(s)`, 'inalterado(s)');
   for (const c of r.conflicts) {
@@ -167,9 +203,9 @@ export function applySettings(ctx, merged = previewSettings(ctx)) {
 }
 
 export async function applyPluginsStep(ctx) {
-  const { io, flags, rep, manifest } = ctx;
+  const { io, flags, rep, manifest, target } = ctx;
   const r = await applyPlugins(manifest, io.runner, {
-    kitRoot: io.kitRoot, profile: flags.profile, env: io.env, dryRun: flags.dryRun, home: flags.home,
+    kitRoot: io.kitRoot, profile: flags.profile, env: io.env, dryRun: flags.dryRun, target: { ...target, childEnv: childEnvOf(io, target) },
   });
   for (const s of r.steps) rep.step(s, flags.dryRun);
   // Hooks legados e skills migradas já saíram (spec §5.3): sem o core, nada os substitui.
@@ -179,25 +215,92 @@ export async function applyPluginsStep(ctx) {
   return r;
 }
 
+// Raiz de plugins da conta: CLAUDE_CODE_PLUGIN_CACHE_DIR resolvido, senão realpath de <dir>/plugins.
+export function pluginRootOf(target, env) {
+  if (env?.CLAUDE_CODE_PLUGIN_CACHE_DIR) return path.resolve(env.CLAUDE_CODE_PLUGIN_CACHE_DIR);
+  const p = path.join(target.dir, 'plugins');
+  try { return fs.realpathSync.native(p); } catch { return p; }
+}
+
+// originBackup de cada item compartilhado: o já gravado (nesta conta ou em par ativo com o mesmo realPath);
+// senão o backup desta execução. Assim o "original" não é trocado por backups posteriores ao install.
+function resolveShared(prev, peerStates, items, backup) {
+  const sameItem = (a) => (b) => b?.item === a.item && String(b?.realPath).toLowerCase() === String(a.realPath).toLowerCase();
+  return items.map((it) => {
+    const known = [prev, ...peerStates].flatMap((s) => s?.sharedItems ?? []).find((x) => sameItem(it)(x) && x.originBackup);
+    const originBackup = known?.originBackup ?? backup ?? prev?.backupDir ?? null;
+    return { ...it, ...(originBackup ? { originBackup } : {}) };
+  });
+}
+
 export function persistState(ctx, { backup, plugins }) {
   const { io, flags, manifest } = ctx;
-  const next = mergeState(readState(flags.home), {
+  const configDir = ctx.target?.dir ?? path.join(flags.home, '.claude');
+  const prev = readState(configDir);
+  const peers = ctx.peers ?? [];
+  const allPeers = [...new Set([...(prev?.peers ?? []), ...peers])];
+  const sharedRaw = ctx.target ? sharedItemsOf(ctx.target) : [];
+  const sharedItems = resolveShared(prev, allPeers.map((p) => readState(p)).filter(Boolean), sharedRaw, backup);
+  const next = mergeState(prev, {
     kitVersion: manifest.kitVersion, kitRoot: io.kitRoot, now: io.now(), backup,
     installed: plugins?.installed, marketplacesAdded: plugins?.marketplacesAdded,
     retired: plugins?.retired, mcpRemoved: plugins?.mcpRemoved,
+    configDir, peers, sharedItems, pluginRoot: ctx.target ? pluginRootOf(ctx.target, io.env) : undefined,
   });
-  writeState(flags.home, next);
+  writeState(configDir, next);
+  for (const p of allPeers) updatePeers(p, [configDir]);
 }
 
+// ctx.report(fn): com várias contas, as linhas do backup saem depois do cabeçalho da conta (ver flushDeferred).
+const emit = (ctx, fn) => (ctx.deferred ? ctx.deferred.push(fn) : fn());
+
 export function makeBackup(ctx) {
-  const { io, flags, rep, manifest } = ctx;
-  const dir = createBackup(flags.home, {
+  const { io, rep, manifest } = ctx;
+  const dir = createBackup(ctx.target, {
     skills: manifest.skillsMigrated,
     now: io.now(),
-    onWarn: (w) => rep.warn('backup', w.file, w.reason),
+    onWarn: (w) => emit(ctx, () => rep.warn('backup', w.file, w.reason)),
   });
-  rep.ok('backup', dir);
+  emit(ctx, () => rep.ok('backup', dir));
   return dir;
+}
+
+export function noBackupDryRun(ctx) {
+  emit(ctx, () => ctx.rep.warn('backup', 'não criado', 'dry-run'));
+}
+
+// Caminho para exibição: sob o home vira ~/…; fora dele, o próprio caminho.
+export function displayDir(dir, home) {
+  const rel = path.relative(path.resolve(home), path.resolve(dir));
+  if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) return `~/${rel.split(path.sep).join('/')}`;
+  return dir;
+}
+
+// Fase A (validar todas) → contextos por conta. Com 2+ contas, cada contexto leva deferred/peers.
+export async function openAccounts(io, flags, rep, { requireState = false } = {}) {
+  const ts = targets(flags, io.env);
+  const multi = ts.length > 1;
+  const ctxs = [];
+  for (const [i, target] of ts.entries()) {
+    if (requireState && !readState(target.dir)) {
+      throw new AbortError(`sem install-state.json${multi ? ` em ${displayDir(target.dir, flags.home)}` : ''}: rode deviakit install primeiro`);
+    }
+    const v = await validate(io, flags, rep, target, { prereqs: i === 0 });
+    ctxs.push({
+      io, flags, rep, target, first: i === 0, ...v,
+      peers: ts.filter((t) => t !== target).map((t) => t.dir),
+      ...(multi ? { deferred: [], header: `conta: ${displayDir(target.dir, flags.home)}` } : {}),
+    });
+  }
+  return ctxs;
+}
+
+// Início do bloco da conta (fase C): cabeçalho, linhas adiadas do backup e settings.json relido.
+export function enterAccount(ctx) {
+  if (ctx.header) ctx.io.out(ctx.rep.clean(ctx.header));
+  for (const fn of ctx.deferred ?? []) fn();
+  if (ctx.deferred) ctx.deferred.length = 0;
+  Object.assign(ctx, loadSettings(ctx.target));
 }
 
 function makeConfirm(io, flags) {
@@ -256,7 +359,7 @@ export async function runPostInstall(ctx) {
   if (flags.dryRun) return;
   const { collect, formatText, hasFail } = await import('./doctor.mjs');
   // --skip-deps: ferramenta ausente já foi reportada como ⚠ pelo install; não vira ✗ de novo.
-  const checks = (await collect(io, flags.home, manifest)).map((c) => (
+  const checks = (await collect(io, flags.home, manifest, undefined, ctx.target)).map((c) => (
     flags.skipDeps && c.status === 'fail' && c.id.startsWith('tool:') ? { ...c, status: 'warn' } : c));
   io.out('doctor:');
   formatText(checks).forEach((l) => io.out(`  ${l}`));
@@ -268,6 +371,7 @@ export async function runCommand(name, argv, ioIn, body) {
   let flags;
   try {
     flags = parseFlags(argv, body.spec);
+    if (!flags.homeExplicit && ioIn?.home) flags.home = ioIn.home;
   } catch (e) {
     if (e instanceof UsageError) { io.err(`${e.message}\nuso: deviakit ${name} ${body.usage}`); return 2; }
     throw e;
@@ -285,24 +389,35 @@ export async function runCommand(name, argv, ioIn, body) {
 
 export function main(argv, ioIn) {
   return runCommand('install', argv, ioIn, {
-    usage: '[--dry-run] [--profile minimal|full] [--skip-deps] [--yes] [--home <dir>]',
-    spec: { bool: ['dry-run', 'skip-deps', 'yes'], value: ['profile', 'home'] },
+    usage: '[--dry-run] [--profile minimal|full] [--skip-deps] [--yes] [--home <dir>] [--config-dir <dir>]',
+    spec: { bool: ['dry-run', 'skip-deps', 'yes'], value: ['profile', 'home'], multi: ['config-dir'] },
     async run({ io, flags, rep }) {
-      const v = await validate(io, flags, rep);
-      const ctx = { io, flags, rep, ...v };
-      let backup;
-      let plugins;
-      if (flags.dryRun) rep.warn('backup', 'não criado', 'dry-run');
-      else backup = makeBackup(ctx);
+      const ctxs = await openAccounts(io, flags, rep);
+      // Fase B: backup de todas as contas antes de aplicar qualquer uma.
+      for (const ctx of ctxs) {
+        if (flags.dryRun) noBackupDryRun(ctx);
+        else ctx.backup = makeBackup(ctx);
+      }
+      // Fase C: ferramentas (da máquina) uma vez; depois cada conta por inteiro.
       try {
-        await applyTools(ctx);
-        applyHome(ctx);
-        applySettings(ctx);
-        plugins = await applyPluginsStep(ctx);
-        reportEnvVars(ctx);
-        await runPostInstall(ctx);
-      } finally {
-        if (!flags.dryRun) persistState(ctx, { backup, plugins });
+        await applyTools(ctxs[0]);
+      } catch (e) {
+        // O backup já existe: registra-o no estado de cada conta para o uninstall achá-lo.
+        if (!flags.dryRun) for (const ctx of ctxs) persistState(ctx, { backup: ctx.backup });
+        throw e;
+      }
+      for (const ctx of ctxs) {
+        let plugins;
+        enterAccount(ctx);
+        try {
+          applyHome(ctx);
+          applySettings(ctx);
+          plugins = await applyPluginsStep(ctx);
+          if (ctx.first) reportEnvVars(ctx);
+          await runPostInstall(ctx);
+        } finally {
+          if (!flags.dryRun) persistState(ctx, { backup: ctx.backup, plugins });
+        }
       }
       io.out(`${rep.state.failed ? '✗' : '✓'} install ${flags.dryRun ? '(dry-run) ' : ''}concluído — ${rep.state.failed} falha(s)`);
     },

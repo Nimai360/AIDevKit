@@ -155,3 +155,20 @@ test('init real: 2× com treeHash igual exceto graphify-out/cache/**', { skip: r
   const diff = [...new Set([...before.keys(), ...after.keys()])].filter((k) => before.get(k) !== after.get(k));
   assert.ok(diff.every((k) => k.startsWith('graphify-out/cache/')), `diferiu: ${diff.join(', ')}`);
 });
+
+test('--config-dir: claude com env da conta e config.json de <dir>/deviakit', async () => {
+  const root = fixture();
+  const dir = tmpDir('acme-acct-');
+  write(path.join(dir, 'deviakit', 'config.json'), '{"mcpHygiene":{"deny":["acme-srv"]}}');
+  const { code, runner } = await runInit(root, { argv: ['--config-dir', dir] });
+  assert.equal(code, 0);
+  const i = runner.calls.findIndex((c) => c.startsWith('claude plugin install'));
+  assert.ok(i >= 0);
+  assert.equal(runner.callOpts[i].env.CLAUDE_CONFIG_DIR, path.resolve(dir));
+  assert.match(fs.readFileSync(settingsOf(root), 'utf8'), /acme-srv/);
+});
+
+test('--config-dir 2x → exit 2', async () => {
+  const { code } = await runInit(fixture(), { argv: ['--config-dir', HOME, '--config-dir', HOME] });
+  assert.equal(code, 2);
+});

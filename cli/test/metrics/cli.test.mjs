@@ -58,3 +58,28 @@ test('since ISO e hooks.log filtrado por since', async () => {
   assert.equal(JSON.parse(await run(['--json', '--since', '2020-01-01'])).guardBlocks, 2);
   assert.equal(JSON.parse(await run(['--json', '--since', '2999-01-01'])).guardBlocks, 0);
 });
+
+test('--config-dir lê <dir>/projects e <dir>/deviakit/logs/hooks.log', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acme-acct-'));
+  fs.cpSync(path.join(FIX, 'transcripts'), path.join(dir, 'projects'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'deviakit/logs'), { recursive: true });
+  fs.copyFileSync(path.join(FIX, 'hooks.log'), path.join(dir, 'deviakit/logs/hooks.log'));
+  let stdout = '';
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'acme-empty-'));
+  const code = await main(['--json', '--since', '2020-01-01', '--config-dir', dir, '--home', empty], { out: (s) => { stdout += s; }, err: () => {} });
+  assert.equal(code, 0);
+  const r = JSON.parse(stdout);
+  assert.ok(r.sessions > 0);
+  assert.equal(r.guardBlocks, 2);
+});
+test('CLAUDE_CONFIG_DIR do env vale sem --home', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acme-acct-'));
+  fs.cpSync(path.join(FIX, 'transcripts'), path.join(dir, 'projects'), { recursive: true });
+  let stdout = '';
+  const code = await main(['--json', '--since', '3650d'], { out: (s) => { stdout += s; }, err: () => {}, env: { CLAUDE_CONFIG_DIR: dir } });
+  assert.equal(code, 0);
+  assert.ok(JSON.parse(stdout).sessions > 0);
+});
+test('--config-dir 2x → exit 2', async () => {
+  assert.equal(await code(['--config-dir', home, '--config-dir', home]), 2);
+});

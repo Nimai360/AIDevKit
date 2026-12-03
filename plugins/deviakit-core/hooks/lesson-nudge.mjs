@@ -9,12 +9,12 @@ import { matchesCorrection } from './lib/correction.mjs';
 
 const NUDGE = 'Correção detectada: ao terminar, aplicar skill `lesson-loop`';
 
-await runHook('lesson-nudge', (payload, { config, home }) => {
+await runHook('lesson-nudge', (payload, { config, configDir }) => {
   const cfg = config.lessonNudge;
   if (cfg.enabled === false) return { decision: 'allow' };
   const prompt = payload?.prompt;
   if (typeof prompt !== 'string' || prompt.trimStart().startsWith('/')) return { decision: 'allow' };
-  if (readChanged(home, payload.session_id).length === 0) return { decision: 'allow' };
+  if (readChanged({ configDir }, payload.session_id).length === 0) return { decision: 'allow' };
   if (!matchesCorrection(prompt, cfg.correctionPatterns)) return { decision: 'allow' };
   return { decision: 'context', text: NUDGE };
 });

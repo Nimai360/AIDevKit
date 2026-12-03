@@ -213,9 +213,9 @@ function findSymbolSearch(line) {
 
 const ALLOW = { decision: 'allow' };
 
-await runHook('guard-shell-grep', (payload, { home, cwd }) => {
+await runHook('guard-shell-grep', (payload, { configDir, cwd }) => {
   if (payload.tool_name !== 'Bash' && payload.tool_name !== 'PowerShell') return ALLOW;
-  if (serenaOff(home)) return ALLOW;
+  if (serenaOff(configDir)) return ALLOW;
 
   const command = String((payload.tool_input || {}).command || '');
   if (!command || !findSymbolSearch(command)) return ALLOW;

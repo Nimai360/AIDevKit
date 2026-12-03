@@ -31,7 +31,7 @@ export function hasTestStack(root) {
 export async function testmapChecks(ctx) {
   const start = ctx.cwd ?? process.cwd();
   const root = findProjectRoot(start) ?? path.resolve(start);
-  const { config } = loadConfig({ cwd: root, home: ctx.home });
+  const { config } = loadConfig({ cwd: root, configDir: ctx.configDir });
   if (config.testmap.enabled === false || !hasTestStack(root)) return [];
   const { testmap, warnings } = loadTestmap({ root });
   if (!testmap) {

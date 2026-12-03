@@ -1,10 +1,10 @@
 // Impact brief (data-model §7; formato da spec §7.4). Compartilhado pelo H8 e pelo `deviakit impact` (research D9).
 // Lê só arquivos de .deviakit/ (+ graphify-out/graph.json como fallback); nunca roda adapters nem merge.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { graphifyAffected, defaultRun } from './graphify.mjs';
 import { loadConfig } from './config.mjs';
+import { sessionConfigDir } from './paths.mjs';
 import { loadTestmap } from './testmap.mjs';
 import { selectTests } from './test-selection.mjs';
 import { parseLessonEntries, lessonsMentioning, formatLesson } from './lessons.mjs';
@@ -90,7 +90,7 @@ const shortTest = (id) => {
 function affectedTests(root, rel, config) {
   try {
     if (!fs.existsSync(path.join(root, '.deviakit', 'testmap.json'))) return null;
-    const cfg = config ?? loadConfig({ cwd: root, home: process.env.DEVIAKIT_HOME || os.homedir() }).config;
+    const cfg = config ?? loadConfig({ cwd: root, configDir: sessionConfigDir(process.env) }).config;
     if (cfg?.testmap?.enabled === false) return null;
     const { testmap } = loadTestmap({ root });
     if (!testmap) return null;

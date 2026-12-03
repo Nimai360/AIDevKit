@@ -125,3 +125,13 @@ test('CLI: index em pasta vazia sai 0', () => {
   const r = spawnSync(process.execPath, [path.join(KIT, 'cli', 'bin', 'deviakit.mjs'), 'index', '--root', tmp()], { encoding: 'utf8', env: { ...process.env, DEVIAKIT_HOME: tmp() } });
   assert.equal(r.status, 0, r.stderr);
 });
+
+test('env CLAUDE_CONFIG_DIR (sem DEVIAKIT_HOME): config de <dir>/deviakit', async () => {
+  const dir = tmp();
+  fs.mkdirSync(path.join(dir, 'deviakit'));
+  fs.writeFileSync(path.join(dir, 'deviakit', 'config.json'), JSON.stringify({ boundaries: { fake: { client: 'acme-http' } } }));
+  const root = project();
+  const { code } = await capture((write) => main(['--root', root], { adaptersDir: FAKES, env: { CLAUDE_CONFIG_DIR: dir }, write }));
+  assert.equal(code, 0);
+  assert.match(fs.readFileSync(path.join(root, '.deviakit', 'boundaries.json'), 'utf8'), /acme-http/);
+});

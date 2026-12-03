@@ -32,17 +32,17 @@ function marketplaceArg(source, kitRoot) {
   return source;
 }
 
-function hasUserBridge(home) {
-  if (!home) return false;
+function hasUserBridge(claudeJson) {
+  if (!claudeJson) return false;
   try {
-    const { data } = readJsonPreserving(join(home, '.claude.json'));
+    const { data } = readJsonPreserving(claudeJson);
     return Boolean(data?.mcpServers && Object.hasOwn(data.mcpServers, BRIDGE));
   } catch {
     return false;
   }
 }
 
-export async function applyPlugins(manifest, runner, { kitRoot, profile = 'full', env = {}, home, dryRun = false } = {}) {
+export async function applyPlugins(manifest, runner, { kitRoot, profile = 'full', env = {}, home, target, dryRun = false } = {}) {
   const steps = [];
   const installed = [];
   const marketplacesAdded = [];
@@ -50,7 +50,9 @@ export async function applyPlugins(manifest, runner, { kitRoot, profile = 'full'
   const mcpRemoved = [];
   let coreActive = false; // core instalado e habilitado ao fim (dry-run: seria)
   const result = () => ({ steps, installed, marketplacesAdded, retired, mcpRemoved, coreActive });
-  const run = (args) => runner.run('claude', args, { timeoutMs: TIMEOUT_MS });
+  // target: { claudeJson, childEnv }; legado: só home → <home>/.claude.json e env do processo.
+  const claudeJson = target?.claudeJson ?? (home ? join(home, '.claude.json') : null);
+  const run = (args) => runner.run('claude', args, { timeoutMs: TIMEOUT_MS, ...(target?.childEnv ? { env: target.childEnv } : {}) });
   const push = (action, target, ok, extra = {}) => steps.push({ action, target, ok, ...extra });
   // Executa um comando de escrita; dryRun => ok:null sem rodar. Retorna true/false/null.
   const write = async (action, target, args) => {
@@ -135,7 +137,7 @@ export async function applyPlugins(manifest, runner, { kitRoot, profile = 'full'
   }
 
   // 6. llm-bridge legado (D10)
-  if (hasUserBridge(home)) {
+  if (hasUserBridge(claudeJson)) {
     if (env[KEY_ENV]) {
       const ok = await write('mcp-remove', BRIDGE, ['mcp', 'remove', BRIDGE, '--scope', 'user']);
       if (ok) mcpRemoved.push(BRIDGE);

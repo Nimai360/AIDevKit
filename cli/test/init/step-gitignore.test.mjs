@@ -85,3 +85,11 @@ test('2ª execução idêntica; dry-run não toca o arquivo', async () => {
   assert.equal(out.detail, 'dry-run');
   assert.ok(!fs.existsSync(gi(fresh)));
 });
+
+test('configDir da conta: dossier.versioned vem de <dir>/deviakit/config.json', async () => {
+  const dir = tmpDir('acme-acct-');
+  write(path.join(dir, 'deviakit', 'config.json'), '{"dossier":{"versioned":true}}');
+  const root = makeProject();
+  await run({ ...ctxOf(root), flags: { dryRun: false, home: tmpDir('acme-empty-') }, configDir: dir });
+  assert.doesNotMatch(fs.readFileSync(gi(root), 'utf8'), /\.deviakit\/dossiers\//);
+});

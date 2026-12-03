@@ -233,3 +233,27 @@ test('chave não-soft (model) continua sobrescrevendo', () => {
   assert.equal(r.next.model, 'b');
   assert.deepEqual(r.skipped, []);
 });
+
+// --- Fase 9 (D8): statusLine pela pasta da sessão ---
+const REAL_FRAGMENT = JSON.parse(fs.readFileSync(path.join(here, '..', '..', '..', 'home', 'settings.fragment.json'), 'utf8'));
+const NEW_STATUSLINE = 'node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline/statusline.mjs"';
+const OLD_STATUSLINE = 'node "$HOME/.claude/statusline/statusline.mjs"';
+
+test('fragmento usa ${CLAUDE_CONFIG_DIR:-$HOME/.claude}', () => {
+  assert.equal(REAL_FRAGMENT.statusLine.command, NEW_STATUSLINE);
+});
+
+test('valor antigo exato do kit é atualizado para o novo', () => {
+  const cur = { statusLine: { type: 'command', command: OLD_STATUSLINE } };
+  const r = mergeSettings(cur, { fragment: REAL_FRAGMENT, legacyHooks: [], kitVersion: '0.1.0' });
+  assert.equal(r.next.statusLine.command, NEW_STATUSLINE);
+  assert.equal(r.changed, true);
+  assert.deepEqual(r.skipped, []);
+});
+
+test('statusLine de outro comando do usuário é preservado (skipped)', () => {
+  const cur = { statusLine: { type: 'command', command: 'echo acme' } };
+  const r = mergeSettings(cur, { fragment: REAL_FRAGMENT, legacyHooks: [], kitVersion: '0.1.0' });
+  assert.equal(r.next.statusLine.command, 'echo acme');
+  assert.ok(r.skipped.includes('statusLine'));
+});

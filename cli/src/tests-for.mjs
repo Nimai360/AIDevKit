@@ -1,10 +1,10 @@
 // `deviakit tests-for <arquivo|símbolo> [--json] [--root <dir>]`: testes que exercitam o alvo.
 // Usa a MESMA seleção do H10 (`selectTests`, FR-007); `--json` imprime a `Selection` sem alteração.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from './index.mjs';
 import { walkFiles, readText, toRel } from './testmap/stacks/common.mjs';
+import { sessionConfigDir } from '../../plugins/deviakit-core/hooks/lib/paths.mjs';
 import { loadConfig } from '../../plugins/deviakit-core/hooks/lib/config.mjs';
 import { loadTestmap } from '../../plugins/deviakit-core/hooks/lib/testmap.mjs';
 import { selectTests } from '../../plugins/deviakit-core/hooks/lib/test-selection.mjs';
@@ -62,7 +62,7 @@ export function formatTestsFor(target, sel) {
 
 export async function main(args, {
   write = (s) => process.stdout.write(s), writeErr = (s) => process.stderr.write(s),
-  home = process.env.DEVIAKIT_HOME || os.homedir(), now = new Date(),
+  home, env = process.env, now = new Date(),
 } = {}) {
   let flags;
   let rest;
@@ -73,7 +73,7 @@ export async function main(args, {
   }
   const root = path.resolve(flags.root ?? process.cwd());
   const target = rest[0];
-  const { config, errors } = loadConfig({ cwd: root, home });
+  const { config, errors } = loadConfig({ cwd: root, configDir: home ? path.join(home, '.claude') : sessionConfigDir(env) });
   const loaded = config.testmap.enabled ? loadTestmap({ root }) : { testmap: null, warnings: [] };
   const files = resolveTarget(root, target, loaded.testmap);
   if (files.length === 0) {

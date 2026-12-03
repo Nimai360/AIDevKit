@@ -1,4 +1,3 @@
-import os from 'node:os';
 import path from 'node:path';
 import { runIndex, formatIndex, KIT_ROOT } from '../../index.mjs';
 import { discoverAdapters } from '../../index/adapters.mjs';
@@ -19,7 +18,7 @@ export async function run(ctx) {
   if (ctx.flags.dryRun) return out('warn', 'dry-run');
 
   const report = await runIndex({
-    root: ctx.root, kitRoot, adaptersDir, home: ctx.flags.home ?? process.env.DEVIAKIT_HOME ?? os.homedir(),
+    root: ctx.root, kitRoot, adaptersDir, configDir: ctx.configDir, home: ctx.configDir ? undefined : ctx.flags.home,
   });
   const bad = report.adapters.filter((a) => a.status === 'failed' || a.status === 'skipped');
   const detail = formatIndex(report).join('; ');

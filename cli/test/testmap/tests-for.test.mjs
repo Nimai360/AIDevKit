@@ -140,3 +140,25 @@ test('index --tests --json', async () => {
   assert.equal(r.written, true);
   assert.deepEqual(r.stats, { collected: 4, cached: 0, heuristicOnly: 0 });
 });
+
+test('env CLAUDE_CONFIG_DIR (sem DEVIAKIT_HOME): tests-for lê config de <dir>/deviakit', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-tf-acct-'));
+  fs.mkdirSync(path.join(dir, 'deviakit'));
+  fs.writeFileSync(path.join(dir, 'deviakit', 'config.json'), '{acme');
+  const root = await withTestmap();
+  const out = []; const err = [];
+  const code = await main([CALC, '--root', root], { write: (s) => out.push(s), writeErr: (s) => err.push(s), env: { CLAUDE_CONFIG_DIR: dir }, now: NOW });
+  assert.equal(code, 0, err.join(''));
+  assert.match(out.join(''), /JSON inválido/);
+});
+
+test('env CLAUDE_CONFIG_DIR: index --tests lê config de <dir>/deviakit', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-tf-acct-'));
+  fs.mkdirSync(path.join(dir, 'deviakit'));
+  fs.writeFileSync(path.join(dir, 'deviakit', 'config.json'), '{acme');
+  const root = makeRoot({ ts: false });
+  const out = [];
+  const code = await indexMain(['--tests', '--root', root], { write: (s) => out.push(s), env: { CLAUDE_CONFIG_DIR: dir }, testmapRun: fakeRunner(root).run, now: NOW });
+  assert.equal(code, 0);
+  assert.match(out.join(''), /JSON inválido/);
+});

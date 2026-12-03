@@ -1,6 +1,7 @@
 // `deviakit index --tests`: gera/atualiza `.deviakit/testmap.json` (buildTestmap) e imprime o resumo.
-import os from 'node:os';
+import path from 'node:path';
 import { loadConfig } from '../../../plugins/deviakit-core/hooks/lib/config.mjs';
+import { sessionConfigDir } from '../../../plugins/deviakit-core/hooks/lib/paths.mjs';
 import { buildTestmap } from './build.mjs';
 import { defaultRun } from './stacks/common.mjs';
 
@@ -22,9 +23,9 @@ export function formatTestmapIndex(r) {
 export async function runTestmapIndex({ root, args = {}, io = {} }) {
   const {
     write = (s) => process.stdout.write(s), writeErr = (s) => process.stderr.write(s),
-    run = defaultRun(), home = process.env.DEVIAKIT_HOME || os.homedir(), now = new Date(),
+    run = defaultRun(), home, env = process.env, now = new Date(),
   } = io;
-  const { config, errors } = loadConfig({ cwd: root, home });
+  const { config, errors } = loadConfig({ cwd: root, configDir: home ? path.join(home, '.claude') : sessionConfigDir(env) });
   let r;
   try {
     r = await buildTestmap({ root, config, run, now, force: !!args.force });

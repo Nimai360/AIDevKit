@@ -2,7 +2,7 @@
 // guard-read).
 import fs from 'node:fs';
 import path from 'node:path';
-import { kitHome } from './paths.mjs';
+import { kitDir } from './paths.mjs';
 
 export const CODE_EXT = new Set(['cs', 'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'py', 'go', 'rs', 'java', 'rb', 'php', 'cpp', 'c', 'h', 'swift', 'kt']);
 export const CODE_TYPE = new Set(['cs', 'csharp', 'ts', 'typescript', 'js', 'py', 'python', 'go', 'rust', 'java', 'ruby', 'php', 'cpp', 'c', 'swift', 'kotlin']);
@@ -71,11 +71,11 @@ export function looksLikeSymbol(pattern) {
 
 // Serena fora do ar: marcador libera a busca textual (a "autorizacao explicita" da
 // diretriz). Novo: <kitHome>/serena-off (sobrevive a update do plugin); legado
-// <home>/.claude/hooks/.serena-off continua aceito.
-export function serenaOff(home) {
+// <configDir>/hooks/.serena-off continua aceito.
+export function serenaOff(configDir) {
   return (
-    fs.existsSync(path.join(kitHome(home), 'serena-off')) ||
-    fs.existsSync(path.join(home, '.claude', 'hooks', '.serena-off'))
+    fs.existsSync(path.join(kitDir(configDir), 'serena-off')) ||
+    fs.existsSync(path.join(configDir, 'hooks', '.serena-off'))
   );
 }
 

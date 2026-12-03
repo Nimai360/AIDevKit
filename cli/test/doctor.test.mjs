@@ -436,3 +436,95 @@ test('docs/components/testmap.md documenta comandos, pin e decisões', () => {
   const doc = fs.readFileSync(path.join(KIT, 'docs', 'components', 'testmap.md'), 'utf8');
   for (const s of ['deviakit index --tests', 'deviakit tests-for', '18.12.0', 'D1', 'D4', 'D8']) assert.ok(doc.includes(s), s);
 });
+
+// ---- Fase 9: doctor por conta (--config-dir) ----
+const mkAcct = (home, name) => {
+  const dir = path.join(home, name);
+  write(path.join(dir, '.credentials.json'), '{}');
+  return dir;
+};
+const claudeCallsOf = (runner) => runner.calls.map((key, i) => ({ key, env: runner.callOpts[i]?.env }))
+  .filter((c) => c.key.startsWith('claude '));
+
+test('--config-dir: lê settings, CLAUDE.md, skills, config e .claude.json da conta (não da padrão)', async () => {
+  const runner = machine();
+  const r = await doctor({
+    runner, args: ['--json'],
+    setup: (h) => {
+      const acme = mkAcct(h, '.claude-acme');
+      write(path.join(acme, 'settings.json'), JSON.stringify({ outputStyle: 'terse' }));
+      write(path.join(acme, 'CLAUDE.md'), 'x\n'.repeat(121));
+      write(path.join(acme, 'skills', 'codex-review-gate', 'SKILL.md'), '# Acme\n');
+      write(path.join(acme, 'deviakit', 'config.json'), '{ nope');
+      write(path.join(acme, '.claude.json'), JSON.stringify({ mcpServers: { 'llm-bridge': { command: 'node' } } }));
+      // a conta padrão tem um estado "limpo" diferente: nada disso pode vazar para o resultado
+      write(path.join(h, '.claude', 'output-styles', 'terse.md'), '# t\n');
+    },
+  });
+  // --config-dir relativo ao home do setup: reexecuta apontando para a pasta criada
+  const acme = path.join(r.home, '.claude-acme');
+  const out = [];
+  const code = await main(['--json', '--home', r.home, '--config-dir', acme], { out: (l) => out.push(l), err() {}, runner, env: { GEMINI_API_KEY: SECRET }, os: 'linux', cwd: r.home, handshake });
+  const by = Object.fromEntries(JSON.parse(out.join('\n')).checks.map((c) => [c.id, c]));
+  assert.equal(by['claude-md'].status, 'warn');
+  assert.equal(by['dup-skill:codex-review-gate'].status, 'fail');
+  assert.equal(by.config.status, 'fail');
+  assert.equal(by['dup-mcp:llm-bridge'].status, 'warn');
+  assert.equal(by['output-style'].status, 'fail'); // terse configurado e output-styles/terse.md ausente em <acme>
+  assert.equal(code, 1);
+});
+
+test('--config-dir: claude roda com CLAUDE_CONFIG_DIR da conta; conta padrão sem a variável', async () => {
+  const home = tmp('dk doctor ');
+  const acme = mkAcct(home, '.claude-acme');
+  const env = { GEMINI_API_KEY: SECRET, CLAUDE_CONFIG_DIR: 'ignorado' };
+  const io = (runner) => ({ out() {}, err() {}, runner, env: { ...env }, os: 'linux', cwd: home, handshake });
+  const r1 = machine();
+  await main(['--json', '--home', home, '--config-dir', acme], io(r1));
+  const calls = claudeCallsOf(r1);
+  assert.ok(calls.length >= 3);
+  for (const c of calls) assert.equal(c.env?.CLAUDE_CONFIG_DIR, acme, c.key);
+  const r2 = machine();
+  await main(['--json', '--home', home], io(r2));
+  for (const c of claudeCallsOf(r2)) assert.ok(c.env && !('CLAUDE_CONFIG_DIR' in c.env), c.key);
+});
+
+test('1 conta com --config-dir: --json no formato atual { checks, ok }', async () => {
+  const home = tmp('dk doctor ');
+  const acme = mkAcct(home, '.claude-acme');
+  const out = [];
+  await main(['--json', '--home', home, '--config-dir', acme], { out: (l) => out.push(l), err() {}, runner: machine(), env: { GEMINI_API_KEY: SECRET }, os: 'linux', cwd: home, handshake });
+  const j = JSON.parse(out.join('\n'));
+  assert.ok(Array.isArray(j.checks));
+  assert.equal(typeof j.ok, 'boolean');
+  assert.equal('accounts' in j, false);
+});
+
+test('2 contas: texto com "conta:" por bloco (≤ 40 linhas cada) e --json { accounts, drift, ok }', async () => {
+  const home = tmp('dk doctor ');
+  const a = mkAcct(home, '.claude-acme');
+  const b = mkAcct(home, '.claude-acme-alt');
+  write(path.join(b, 'CLAUDE.md'), 'x\n'.repeat(121));
+  const run = async (args) => {
+    const out = [];
+    const runner = machine();
+    const code = await main([...args, '--home', home, '--config-dir', a, '--config-dir', b], { out: (l) => out.push(l), err() {}, runner, env: { GEMINI_API_KEY: SECRET }, os: 'linux', cwd: home, handshake });
+    return { code, out, runner };
+  };
+  const t = await run([]);
+  const heads = t.out.map((l, i) => [l, i]).filter(([l]) => l.startsWith('conta: '));
+  assert.equal(heads.length, 2);
+  assert.ok(!t.out.join('\n').includes(home), 'caminho cru do tmp');
+  for (const [k, [, i]] of heads.entries()) {
+    const end = heads[k + 1]?.[1] ?? t.out.length;
+    assert.ok(end - i - 1 <= 40, `bloco ${k}: ${end - i - 1} linhas`);
+  }
+  const j = JSON.parse((await run(['--json'])).out.join('\n'));
+  assert.equal(j.accounts.length, 2);
+  assert.deepEqual(j.accounts.map((x) => x.configDir), [a, b]);
+  for (const x of j.accounts) { assert.ok(Array.isArray(x.checks)); assert.equal(typeof x.ok, 'boolean'); }
+  assert.ok(Array.isArray(j.drift));
+  assert.equal(typeof j.ok, 'boolean');
+  assert.equal(j.accounts[1].checks.find((c) => c.id === 'claude-md').status, 'warn');
+  assert.equal(j.accounts[0].checks.find((c) => c.id === 'claude-md').status, 'ok');
+});

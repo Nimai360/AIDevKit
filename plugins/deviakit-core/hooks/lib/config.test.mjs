@@ -235,3 +235,12 @@ test('schema testmap', () => {
   const schema = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../../../../cli/schema/config.schema.json', import.meta.url)), 'utf8'));
   assert.equal(schema.properties.testmap.properties.dotnet.properties.maxFilterClasses.minimum, 1);
 });
+
+test('loadConfig({ configDir }) lê <configDir>/deviakit/config.json e vence home', () => {
+  const dir = tmp(); const home = tmp();
+  write(path.join(dir, 'deviakit', 'config.json'), { guards: { readLargeCodeLines: 77 } });
+  write(path.join(kitHome(home), 'config.json'), { guards: { readLargeCodeLines: 11 } });
+  const { config, errors } = loadConfig({ cwd: tmp(), home, configDir: dir });
+  assert.deepEqual(errors, []);
+  assert.equal(config.guards.readLargeCodeLines, 77);
+});

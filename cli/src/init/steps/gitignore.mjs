@@ -39,7 +39,7 @@ export async function run(ctx) {
   if (bom) raw = raw.slice(1);
   const eol = raw.includes('\r\n') ? '\r\n' : '\n';
 
-  const { config } = loadConfig({ cwd: ctx.root, home: ctx.flags.home });
+  const { config } = loadConfig({ cwd: ctx.root, home: ctx.flags.home, configDir: ctx.configDir });
   const block = blockLines({ versioned: config.dossier.versioned === true, extra: ctx.ignore }).join(eol);
 
   const open = OPEN_RE.exec(raw);
