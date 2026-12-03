@@ -37,3 +37,10 @@ test('install.ps1 default: profile full', { skip: !hasPwsh }, () => {
   assert.equal(r.status, 0, r.stderr + r.stdout);
   assert.deepEqual(JSON.parse(r.stdout.trim()), ['install', '--profile', 'full']);
 });
+
+// O README manda rodar `./install.sh`: sem o bit no índice do git, o clone em Linux/macOS dá "Permission denied".
+test('install.sh é executável no índice do git (100755)', () => {
+  const r = spawnSync('git', ['ls-files', '-s', '--', 'install.sh'], { cwd: KIT, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^100755 /);
+});
