@@ -310,7 +310,9 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     `mcp sync --from alt --to personal`.
     Depois: uv antigo renomeado para `*.old-0.11.15` (PATH cai no 0.12.18); `mcp sync --from alt --to personal` adicionou serena;
     context7 oficial desabilitado (settings.json é compartilhado, então desabilitou nas duas). Doctor multi: 0 ✗, bloco `contas:` sem warn.
-    Falta conferir: `claude auth status`, hooks.log por conta, statusline nas duas.
+    `claude auth status`: cada pasta logada na sua conta (orgId e configDirectory distintos; os dois com assinatura pro).
+    hooks.log: a alt grava em `<alt>/deviakit/logs/hooks.log` (sessão desta conta); a personal ainda não teve sessão depois do install.
+    Falta conferir: hooks.log da personal, statusline nas duas.
 
 ## Dependências
 
