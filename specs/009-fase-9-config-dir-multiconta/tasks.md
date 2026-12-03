@@ -308,7 +308,9 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     a doc; plugins/ saiu do SHARE_LIST (branch fix/fase-9-plugins-drift). (2) `tool:uv` ✗ por causa da máquina: um uv 0.11.15
     standalone em ~/.local/bin vem antes no PATH que o winget 0.13.12. (3) `mcp-drift:serena` (só na alt) → falta
     `mcp sync --from alt --to personal`.
-    Falta conferir: mcp sync, `claude auth status`, hooks.log por conta, statusline nas duas.
+    Depois: uv antigo renomeado para `*.old-0.11.15` (PATH cai no 0.12.18); `mcp sync --from alt --to personal` adicionou serena;
+    context7 oficial desabilitado (settings.json é compartilhado, então desabilitou nas duas). Doctor multi: 0 ✗, bloco `contas:` sem warn.
+    Falta conferir: `claude auth status`, hooks.log por conta, statusline nas duas.
 
 ## Dependências
 
