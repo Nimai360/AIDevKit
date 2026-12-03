@@ -38,8 +38,8 @@ export function mcpHandshake(command, args = [], env = {}, { timeoutMs = 5000 } 
       if (done) return;
       done = true;
       clearTimeout(timer);
+      resolve(r); // resolve antes de matar a árvore: o taskkill pode levar ~1 s sob carga e atrasar o resultado
       killTree(child);
-      resolve(r);
     };
     const timer = setTimeout(() => finish({ ok: false, timedOut: true, error: `sem resposta em ${timeoutMs} ms` }), timeoutMs);
     try {

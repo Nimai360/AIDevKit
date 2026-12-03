@@ -372,7 +372,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
   - **ACCEPT** (`skills-fase6.test.mjs`): `roteamento ast-grep e Context7`: SKILL.md e `home/CLAUDE.md` casam `/ast-grep/` e `/Context7/` dentro da tabela; `tabela com 6 linhas`: linhas de dados sob `Pergunta | Ferramenta` em `home/CLAUDE.md` = 6; `orçamento`: `measureClaudeMd` de `home/CLAUDE.md` ≤ 120 linhas e 6144 bytes
   - **VALIDATE**: `node --test cli/test/skills-fase6.test.mjs cli/test/skills-content.test.mjs cli/test/routing-fase5.test.mjs cli/test/claude-md-budget.test.mjs cli/test/claude-md-migration.test.mjs`
 
-- [ ] T025 Gate final da fase
+- [x] T025 Gate final da fase
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T001–T023 e T026 (menos T018)
   - **FILES**: nenhum (só verificação)
