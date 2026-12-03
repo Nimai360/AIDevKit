@@ -165,11 +165,11 @@ deviakit init [--stack auto|dotnet|ts|...]   # dentro de um projeto (§8)
     { "name": "uv",       "check": "uv --version",  "install": { "win": "winget install astral-sh.uv", "unix": "curl -LsSf https://astral.sh/uv/install.sh | sh" } },
     { "name": "serena",   "check": "serena --help",  "install": { "any": "uv tool install serena-agent@x.y.z" } },
     { "name": "graphify", "check": "graphify --help","install": { "any": "uv tool install graphifyy@x.y.z" } },
-    { "name": "ast-grep", "check": "ast-grep --version", "install": { "any": "npm i -g @ast-grep/cli@x.y.z" } },
+    { "name": "ast-grep", "check": "ast-grep --version", "pin": "0.51.3", "optional": true, "install": { "any": "npm i -g @ast-grep/cli@0.51.3" } },
     { "name": "codex",    "check": "codex --version", "install": { "any": "npm i -g @openai/codex@x.y.z" }, "optional": true },
     { "name": "ccusage",  "check": "npx -y ccusage@x.y.z --help", "install": null },
-    { "name": "specify",  "check": "specify --help", "install": { "any": "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@<tag>" } },
-    { "name": "markitdown", "check": "markitdown --help", "install": { "any": "uv tool install markitdown[all]@x.y.z" } }
+    { "name": "specify",  "check": "specify --version", "pin": "1.4.3", "optional": true, "install": { "any": "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3" } },
+    { "name": "markitdown", "check": "markitdown --version", "pin": "0.1.9", "optional": true, "install": { "any": "uv tool install \"markitdown[docx,pdf,pptx,xlsx]==0.1.9\"" } }
   ],
   "marketplaces": [
     { "name": "claude-plugins-official", "source": "builtin" },
@@ -189,12 +189,12 @@ deviakit init [--stack auto|dotnet|ts|...]   # dentro de um projeto (§8)
   "envVars": [
     { "name": "GEMINI_API_KEY", "usedBy": "llm-bridge", "required": false },
     { "name": "CONTEXT7_API_KEY", "usedBy": "context7", "required": false },
-    { "name": "DEVIAKIT_DB_DSN", "usedBy": "deviakit-db", "required": false }
+    { "name": "DEVIAKIT_DB_DSN", "usedBy": "deviakit-db", "required": false, "onlyWhenPlugin": "deviakit-db@deviakit" }
   ]
 }
 ```
 
-Os valores `x.y.z` e os comandos exatos de instalação **devem ser verificados e fixados na implementação**. Não confiar nesta spec para versão nem para nome de pacote. `deviakit-dotnet`/`ts` com `enableWhen` são habilitados **no escopo do projeto** por `deviakit init`, não globalmente.
+Os valores `x.y.z` e os comandos exatos de instalação **devem ser verificados e fixados na implementação**. Não confiar nesta spec para versão nem para nome de pacote. Fixados na Fase 6 (`specs/006-fase-6-ferramentas-externas/research.md`): `specify` 1.4.3, `markitdown` 0.1.9 (só os extras `docx,pdf,pptx,xlsx`, D4) e `ast-grep` 0.51.3, os três `optional`; `onlyWhenPlugin` faz o `doctor` checar a variável só com o plugin habilitado. `deviakit-dotnet`/`ts` com `enableWhen` são habilitados **no escopo do projeto** por `deviakit init`, não globalmente.
 
 ### 5.3 Etapas do instalador (ordem)
 
@@ -363,13 +363,13 @@ invariantes/lições: "path sempre absoluto (lesson 2026-11-12)"
 | MCP | Uso | Config | Default |
 |---|---|---|---|
 | `context7` | Docs atuais de bibliotecas; evita API alucinada | versão fixada; `CONTEXT7_API_KEY` opcional | ligado |
-| `ast-grep` (MCP) | Busca estrutural | versão fixada. **Avaliar:** CLI via Bash pode bastar (zero custo de schema); preferir CLI se o MCP não trouxer ganho medido | avaliar |
+| `ast-grep` | Busca estrutural | **CLI** (decidido, D2 da Fase 6): `ast-grep` 0.51.3 via Bash, receitas na skill `code-navigation`; MCP não entra sem ganho medido | CLI (sem MCP) |
 | `llm-bridge` | Gemini para contexto grande (migrado) | `node ${CLAUDE_PLUGIN_ROOT}/../../mcp-servers/llm-bridge/server.mjs`; `GEMINI_API_KEY` | ligado se a chave existe |
 | `serena` | **Não** no core: é por projeto (`deviakit init`), porque precisa de `--project` | — | — |
 | Microsoft Learn MCP | Docs .NET/Azure | no plugin `deviakit-dotnet` | ligado com o adapter |
-| `deviakit-db` (DBHub ou equivalente) | Schema read-only: tabelas, colunas, FKs, índices | plugin próprio; `DEVIAKIT_DB_DSN`; **usuário de banco só com SELECT em catálogo**; sem `execute` de DML/DDL | opt-in por projeto |
+| `deviakit-db` (DBHub 2.1.0) | Schema read-only: tabelas, colunas, FKs, índices | plugin próprio; DBHub só via TOML (`dbhub.toml` com `readonly = true` em `execute_sql`; sem `explain_sql`, `health_check` nem custom tool); DSN só por `DEVIAKIT_DB_DSN`; Node >= 22.5; **usuário de banco só com SELECT em catálogo** (o `readonly` é guardrail, não garantia) | opt-in por projeto (`deviakit init --with-db`) |
 
-**Higiene:** `deviakit init` grava, no `.claude/settings.json` do projeto, quais MCPs ficam desligados naquele projeto (ex.: Claude Docs, DB). Verificar o mecanismo suportado (`disabledMcpjsonServers` / `enabledMcpjsonServers` / permissões).
+**Higiene:** `deviakit init` grava, no `.claude/settings.json` do projeto, quais MCPs ficam desligados naquele projeto (ex.: Claude Docs, DB): `deniedMcpServers` (`[{ "serverName": "<nome>" }]`, lista de `mcpHygiene.deny`); `disableClaudeAiConnectors: true` desliga todos os conectores claude.ai de uma vez. Não `disabledMcpjsonServers`/`enabledMcpjsonServers`: esses só aprovam servidores do `.mcp.json` do projeto, não pegam MCP de plugin nem conector claude.ai (Fase 6, D1; fonte: `code.claude.com/docs/en/settings-reference`).
 
 ### 7.6 Medição
 
@@ -531,7 +531,7 @@ Os comandos ficam no verificador do stack (`hooks/lib/verifiers/`), configuráve
 
 - Converte uma vez para Markdown com **MarkItDown** (Microsoft; alternativa: Docling, para PDF com tabelas complexas) em `docs/_ingested/<nome>.md`, com cabeçalho de origem, hash do arquivo e data.
 - Divide por heading em arquivos ≤ 400 linhas e gera `docs/_ingested/INDEX.md` (título → arquivo → resumo de 1 linha).
-- O Graphify passa a indexar esses `.md` (doc nodes); Grep/Read trabalham em texto.
+- Grep/Read/`INDEX.md` trabalham em texto. O Graphify **não** indexa esses `.md`: o `init` usa `graphify . --code-only`, e indexar documento exige modo com LLM/chave (Fase 6, D12).
 - Reconverte só se o hash mudar. O H4 (guard-read) sugere o `.md` ingerido quando a IA tenta ler o binário.
 - **Aceite:** um `.docx` de fixture com 3 seções gera 3 arquivos + INDEX; rodar 2× sem mudança não reescreve nada; H4 sugere o `.md` correto.
 
@@ -650,9 +650,9 @@ Cada fase termina com `deviakit metrics` comparado ao baseline. Componente sem g
 | Q1 | ~~Plugins aceitam `output-styles/`?~~ **Resolvido (Fase 2, D1):** aceitam (doc "Output styles"), mas o `terse` fica em `home/output-styles/terse.md`: o nome de referência de estilo de plugin não é documentado, `force-for-plugin` sobrepõe a escolha do usuário e o instalador/backup já cobrem `home/`. Fonte: `specs/002-fase-2-claude-md-estilo-statusline/research.md` | 2 |
 | Q2 | ~~PreToolUse aceita `additionalContext`?~~ **Resolvido (2026-11-23, `code.claude.com/docs/en/hooks`):** aceita, mas o contexto chega junto do resultado da ferramenta, depois da edição aplicada; só o `deny` entrega o resumo antes. Default do H8 = `denyOnce`; `additionalContext` continua selecionável | 5 |
 | Q3 | ~~Graphify aceita arestas externas?~~ **Resolvido:** injeção numa cópia do graph.json com relations conhecidas; `merge-graphs` não serve (§8.1) | 5 |
-| Q4 | Mecanismo suportado para desligar MCP por projeto | 6 |
+| Q4 | ~~Mecanismo suportado para desligar MCP por projeto~~ **Resolvido (Fase 6, D1):** `deniedMcpServers` no `.claude/settings.json` do projeto (vale para servidor de plugin, `.mcp.json` e conector claude.ai); `disableClaudeAiConnectors` desliga todos os conectores claude.ai. Fonte: `code.claude.com/docs/en/settings-reference` | 6 |
 | Q5 | ~~CLI vs escrita de `enabledPlugins`~~ **Resolvido (2026-11-17, Claude Code 2.1.278):** usar o CLI. Existem `claude plugin marketplace add <path\|owner/repo> --scope user`, `marketplace list --json`, `marketplace update`, `marketplace remove`, `claude plugin install <id> --scope user --json`, `list --json` (campos `id, version, scope, enabled, installPath`), `enable`, `disable`, `uninstall`, `update`, `validate <path>`. O CLI grava `enabledPlugins`/`extraKnownMarketplaces` e `~/.claude/plugins/{installed_plugins,known_marketplaces}.json`; escrever só `settings.json` deixaria esses dois dessincronizados. Não passar `-y` por padrão (aceita comando declarado pelo marketplace sem mostrar) | 1 |
-| Q6 | ~~SDD~~ **Resolvido:** GitHub Spec Kit integrado (S9, §8 passo 4a). **Versão `1.4.3`** (tag `v1.4.3`, D2; `optional: true` até a Fase 6) e nomes verificados: `/speckit-{analyze,checklist,clarify,constitution,converge,implement,plan,specify,tasks}` (`invoke_separator: "-"`) | 2 |
+| Q6 | ~~SDD~~ **Resolvido:** GitHub Spec Kit integrado (S9, §8 passo 4a). **Versão `1.4.3`** (tag `v1.4.3`, D2; `optional: true` até a Fase 6) e nomes verificados: `/speckit-{analyze,checklist,clarify,constitution,converge,implement,plan,specify,tasks}` (`invoke_separator: "-"`). Fase 6: `deviakit init` roda o init do Spec Kit (passo `speckit`) | 2 |
 | Q7 | ~~`remind-serena.sh` ainda é usado?~~ **Resolvido: morto.** Não é referenciado em `settings.json` nem em `~/.claude.json`; o cabeçalho de `guard-shell-grep-serena.js` diz que o substitui. Não migra | 1 |
 | Q8 | Dossiês versionados no git do projeto ou locais? | 4 |
 | Q9 | ~~Público ou privado?~~ **Resolvido: público** → gitleaks + teste de dado pessoal no CI (§10) | 1 |

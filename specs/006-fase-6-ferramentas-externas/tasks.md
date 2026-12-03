@@ -205,7 +205,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `teste detecta violação` (prova que o teste não é vácuo): função de validação exportada e chamada com `{mcpServers:{x:{command:'npx',args:['-y','pacote']}}}` → lista de erros contém `versão fixada`
   - **VALIDATE**: `node --test cli/test/mcp-config.test.mjs cli/test/skills.test.mjs`
 
-- [ ] T013 Microsoft Learn MCP no `deviakit-dotnet`
+- [x] T013 Microsoft Learn MCP no `deviakit-dotnet`
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T012
   - **FILES**: criar `plugins/deviakit-dotnet/.mcp.json` (só se ainda não existir; se a Fase 5 já criou o plugin, acrescentar a entrada sem tocar nas demais); editar `cli/test/mcp-config.test.mjs` (acrescentar caso)
@@ -215,7 +215,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - invariantes gerais continuam verdes (a entrada tem `type`)
   - **VALIDATE**: `node --test cli/test/mcp-config.test.mjs`
 
-- [ ] T014 Plugin `deviakit-db` (opt-in, DBHub read-only)
+- [x] T014 Plugin `deviakit-db` (opt-in, DBHub read-only)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T013
   - **FILES**: criar `plugins/deviakit-db/.claude-plugin/plugin.json`, `plugins/deviakit-db/.mcp.json`, `plugins/deviakit-db/dbhub.toml` (conteúdos **exatos** de `contracts/mcp-servers.md`); editar `.claude-plugin/marketplace.json` (acrescentar a entrada `deviakit-db` ao fim de `plugins`), `cli/test/mcp-config.test.mjs` (acrescentar casos)
@@ -343,7 +343,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `README` contém `docs-ingest` e o link `docs/components/external-tools.md`; higiene do repo verde
   - **VALIDATE**: `node --test cli/test/external-tools-doc.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T023 Alinhar a spec de design (só os trechos desta fase; reler o arquivo antes: as Fases 2–5 e 7 também o editam)
+- [x] T023 Alinhar a spec de design (só os trechos desta fase; reler o arquivo antes: as Fases 2–5 e 7 também o editam)
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T022
   - **FILES**: editar `docs/specs/2026-11-17-deviakit-design.md` (somente os trechos abaixo), criar `cli/test/spec-fase6.test.mjs`
@@ -363,7 +363,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     6. `doctor`: rodar `deviakit doctor` na máquina real e conferir uma linha por ferramenta/MCP da fase, ≤ 40 linhas, sem valores de variável.
   - **ACCEPT**: os 6 itens marcados no arquivo de aceite; qualquer divergência vira teste novo antes de fechar a fase (Verificação do CLAUDE.md).
 
-- [ ] T026 [P] Roteamento: linhas ast-grep e Context7 na skill `code-navigation` e no CLAUDE.md do kit
+- [x] T026 [P] Roteamento: linhas ast-grep e Context7 na skill `code-navigation` e no CLAUDE.md do kit
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T012 (Context7 existe), T021 (receitas ast-grep); Fase 5 T033 (já acrescentou a linha `deviakit flow`)
   - **FILES**: editar `plugins/deviakit-core/skills/code-navigation/SKILL.md` (**só** +2 linhas na tabela de roteamento), `home/CLAUDE.md` (**só** +2 linhas na tabela de roteamento), `cli/test/skills-fase6.test.mjs` (acrescentar casos)

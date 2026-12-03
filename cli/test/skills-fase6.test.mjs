@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { checkSkill, readSkill } from './helpers/skill-check.mjs';
 import { createRunner } from '../src/lib/exec.mjs';
+import { measureClaudeMd, MAX_LINES, MAX_BYTES } from '../src/lib/claude-md-budget.mjs';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -86,4 +87,33 @@ test('code-navigation: sem MCP de ast-grep', () => {
       assert.ok(!`${name} ${(s.args ?? []).join(' ')}`.includes('ast-grep'), `${p}/${name}`);
     }
   }
+});
+
+// --- T026: roteamento ast-grep e Context7 ---
+const NAV_SKILL = join(REPO, 'plugins', 'deviakit-core', 'skills', 'code-navigation', 'SKILL.md');
+const HOME_MD = join(REPO, 'home', 'CLAUDE.md');
+function routingTable(file) {
+  const lines = readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
+  const h = lines.findIndex((l) => /^\|\s*Pergunta\s*\|\s*Ferramenta\s*\|/.test(l));
+  assert.ok(h >= 0, `${file}: tabela de roteamento ausente`);
+  const rows = [];
+  for (const l of lines.slice(h + 2)) { if (!l.trim().startsWith('|')) break; rows.push(l); }
+  return rows;
+}
+
+test('roteamento ast-grep e Context7', () => {
+  for (const f of [NAV_SKILL, HOME_MD]) {
+    const rows = routingTable(f);
+    assert.ok(rows.some((r) => /ast-grep/.test(r)), `${f}: ast-grep fora da tabela`);
+    assert.ok(rows.some((r) => /Context7/.test(r)), `${f}: Context7 fora da tabela`);
+  }
+});
+
+test('tabela com 6 linhas', () => {
+  assert.equal(routingTable(HOME_MD).length, 6);
+});
+
+test('orçamento do home/CLAUDE.md com as linhas novas', () => {
+  const m = measureClaudeMd(readFileSync(HOME_MD, 'utf8'));
+  assert.ok(m.lines <= MAX_LINES && m.bytes <= MAX_BYTES, JSON.stringify(m));
 });
