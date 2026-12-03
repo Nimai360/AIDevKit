@@ -66,6 +66,18 @@ export async function installTool(tool, runner, { confirm, os = process.platform
   const command = installCommand(tool, os);
   if (!command) return { ok: false, reason: 'no install command' };
   if (!(await confirm(tool, command))) return { ok: false, reason: 'declined' };
+  return runToolCommand(command, runner, os);
+}
+
+// Passo depois do install, por SO (ex.: uv no Windows: `uv tool update-shell` põe ~/.local/bin no PATH do usuário).
+export function postInstallCommand(tool, os) {
+  const p = tool.postInstall;
+  if (!p) return undefined;
+  return (isWin(os) ? p.win : p.unix) ?? p.any;
+}
+
+// Executa um comando do manifest: { ok, reason? }; com "|" passa pelo shell do SO.
+export async function runToolCommand(command, runner, os = process.platform) {
   let cmd;
   let args;
   if (command.includes('|')) {

@@ -7,7 +7,7 @@ import { createRunner } from './lib/exec.mjs';
 import { makeSanitizer } from './lib/sanitize.mjs';
 import { loadManifest } from './lib/manifest.mjs';
 import { readJsonPreserving, writeJsonPreserving, InvalidJsonError } from './lib/fsx.mjs';
-import { checkTools, installTool, compareVersions, refreshedPath } from './install/tools.mjs';
+import { checkTools, installTool, compareVersions, refreshedPath, postInstallCommand, runToolCommand } from './install/tools.mjs';
 import { envHint } from './doctor/checks.mjs';
 import { mergeSettings } from './install/settings-merge.mjs';
 import { createBackup } from './install/backup.mjs';
@@ -223,13 +223,21 @@ async function applyTools(ctx) {
     if (flags.skipDeps) { rep.warn('tool', t.name, `${why}; --skip-deps`); continue; }
     const tool = manifest.tools.find((x) => x.name === t.name);
     const r = await installTool(tool, io.runner, { confirm, os: io.os });
-    if (r.ok) {
-      rep.ok('tool-install', t.name);
-      // o runner real lê process.env (= io.env em produção): a próxima ferramenta já acha esta no PATH
-      const key = 'PATH' in io.env || !('Path' in io.env) ? 'PATH' : 'Path';
-      io.env[key] = await refreshedPath(io.runner, { os: io.os, env: io.env, home: flags.home });
-    } else rep.fail('tool-install', t.name, `${why}; ${r.reason}${t.installCmd ? ` (manual: ${t.installCmd})` : ''}`);
+    if (!r.ok) { rep.fail('tool-install', t.name, `${why}; ${r.reason}${t.installCmd ? ` (manual: ${t.installCmd})` : ''}`); continue; }
+    rep.ok('tool-install', t.name);
+    await refreshEnvPath(io, flags.home);
+    const post = postInstallCommand(tool, io.os);
+    if (!post) continue;
+    const p = await runToolCommand(post, io.runner, io.os);
+    if (p.ok) { rep.ok('tool-post-install', t.name, post); await refreshEnvPath(io, flags.home); }
+    else rep.warn('tool-post-install', t.name, `${p.reason} (manual: ${post})`);
   }
+}
+
+// O runner real lê process.env (= io.env em produção): a próxima ferramenta já acha a recém-instalada no PATH.
+async function refreshEnvPath(io, home) {
+  const key = 'PATH' in io.env || !('Path' in io.env) ? 'PATH' : 'Path';
+  io.env[key] = await refreshedPath(io.runner, { os: io.os, env: io.env, home });
 }
 
 function reportEnvVars(ctx) {

@@ -492,3 +492,40 @@ test('install: ferramenta recém-instalada entra no PATH e a seguinte (uv -> ser
   assert.ok(serena, 'serena instalada via uv no mesmo install');
   assert.ok(env.PATH.includes(bin));
 });
+
+// Achado no Windows Sandbox: uv via winget não põe %USERPROFILE%\.local\bin no PATH; serena/graphify instalavam
+// mas o doctor (e qualquer shell novo) não os achava. O postInstall do uv (`uv tool update-shell`) grava no registro.
+test('install (win): roda o postInstall do uv e recarrega o PATH antes do doctor', async () => {
+  const home = mkHome();
+  const bin = path.join(home, '.local', 'bin');
+  const env = { PATH: 'C:/Windows' };
+  const userPath = ['C:/Tools/uv'];
+  let uv = false;
+  let serena = false;
+  let updateShell = 0;
+  const r = runner();
+  const base = r.run.bind(r);
+  const absent = { code: null, stdout: '', stderr: '', notFound: true };
+  const okr = (stdout = '') => ({ code: 0, stdout, stderr: '', notFound: false });
+  const has = (p) => env.PATH.split(';').includes(p);
+  r.run = async (cmd, args = [], opts) => {
+    if (cmd === 'reg') {
+      const val = args[1].startsWith('HKCU') ? userPath.join(';') : 'C:/Windows';
+      return okr(`\r\n${args[1]}\r\n    Path    REG_EXPAND_SZ    ${val}\r\n`);
+    }
+    if (cmd === 'winget' && args.includes('astral-sh.uv')) { uv = true; return okr(); }
+    if (cmd === 'uv') {
+      if (!uv || !has('C:/Tools/uv')) return absent;
+      if (args.join(' ') === 'tool update-shell') { updateShell++; userPath.push(bin); return okr(); }
+      if (args[0] === 'tool') { serena = true; return okr(); }
+      return okr(`uv ${TOOLS.uv}`);
+    }
+    if (cmd === 'serena') return serena && has(bin) ? okr(`serena ${TOOLS.serena}`) : absent;
+    return base(cmd, args, opts);
+  };
+  const c = collect();
+  const code = await install(['--yes', '--home', home], { ...c.io(r, env), os: 'win32' });
+  assert.equal(code, 0, c.all());
+  assert.equal(updateShell, 1);
+  assert.ok(has(bin), env.PATH);
+});
