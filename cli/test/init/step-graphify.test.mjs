@@ -114,3 +114,49 @@ test('graphify real: 2 execuções; treeHash difere no máximo em graphify-out/c
   const diff = [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k));
   assert.ok(diff.every((k) => k.startsWith('graphify-out/cache/')), `diferiu fora do cache: ${diff.join(', ')}`);
 });
+
+// `graphify install --project` edita o CLAUDE.md do projeto: o init guarda o original antes.
+const ORIGINAL = '# Acme\n\nregra do time\n';
+const editsClaude = (root, { code = 0 } = {}) => effectRunner({
+  'graphify install --project': {
+    code,
+    effect: () => {
+      fs.appendFileSync(path.join(root, 'CLAUDE.md'), '\n## graphify\n');
+      if (code === 0) write(path.join(root, '.claude', 'skills', 'graphify', 'SKILL.md'), '# graphify\n');
+    },
+  },
+  'graphify extract . --code-only': { effect: () => write(path.join(root, 'graphify-out', 'graph.json'), '{}') },
+  'graphify hook status': { stdout: 'post-commit: installed\n' },
+});
+const backups = (root) => {
+  const dir = path.join(root, '.deviakit', 'state', 'backups');
+  return fs.existsSync(dir) ? fs.readdirSync(dir).map((f) => path.join(dir, f)) : [];
+};
+
+test('install --project altera CLAUDE.md: original salvo em .deviakit/state/backups e citado no resultado', async () => {
+  const root = makeProject({ git: true, files: { 'CLAUDE.md': ORIGINAL } });
+  const out = await run(ctxOf(root, editsClaude(root)));
+  const files = backups(root);
+  assert.equal(files.length, 1);
+  assert.match(path.basename(files[0]), /^CLAUDE\.md\.\d{8}T\d{6}Z\.bak$/);
+  assert.equal(fs.readFileSync(files[0], 'utf8'), ORIGINAL);
+  assert.match(fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8'), /## graphify/);
+  assert.ok(out.some((o) => o.target === 'CLAUDE.md' && o.detail.includes('.deviakit/state/backups/')), JSON.stringify(out));
+});
+
+test('install --project falha depois de mexer no CLAUDE.md: original restaurado byte a byte', async () => {
+  const root = makeProject({ git: true, files: { 'CLAUDE.md': ORIGINAL } });
+  const out = await run(ctxOf(root, editsClaude(root, { code: 1 })));
+  assert.equal(fs.readFileSync(path.join(root, 'CLAUDE.md'), 'utf8'), ORIGINAL);
+  assert.ok(out.some((o) => o.level === 'fail' && o.target === 'install --project'));
+  assert.ok(out.some((o) => o.target === 'CLAUDE.md' && /restaurado/.test(o.detail)), JSON.stringify(out));
+});
+
+test('install --project sem CLAUDE.md prévio ou sem alterá-lo: nenhum backup', async () => {
+  const root = makeProject({ git: true });
+  await run(ctxOf(root, emu(root)));
+  assert.deepEqual(backups(root), []);
+  const kept = makeProject({ git: true, files: { 'CLAUDE.md': ORIGINAL } });
+  await run(ctxOf(kept, emu(kept)));
+  assert.deepEqual(backups(kept), []);
+});

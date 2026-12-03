@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeAtomic } from '../../lib/fsx.mjs';
 
 export const id = 'graphify';
 export const order = 40;
@@ -9,6 +10,28 @@ const SUGGESTION = 'graphify cluster-only . (gera graphify-out/GRAPH_REPORT.md)'
 const MISSING = Symbol('graphify ausente');
 
 const outcome = (level, target, detail) => ({ level, action: 'graphify', target, detail });
+const BACKUP_DIR = path.join('.deviakit', 'state', 'backups'); // .deviakit/state/ já é git-ignorado pelo passo gitignore
+const stamp = () => new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+const readOrNull = (file) => (fs.existsSync(file) ? fs.readFileSync(file) : null);
+
+// `graphify install --project` reescreve o CLAUDE.md do projeto. Sucesso com alteração → guarda o original;
+// falha com alteração → devolve o original (nunca deixa o arquivo do usuário meio editado).
+async function guardClaudeMd(root, install) {
+  const file = path.join(root, 'CLAUDE.md');
+  const before = readOrNull(file);
+  const r = await install();
+  const after = readOrNull(file);
+  if (before === null || (after !== null && before.equals(after))) return { r, note: null };
+  if (r.code !== 0) {
+    writeAtomic(file, before);
+    return { r, note: outcome('warn', 'CLAUDE.md', 'alterado pelo graphify que falhou; original restaurado') };
+  }
+  const rel = path.join(BACKUP_DIR, `CLAUDE.md.${stamp()}.bak`);
+  fs.mkdirSync(path.join(root, BACKUP_DIR), { recursive: true });
+  writeAtomic(path.join(root, rel), before);
+  return { r, note: outcome('ok', 'CLAUDE.md', `alterado pelo graphify; original em ${rel.replaceAll(path.sep, '/')}`) };
+}
+
 const errText = (r) => (r.stderr || r.stdout || '').trim() || `código ${r.code}`;
 
 export async function run(ctx) {
@@ -26,8 +49,9 @@ export async function run(ctx) {
       return [outcome('warn', 'projeto', 'dry-run')];
     }
     if (!skill) {
-      const r = await call(['install', '--project']);
+      const { r, note } = await guardClaudeMd(ctx.root, () => call(['install', '--project']));
       out.push(r.code === 0 ? outcome('ok', 'install --project') : outcome('fail', 'install --project', errText(r)));
+      if (note) out.push(note);
     }
     if (!graph) {
       const r = await call(['extract', '.', '--code-only'], { timeoutMs: EXTRACT_TIMEOUT_MS });

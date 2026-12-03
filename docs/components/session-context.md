@@ -19,7 +19,7 @@ Faz a IA começar cada sessão sabendo onde o trabalho parou: um resumo curto in
 | 10 | `stacks` | 4 | detecta dotnet/ts (python só informa) |
 | 20 | `plugins` | 4 | habilita `deviakit-<stack>@deviakit` no escopo do projeto |
 | 30 | `serena` | 4 | `.serena/project.yml` e entrada `serena` no `.mcp.json` |
-| 40 | `graphify` | 4 | `install --project`, `extract . --code-only`, hooks de commit |
+| 40 | `graphify` | 4 | `install --project` (CLAUDE.md alterado → original em `.deviakit/state/backups/`; falha → original restaurado), `extract . --code-only`, hooks de commit |
 | 45 | `speckit` | 6 | sem `.specify/`, roda o init do Spec Kit 1.4.3 (`specify` ausente → ⚠ com o comando de instalação); sugere `/speckit-constitution` |
 | 46 | `docs-ingest` | 6 | só oferta: lista `.docx/.pdf` pesados ainda não ingeridos nas sugestões; nunca converte |
 | 47 | `mcp-hygiene` | 6 | grava `deniedMcpServers` (de `mcpHygiene.deny`) no `.claude/settings.json` do projeto, preservando o resto; lista vazia não cria o arquivo |
