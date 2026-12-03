@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync, readFileSync, realpathSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync, readFileSync, realpathSync, lstatSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, delimiter } from 'node:path';
 import { createRunner, resolveWindows } from '../src/lib/exec.mjs';
@@ -100,4 +100,17 @@ test('fakeRunner: callOpts registra as opções', async () => {
   await r.run('x', ['a'], { cwd: '/p' });
   assert.equal(r.callOpts[0].cwd, '/p');
   assert.equal(r.calls[0], 'x a');
+});
+
+// winget, python e afins são "app execution aliases" de 0 byte em WindowsApps: stat dá EACCES, lstat vê reparse point.
+// Sem tratar isso o install acusa `winget` notFound num Windows limpo (achado no Windows Sandbox).
+const ALIAS_DIR = process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'Microsoft', 'WindowsApps') : '';
+const hasWingetAlias = process.platform === 'win32' && ALIAS_DIR && (() => { try { return lstatSync(join(ALIAS_DIR, 'winget.exe')).isSymbolicLink(); } catch { return false; } })();
+
+test('resolveWindows: acha alias de execução do WindowsApps (winget)', { skip: !hasWingetAlias }, async () => {
+  const env = { PATH: ALIAS_DIR, PATHEXT: '.EXE' };
+  assert.equal(resolveWindows('winget', env), join(ALIAS_DIR, 'winget.exe'));
+  const r = await createRunner().run('winget', ['--version'], { env: { ...process.env, PATH: ALIAS_DIR } });
+  assert.equal(r.notFound, false, r.stderr);
+  assert.equal(r.code, 0, r.stderr);
 });

@@ -1,13 +1,15 @@
 import { spawn } from 'node:child_process';
-import { statSync } from 'node:fs';
+import { statSync, lstatSync } from 'node:fs';
 import { delimiter, extname, join, isAbsolute } from 'node:path';
 
 const IS_WIN = process.platform === 'win32';
 const DIRECT = new Set(['.exe', '.com']);
 const VIA_CMD = new Set(['.cmd', '.bat']);
 
+// Alias de execução do WindowsApps (winget, python...): reparse point em que stat dá EACCES; lstat o vê como link.
 function isFile(p) {
-  try { return statSync(p).isFile(); } catch { return false; }
+  try { return statSync(p).isFile(); } catch { /* cai no lstat */ }
+  try { return lstatSync(p).isSymbolicLink(); } catch { return false; }
 }
 
 // Windows: resolve via PATH + PATHEXT, só extensões executáveis (.exe/.com/.cmd/.bat). Retorna caminho ou null.
