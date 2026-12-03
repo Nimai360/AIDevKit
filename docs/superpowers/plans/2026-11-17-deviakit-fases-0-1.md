@@ -411,9 +411,22 @@ test('saída nunca contém valor de env var', ...);                         // d
 
 ### Task 19: Aceite da Fase 1 em usuário Windows limpo (manual)
 
-- [ ] **Step 1:** Criar usuário local Windows novo (ou VM) com Node 22, git, PowerShell 7.
-- [ ] **Step 2:** `git clone <repo>`, `pwsh ./install.ps1 -Yes`, `claude login`, `node cli/bin/deviakit.mjs doctor` → só ✓/⚠ (D12).
-- [ ] **Step 3:** Rodar `install` de novo → `settings.json` com mesmo hash.
+- [x] **Step 1:** Criar usuário local Windows novo (ou VM) com Node 22, git, PowerShell 7.
+  - 2026-12-03: Windows Sandbox limpo (Node 22.23.5, Git 2.56.1, pwsh 7.6.10, winget 1.29.380, Claude Code 2.1.335) e container Linux `node:22-trixie` (git 2.47.3, sem Python do sistema).
+- [x] **Step 2:** `git clone <repo>`, `pwsh ./install.ps1 -Yes`, `claude login`, `node cli/bin/deviakit.mjs doctor` → só ✓/⚠ (D12).
+  - 2026-12-03 (`0f74ea9`): install exit 0 e doctor exit 0 nos dois, só ⚠ (opcionais ausentes, env, `project:init`). Sem `claude login`: os plugins e o marketplace funcionam sem login.
+  - Achados que viraram teste e fix, com o commit:
+    - `install.sh` sem bit executável (`1ccdc92`);
+    - `claude-plugins-official` não vem embutido no Claude Code 2.1.335 (`8e97fb2`);
+    - rtk no Unix exigia cargo (`8e97fb2`);
+    - winget, alias do WindowsApps, dava notFound no runner (`cfc7cf6`);
+    - winget sem as flags de acordo (`0890ced`);
+    - PATH não recarregado depois de instalar ferramenta (`0890ced`);
+    - serena não compila no CPython 3.15 (`8c21a56`);
+    - `uv tool update-shell` no Windows (`0f74ea9`).
+  - Aberto: `prereqs.git >=2.40` barra Debian 12 (2.39.5) e Ubuntu 22.04 (2.34).
+- [x] **Step 3:** Rodar `install` de novo → `settings.json` com mesmo hash.
+  - 2026-12-03: mesmo hash nos dois ambientes; o 2º install também sai com exit 0.
 - [ ] **Step 4:** Abrir sessão Claude: um `Grep` por símbolo em `.cs` é negado pelo H2 do plugin; `rtk` reescreve um `git status`.
 - [ ] **Step 5:** Na máquina de origem: `install`, conferir que hooks curl/`_launch` seguem no settings, que os 5 legados saíram, `doctor` sem duplicatas; `uninstall` → hash de `settings.json`, `CLAUDE.md`, `~/.claude.json#mcpServers` igual ao de antes.
 - [ ] **Step 6:** `deviakit metrics` comparado ao baseline (regra de §11); registrar em `docs/components/metrics.md`. Qualquer achado manual vira teste antes de fechar a fase.
