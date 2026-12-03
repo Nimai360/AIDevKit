@@ -465,3 +465,30 @@ test('deviakit-core não instalado -> aviso explícito de guards/skills inativos
   assert.equal(ok.code, 0, ok.c.all());
   assert.doesNotMatch(ok.c.all(), CORE_WARN);
 });
+
+// Achado no Windows Sandbox: uv recém-instalado não estava no PATH do processo, então `uv tool install serena` dava notFound.
+test('install: ferramenta recém-instalada entra no PATH e a seguinte (uv -> serena) instala no mesmo run', async () => {
+  const home = mkHome();
+  const env = { PATH: '/usr/bin' };
+  const bin = `${home}/.local/bin`;
+  let serena = false;
+  const r = runner();
+  const base = r.run.bind(r);
+  const absent = { code: null, notFound: true };
+  r.run = async (cmd, args = [], opts) => {
+    const onPath = env.PATH.endsWith(bin) || env.PATH.includes(`${bin}:`);
+    if (cmd === 'sh' && args.join(' ').includes('astral.sh/uv')) return { code: 0, stdout: '', stderr: '', notFound: false };
+    if (cmd === 'uv') {
+      if (!onPath) return { stdout: '', stderr: '', ...absent };
+      if (args[0] === 'tool') serena = true;
+      return { code: 0, stdout: `uv ${TOOLS.uv}`, stderr: '', notFound: false };
+    }
+    if (cmd === 'serena') return serena ? { code: 0, stdout: `serena ${TOOLS.serena}`, stderr: '', notFound: false } : { stdout: '', stderr: '', ...absent };
+    return base(cmd, args, opts);
+  };
+  const c = collect();
+  const code = await install(['--yes', '--home', home], { ...c.io(r, env), os: 'linux' });
+  assert.equal(code, 0, c.all());
+  assert.ok(serena, 'serena instalada via uv no mesmo install');
+  assert.ok(env.PATH.includes(bin));
+});

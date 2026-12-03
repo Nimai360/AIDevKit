@@ -123,3 +123,15 @@ test('rtk no Unix instala pela release fixada, sem cargo', () => {
   assert.ok(t.install.unix.includes(`RTK_VERSION=v${t.pin}`), t.install.unix);
   assert.ok(t.install.unix.includes(`rtk-ai/rtk/v${t.pin}/install.sh`), t.install.unix);
 });
+
+// winget sem as flags de acordo sai com 0x8A150042 num Windows que nunca rodou winget (achado no Windows Sandbox).
+test('comandos winget aceitam acordos e são não interativos', () => {
+  const cmds = loadManifest(kitRoot).tools.map((t) => t.install?.win).filter((c) => c?.startsWith('winget '));
+  assert.ok(cmds.length >= 2);
+  for (const c of cmds) {
+    assert.match(c, /--accept-source-agreements/, c);
+    assert.match(c, /--accept-package-agreements/, c);
+    assert.match(c, /--disable-interactivity/, c);
+    assert.match(c, / -e /, c);
+  }
+});

@@ -77,8 +77,38 @@ export async function installTool(tool, runner, { confirm, os = process.platform
   if (r.notFound) return { ok: false, reason: 'notFound' };
   if (r.timedOut) return { ok: false, reason: 'timeout' };
   if (r.code !== 0) {
-    const first = (r.stderr || '').trim().split(/\r?\n/)[0];
+    // winget escreve o erro no stdout
+    const first = ((r.stderr || '').trim() || (r.stdout || '').trim()).split(/\r?\n/)[0];
     return { ok: false, reason: `exit ${r.code}: ${first.trim()}` };
   }
   return { ok: true };
+}
+
+const REG_PATH_KEYS = ['HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment', 'HKCU\\Environment'];
+
+function expandWinVars(s, env) {
+  const lower = Object.fromEntries(Object.entries(env).map(([k, v]) => [k.toLowerCase(), v]));
+  return s.replace(/%([^%]+)%/g, (m, name) => lower[name.toLowerCase()] ?? m);
+}
+
+// PATH atual + o que o instalador da ferramenta acabou de acrescentar: no Windows, o Path de máquina e
+// usuário do registro (winget grava lá); no Unix, ~/.local/bin e ~/.cargo/bin (uv, rtk). Mantém a ordem atual.
+export async function refreshedPath(runner, { os = process.platform, env = process.env, home }) {
+  const win = isWin(os);
+  const sep = win ? ';' : ':';
+  const current = (env.PATH ?? env.Path ?? '').split(sep).filter(Boolean);
+  const extra = [];
+  if (win) {
+    for (const key of REG_PATH_KEYS) {
+      const r = await runner.run('reg', ['query', key, '/v', 'Path']);
+      const m = r.code === 0 && /^\s*Path\s+REG_(?:EXPAND_)?SZ\s+(.*)$/mi.exec(r.stdout);
+      if (m) extra.push(...expandWinVars(m[1].trim(), env).split(';').filter(Boolean));
+    }
+  } else if (home) {
+    extra.push(`${home}/.local/bin`, `${home}/.cargo/bin`);
+  }
+  const norm = (p) => (win ? p.toLowerCase().replace(/[\\/]+$/, '') : p);
+  const seen = new Set(current.map(norm));
+  for (const p of extra) if (!seen.has(norm(p))) { seen.add(norm(p)); current.push(p); }
+  return current.join(sep);
 }

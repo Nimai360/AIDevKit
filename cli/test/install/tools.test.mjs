@@ -123,3 +123,29 @@ test('runner real: inexistente => notFound', async () => {
   assert.equal(r.notFound, true);
   assert.equal(r.code, null);
 });
+
+// Achados do Windows Sandbox: winget grava o PATH novo só no registro e uv/rtk caem em ~/.local/bin;
+// sem recarregar, a ferramenta seguinte (uv tool install serena) dá notFound no mesmo install.
+test('refreshedPath (win): junta Path de máquina e usuário do registro, expande %VAR%, sem duplicar', async () => {
+  const { refreshedPath } = await import('../../src/install/tools.mjs');
+  const reg = (key, value) => ok(['', key, `    Path    REG_EXPAND_SZ    ${value}`, ''].join('\r\n'));
+  const r = fakeRunner({
+    [String.raw`reg query HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment /v Path`]:
+      reg(String.raw`HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`, 'C:\\Windows;C:\\Program Files\\nodejs\\'),
+    [String.raw`reg query HKCU\Environment /v Path`]: reg(String.raw`HKEY_CURRENT_USER\Environment`, String.raw`%USERPROFILE%\.local\bin;C:\windows`),
+  });
+  const env = { Path: String.raw`C:\Windows;C:\old`, USERPROFILE: String.raw`C:\Users\Acme` };
+  const p = await refreshedPath(r, { os: 'win32', env, home: env.USERPROFILE });
+  assert.equal(p, String.raw`C:\Windows;C:\old;C:\Program Files\nodejs\;C:\Users\Acme\.local\bin`);
+});
+
+test('refreshedPath (unix): acrescenta ~/.local/bin e ~/.cargo/bin que faltam', async () => {
+  const { refreshedPath } = await import('../../src/install/tools.mjs');
+  const p = await refreshedPath(fakeRunner({}), { os: 'linux', env: { PATH: '/usr/bin:/opt/acme/.local/bin' }, home: '/opt/acme' });
+  assert.equal(p, '/usr/bin:/opt/acme/.local/bin:/opt/acme/.cargo/bin');
+});
+
+test('installTool: sem stderr, motivo da falha vem do stdout (winget escreve lá)', async () => {
+  const r = await installTool(tool(), fakeRunner({ winget: { code: 5, stdout: '\nSource agreements not accepted\n' } }), { confirm: () => true, os: 'win' });
+  assert.equal(r.reason, 'exit 5: Source agreements not accepted');
+});
