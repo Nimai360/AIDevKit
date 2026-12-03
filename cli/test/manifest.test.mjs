@@ -108,3 +108,18 @@ test('manifest dotnet-coverage: último, fixado e opcional', () => {
   assert.equal(t.check, 'dotnet-coverage --version');
   assert.equal(t.install.any, 'dotnet tool install -g dotnet-coverage --version 18.12.0');
 });
+
+// Claude Code >= 2.1.335 só traz `anthropic-plugin-directory` embutido: `claude-plugins-official`
+// precisa de `marketplace add`, senão o install de superpowers dá "not found" num HOME novo.
+test('claude-plugins-official é registrado pelo GitHub, não tratado como embutido', () => {
+  const m = loadManifest(kitRoot).marketplaces.find((x) => x.name === 'claude-plugins-official');
+  assert.equal(m.source, 'github:anthropics/claude-plugins-official');
+});
+
+// Linux/macOS limpo não tem cargo: o install do rtk usa o binário da release, fixado na versão do pin.
+test('rtk no Unix instala pela release fixada, sem cargo', () => {
+  const t = loadManifest(kitRoot).tools.find((x) => x.name === 'rtk');
+  assert.doesNotMatch(t.install.unix, /cargo/);
+  assert.ok(t.install.unix.includes(`RTK_VERSION=v${t.pin}`), t.install.unix);
+  assert.ok(t.install.unix.includes(`rtk-ai/rtk/v${t.pin}/install.sh`), t.install.unix);
+});

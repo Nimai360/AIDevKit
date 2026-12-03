@@ -161,7 +161,7 @@ deviakit init [--stack auto|dotnet|ts|...]   # dentro de um projeto (§8)
     "dotnet": { "version": ">=8", "requiredBy": ["deviakit-dotnet"] }
   },
   "tools": [
-    { "name": "rtk",      "check": "rtk --version", "install": { "win": "winget install rtk-ai.rtk", "unix": "cargo install --git ..." }, "pin": "x.y.z" },
+    { "name": "rtk",      "check": "rtk --version", "install": { "win": "winget install rtk-ai.rtk", "unix": "curl -fsSL .../rtk/vX.Y.Z/install.sh | RTK_VERSION=vX.Y.Z sh" }, "pin": "x.y.z" },
     { "name": "uv",       "check": "uv --version",  "install": { "win": "winget install astral-sh.uv", "unix": "curl -LsSf https://astral.sh/uv/install.sh | sh" } },
     { "name": "serena",   "check": "serena --help",  "install": { "any": "uv tool install serena-agent@x.y.z" } },
     { "name": "graphify", "check": "graphify --help","install": { "any": "uv tool install graphifyy@x.y.z" } },
@@ -172,7 +172,7 @@ deviakit init [--stack auto|dotnet|ts|...]   # dentro de um projeto (§8)
     { "name": "markitdown", "check": "markitdown --version", "pin": "0.1.9", "optional": true, "install": { "any": "uv tool install \"markitdown[docx,pdf,pptx,xlsx]==0.1.9\"" } }
   ],
   "marketplaces": [
-    { "name": "claude-plugins-official", "source": "builtin" },
+    { "name": "claude-plugins-official", "source": "github:anthropics/claude-plugins-official" },
     { "name": "openai-codex", "source": "github:openai/codex-plugin-cc" },
     { "name": "deviakit", "source": "local:${KIT_ROOT}" }
   ],
