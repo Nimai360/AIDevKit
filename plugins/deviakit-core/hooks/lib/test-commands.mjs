@@ -1,11 +1,11 @@
 // Monta o `Command` (contrato da Fase 3) dos testes selecionados. Puro: não spawna, não escreve.
 // Reaproveita os helpers públicos da Fase 3: `testArgv` (dotnet) e `localBin` (node), sem `npx` nem shell.
 import path from 'node:path';
+import { DEFAULTS } from './config.mjs';
 import { testArgv } from './verifiers/dotnet.mjs';
 import { localBin } from './verifiers/node.mjs';
 
 export const MAX_FILTER_CHARS = 6000;
-const DEFAULT_MAX_CLASSES = 50;
 const FQN_CHARS = /^[A-Za-z0-9_.+`]+$/;
 // Rótulo do testmap → id do verificador (Command.stack).
 const STACK_IDS = { dotnet: 'dotnet', ts: 'node', node: 'node' };
@@ -15,7 +15,7 @@ const TS_RUNNERS = ['vitest', 'jest'];
 // (o chamador usa `testArgv` sem filtro): sem classes, classes demais, filtro longo ou nome fora do
 // conjunto seguro. Rodar tudo é sempre o lado seguro; truncar o comando perderia testes.
 export function buildDotnetTestArgv({ testProject, classes, config, artifactsDir }) {
-  const max = config?.testmap?.dotnet?.maxFilterClasses ?? DEFAULT_MAX_CLASSES;
+  const max = config?.testmap?.dotnet?.maxFilterClasses ?? DEFAULTS.testmap.dotnet.maxFilterClasses;
   const names = [...new Set(classes ?? [])].sort();
   if (names.length === 0 || names.length > max) return null;
   if (!names.every((n) => typeof n === 'string' && FQN_CHARS.test(n))) return null;
@@ -25,7 +25,7 @@ export function buildDotnetTestArgv({ testProject, classes, config, artifactsDir
 }
 
 // Runner a usar quando `testmap.ts.runner` é `auto`: vitest local, senão jest local, senão null.
-export function pickTsRunner(projectDir, runner = 'auto') {
+export function pickTsRunner(projectDir, runner = DEFAULTS.testmap.ts.runner) {
   if (TS_RUNNERS.includes(runner)) return runner;
   return TS_RUNNERS.find((r) => localBin(projectDir, r) !== null) ?? null;
 }

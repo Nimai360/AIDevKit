@@ -24,6 +24,13 @@ export const DEFAULTS = {
   index: { adapterTimeoutSec: 300 },
   docsIngest: { outDir: 'docs/_ingested', maxLines: 400, extensions: ['.docx', '.pdf', '.pptx', '.xlsx'] },
   mcpHygiene: { deny: [] },
+  testmap: {
+    enabled: true,
+    staleAfterDays: 14,
+    heuristicFallback: true,
+    dotnet: { coverageTool: 'dotnet-coverage', maxFilterClasses: 50, coverageTimeoutSec: 900 },
+    ts: { runner: 'auto', coverageTimeoutSec: 900 },
+  },
 };
 
 const kind = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);

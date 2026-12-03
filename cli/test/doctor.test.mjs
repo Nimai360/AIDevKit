@@ -13,7 +13,7 @@ import { loadManifest } from '../src/lib/manifest.mjs';
 const KIT = fileURLToPath(new URL('../../', import.meta.url));
 const CORE_DIR = path.join(KIT, 'plugins', 'deviakit-core');
 const SECRET = 'sk-acme-secret-value-123';
-const TOOLS = toolPins({ include: ['codex', 'specify', 'markitdown', 'ast-grep'] });
+const TOOLS = toolPins({ include: ['codex', 'specify', 'markitdown', 'ast-grep', 'dotnet-coverage'] });
 const manifest = loadManifest(KIT);
 // Offline: só executa de verdade servidor `node`; npx/http (context7 etc.) respondem ok sem rede.
 const handshake = (command, args, env, opts) => (command === 'node' ? mcpHandshake(command, args, env, opts) : Promise.resolve({ ok: true }));

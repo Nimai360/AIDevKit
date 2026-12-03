@@ -3,6 +3,7 @@
 // `dotnet-coverage collect -f cobertura` (D2) sobre `dotnet test --no-build --filter`.
 import path from 'node:path';
 import { stripComments } from '../../../../plugins/deviakit-core/hooks/lib/test-heuristic.mjs';
+import { DEFAULTS } from '../../../../plugins/deviakit-core/hooks/lib/config.mjs';
 import { parseCobertura } from '../cobertura.mjs';
 import {
   firstLine, isUnder, readText, safeRun, timeoutMs, toRel, walkFiles,
@@ -126,8 +127,8 @@ const fileSafe = (name) => name.replace(/[^A-Za-z0-9_.-]/g, '_');
 
 export async function collect({ project, tests, root, config, run, tmp }) {
   const settings = config?.testmap?.dotnet ?? {};
-  const tool = TOOL_NAME.test(settings.coverageTool ?? '') ? settings.coverageTool : COVERAGE_TOOL;
-  const limit = timeoutMs(settings.coverageTimeoutSec);
+  const tool = TOOL_NAME.test(settings.coverageTool ?? '') ? settings.coverageTool : DEFAULTS.testmap.dotnet.coverageTool;
+  const limit = timeoutMs(settings.coverageTimeoutSec, DEFAULTS.testmap.dotnet.coverageTimeoutSec);
   const cwd = path.join(root, project.root);
   const testProject = path.join(root, project.manifest);
   const artifacts = path.join(tmp, 'dotnet-artifacts');

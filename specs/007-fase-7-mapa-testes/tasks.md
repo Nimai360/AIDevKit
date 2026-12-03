@@ -12,7 +12,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 1: Fundações
 
-- [ ] T001 [P] Config `testmap` (defaults + schema + manifest)
+- [x] T001 [P] Config `testmap` (defaults + schema + manifest)
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/config.mjs` (só acrescentar a chave `testmap` em `DEFAULTS`, conforme data-model.md), `cli/schema/config.schema.json` (só acrescentar a propriedade `testmap`), `cli/test/manifest.test.mjs` (acrescentar caso), `cli/test/doctor.test.mjs` (só acrescentar `'dotnet-coverage': '18.12.0'` à constante `TOOLS`), `deviakit.manifest.json` (só acrescentar **ao fim** de `tools` `{ "name": "dotnet-coverage", "check": "dotnet-coverage --version", "pin": "18.12.0", "optional": true, "install": { "any": "dotnet tool install -g dotnet-coverage --version 18.12.0" } }` em `tools`; se `manifest.test.mjs` exigir campos, seguir o esquema existente), `plugins/deviakit-core/hooks/lib/config.test.mjs` (acrescentar casos)
   - **DO_NOT_CHANGE**: chaves/valores existentes de `DEFAULTS`; assinatura `loadConfig({cwd,home})`; ordem das ferramentas existentes no manifest; `verifyGate` (Fase 3 é dona)
   - **ACCEPT** (testes a criar em `config.test.mjs`):
