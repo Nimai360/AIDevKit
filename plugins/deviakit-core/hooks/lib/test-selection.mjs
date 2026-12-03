@@ -3,6 +3,7 @@
 // do `deviakit tests-for` e do impact brief.
 import fs from 'node:fs';
 import path from 'node:path';
+import { DEFAULTS } from './config.mjs';
 import { ageDays, indexTestmap, validateTestmap } from './testmap.mjs';
 import { declaredSymbols, referencingTests, stripComments } from './test-heuristic.mjs';
 import { buildDotnetTestArgv, buildTsTestArgv, pickTsRunner, toCommand } from './test-commands.mjs';
@@ -11,7 +12,6 @@ import {
   VERIFIERS, artifactsDirFor, fallbackTestCommands, resolveGroups,
 } from './verifiers/index.mjs';
 
-const DEFAULT_STALE_DAYS = 14;
 const FILTER_PREFIX = 'FullyQualifiedName~';
 const SKIPPED_DIRS = new Set(['node_modules', '.git', 'bin', 'obj', 'dist', 'coverage']);
 const CODE_EXT = new Set(['.cs', '.razor', '.cshtml', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts']);
@@ -90,7 +90,7 @@ function projectCommand(project, tests, { whole, root, config, artifactsDir }) {
     const reason = filtered ? plural(tests.length, 'classe', 'classes') : 'projeto inteiro';
     return { command: toCommand({ stack: 'dotnet', cwd, argv, reason, estimatedMs }), widened: !filtered };
   }
-  const runner = pickTsRunner(cwd, config?.testmap?.ts?.runner ?? 'auto');
+  const runner = pickTsRunner(cwd, config?.testmap?.ts?.runner ?? DEFAULTS.testmap.ts.runner);
   // O runner roda com cwd = raiz do projeto e compara o filtro ao caminho relativo a ela.
   const files = whole ? [] : tests.map((t) => path.posix.relative(project.root, t.filter));
   const argv = runner ? buildTsTestArgv({ runner, projectDir: cwd, files }) : null;
@@ -128,7 +128,7 @@ export function selectTests({
   };
 
   const age = ageDays(testmap, now);
-  const limit = settings.staleAfterDays ?? DEFAULT_STALE_DAYS;
+  const limit = settings.staleAfterDays ?? DEFAULTS.testmap.staleAfterDays;
   if (!Number.isFinite(age)) warnings.push('testmap com data de geração ilegível; rode deviakit index --tests');
   else if (age > limit) warnings.push(`testmap com ${age} dias (limite ${limit}); rode deviakit index --tests`);
 

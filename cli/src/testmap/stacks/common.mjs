@@ -16,7 +16,6 @@ import path from 'node:path';
 import { createRunner } from '../../lib/exec.mjs';
 
 export const SKIPPED_DIRS = new Set(['node_modules', '.git', 'bin', 'obj', 'dist', 'coverage', '.deviakit']);
-const DEFAULT_TIMEOUT_SEC = 900;
 
 export const toRel = (root, file) => path.relative(root, file).replace(/\\/g, '/');
 
@@ -43,7 +42,8 @@ export const readText = (file) => {
   try { return fs.readFileSync(file, 'utf8').replace(/^﻿/, ''); } catch { return null; }
 };
 
-export const timeoutMs = (sec) => (Number.isFinite(sec) && sec > 0 ? sec : DEFAULT_TIMEOUT_SEC) * 1000;
+// `fallbackSec` = default da config (`DEFAULTS.testmap.<stack>.coverageTimeoutSec`), passado pelo módulo de stack.
+export const timeoutMs = (sec, fallbackSec) => (Number.isFinite(sec) && sec > 0 ? sec : fallbackSec) * 1000;
 
 // Executa via `run` sem lançar: ferramenta ausente vira {missing: true}.
 export async function safeRun(run, argv, options) {

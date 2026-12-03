@@ -11,6 +11,7 @@ import { discoverAdapters, detectAdapters, runAdapter, fingerprint } from './ind
 import { readCache, writeCache, writeAtomic } from './index/cache.mjs';
 import { mergeBoundaries, joinRoutes } from './index/merge.mjs';
 import { buildMergedGraph } from './index/graph-merge.mjs';
+import { runTestmapIndex } from './testmap/cli.mjs';
 
 export const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sha1 = (s) => crypto.createHash('sha1').update(s).digest('hex');
@@ -134,12 +135,16 @@ export function parseArgs(args, { bool = [], value = [] } = {}) {
 
 export async function main(args, deps = {}) {
   let flags;
-  try { ({ flags } = parseArgs(args, { bool: ['json', 'force'], value: ['root'] })); } catch (e) {
-    console.error(`uso: deviakit index [--root <dir>] [--json] [--force] (${e.message})`);
+  try { ({ flags } = parseArgs(args, { bool: ['json', 'force', 'tests'], value: ['root'] })); } catch (e) {
+    console.error(`uso: deviakit index [--root <dir>] [--json] [--force] [--tests] (${e.message})`);
     return 2;
   }
-  const { write = (s) => process.stdout.write(s), ...rest } = deps;
-  const r = await runIndex({ root: path.resolve(flags.root ?? process.cwd()), force: !!flags.force, ...rest });
+  const { write = (s) => process.stdout.write(s), testmapRun, now, ...rest } = deps;
+  const root = path.resolve(flags.root ?? process.cwd());
+  if (flags.tests) {
+    return runTestmapIndex({ root, args: { force: !!flags.force, json: !!flags.json }, io: { write, run: testmapRun, home: rest.home, now } });
+  }
+  const r = await runIndex({ root, force: !!flags.force, ...rest });
   write(flags.json ? JSON.stringify(r, null, 2) + '\n' : formatIndex(r).join('\n') + '\n');
   return 0;
 }

@@ -97,3 +97,14 @@ test('manifest: serena fixado', () => {
   assert.equal(t.install.any, 'uv tool install serena-agent==2.1.0');
   assert.ok(!t.install.any.includes('--prerelease'));
 });
+
+test('manifest dotnet-coverage: último, fixado e opcional', () => {
+  const m = loadManifest(kitRoot);
+  const names = m.tools.map((t) => t.name);
+  assert.deepEqual(names, ['rtk', 'uv', 'serena', 'graphify', 'codex', 'ccusage', 'specify', 'markitdown', 'ast-grep', 'dotnet-coverage']);
+  const t = m.tools.at(-1);
+  assert.equal(t.pin, '18.12.0');
+  assert.equal(t.optional, true);
+  assert.equal(t.check, 'dotnet-coverage --version');
+  assert.equal(t.install.any, 'dotnet tool install -g dotnet-coverage --version 18.12.0');
+});

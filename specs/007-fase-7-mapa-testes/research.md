@@ -108,6 +108,11 @@ selectTests({ root, changedFiles, config, testmap, artifactsDir? }) -> Selection
 - Override `verifyGate.commands[stack].tests` (array ou `null`) vence a seleção por testmap.
 - argv: .NET = `testArgv` (Fase 3, `dotnet.mjs`) + `--filter`; TS = `process.execPath` + `localBin` (Fase 3, `node.mjs`), sem `npx`/shell.
 - Escopo do "projeto inteiro" (regras 3 e 4 de D6) vem dos `projects[]` do testmap, não de varredura de disco.
+- Desvio de FILES (2026-12-02): `testCommandsFor` saiu de `verify-gate.mjs` para `hooks/lib/gate-tests.mjs` (corpo idêntico; `verify-gate.mjs` só importa).
+  Motivo: o H10 roda `runHook` no topo do módulo, então não dá para importá-lo em teste; os aceites "seleção lança" e "override vence"
+  de T013 agora chamam a função de produção em processo (`gate-tests.test.mjs`). O 3º parâmetro (`{select, load}`) existe só para teste.
+- `tests-for <símbolo>` (T012): resolve o símbolo para o(s) arquivo(s) declarante(s) e usa a seleção do arquivo inteiro, sem estreitar por
+  `covers[].methods`. Estreitar divergiria dos comandos de `selectTests` (os do H10) e só reduziria recall; fica como sobre-seleção aceita (D4).
 
 ### D10 — Defasagem de `index --tests` vs `index`
 `index` (Fase 5) cria `boundaries.json`; `--tests` é flag aditiva, independe de adapters (não precisa

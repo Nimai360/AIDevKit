@@ -105,6 +105,29 @@
       "properties": {
         "deny": { "type": "array", "items": { "type": "string" } }
       }
+    },
+    "testmap": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "staleAfterDays": { "type": "integer", "minimum": 1, "default": 14 },
+        "heuristicFallback": { "type": "boolean", "default": true },
+        "dotnet": {
+          "type": "object",
+          "properties": {
+            "coverageTool": { "type": "string", "default": "dotnet-coverage" },
+            "maxFilterClasses": { "type": "integer", "minimum": 1, "default": 50 },
+            "coverageTimeoutSec": { "type": "integer", "minimum": 1, "default": 900 }
+          }
+        },
+        "ts": {
+          "type": "object",
+          "properties": {
+            "runner": { "type": "string", "enum": ["auto", "vitest", "jest"], "default": "auto" },
+            "coverageTimeoutSec": { "type": "integer", "minimum": 1, "default": 900 }
+          }
+        }
+      }
     }
   }
 }

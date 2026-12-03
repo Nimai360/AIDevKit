@@ -25,7 +25,9 @@
     { "name": "markitdown", "check": "markitdown --version", "pin": "0.1.9", "optional": true,
       "install": { "any": "uv tool install \"markitdown[docx,pdf,pptx,xlsx]==0.1.9\"" } },
     { "name": "ast-grep", "check": "ast-grep --version", "pin": "0.51.3", "optional": true,
-      "install": { "any": "npm i -g @ast-grep/cli@0.51.3" } }
+      "install": { "any": "npm i -g @ast-grep/cli@0.51.3" } },
+    { "name": "dotnet-coverage", "check": "dotnet-coverage --version", "pin": "18.12.0", "optional": true,
+      "install": { "any": "dotnet tool install -g dotnet-coverage --version 18.12.0" } }
   ],
   "marketplaces": [
     { "name": "claude-plugins-official", "source": "builtin" },

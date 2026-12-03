@@ -205,3 +205,33 @@ test('schema fase 6', () => {
   assert.equal(schema.properties.docsIngest.properties.maxLines.minimum, 20);
   assert.equal(schema.properties.mcpHygiene.properties.deny.items.type, 'string');
 });
+
+test('testmap defaults', () => {
+  assert.deepEqual(loadConfig({ cwd: tmp(), home: tmp() }).config.testmap, {
+    enabled: true, staleAfterDays: 14, heuristicFallback: true,
+    dotnet: { coverageTool: 'dotnet-coverage', maxFilterClasses: 50, coverageTimeoutSec: 900 },
+    ts: { runner: 'auto', coverageTimeoutSec: 900 },
+  });
+});
+
+test('testmap override parcial', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { testmap: { dotnet: { maxFilterClasses: 10 } } });
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.equal(config.testmap.dotnet.maxFilterClasses, 10);
+  assert.equal(config.testmap.staleAfterDays, 14);
+  assert.deepEqual(errors, []);
+});
+
+test('testmap tipo errado', () => {
+  const cwd = tmp();
+  write(path.join(cwd, '.deviakit', 'config.json'), { testmap: { enabled: 'sim' } });
+  const { config, errors } = loadConfig({ cwd, home: tmp() });
+  assert.equal(config.testmap.enabled, true);
+  assert.ok(errors.some((e) => e.includes('testmap.enabled')));
+});
+
+test('schema testmap', () => {
+  const schema = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../../../../cli/schema/config.schema.json', import.meta.url)), 'utf8'));
+  assert.equal(schema.properties.testmap.properties.dotnet.properties.maxFilterClasses.minimum, 1);
+});

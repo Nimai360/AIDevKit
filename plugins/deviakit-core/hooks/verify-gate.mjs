@@ -7,36 +7,14 @@ import path from 'node:path';
 import { runHook } from './lib/runtime.mjs';
 import { readChanged, readVerifyState, writeVerifyState } from './lib/session-state.mjs';
 import {
-  VERIFIERS, resolveGroups, typecheckCommands, fallbackTestCommands, normalizeCommand, artifactsDirFor,
+  VERIFIERS, resolveGroups, typecheckCommands, normalizeCommand, artifactsDirFor,
 } from './lib/verifiers/index.mjs';
 import { runCommand, summarize } from './lib/verifiers/run.mjs';
 import { findProjectRoot, refreshGraphIfDirty } from './lib/graph-refresh.mjs';
-import { loadTestmap } from './lib/testmap.mjs';
-import { selectTests } from './lib/test-selection.mjs';
+import { testCommandsFor } from './lib/gate-tests.mjs';
 
 const MAX_BUDGET_SEC = 570;
 const MAX_REASON_LINES = 30;
-
-// Ponto de troca da Fase 7 (contracts/verifier.md §Alinhamento): chamado com UM grupo por vez.
-// Testes afetados via testmap; sem testmap, desligado ou qualquer erro → fallback da Fase 3 (fail-open).
-// Avisos vão para `ctx.notes` e entram na linha do hooks.log.
-function testCommandsFor(groups, ctx) {
-  if (ctx.config?.testmap?.enabled === false) return fallbackTestCommands(groups, ctx);
-  try {
-    const { testmap, warnings } = loadTestmap({ root: ctx.root });
-    ctx.notes?.push(...warnings);
-    if (!testmap) return fallbackTestCommands(groups, ctx);
-    const changedFiles = groups.flatMap((g) => g.files);
-    const selection = selectTests({
-      root: ctx.root, changedFiles, config: ctx.config, artifactsDir: ctx.artifactsDir, testmap,
-    });
-    ctx.notes?.push(...selection.warnings);
-    return selection.commands;
-  } catch (e) {
-    ctx.notes?.push(`testmap: seleção falhou (${e?.message ?? e}); usando o fallback`);
-    return fallbackTestCommands(groups, ctx);
-  }
-}
 
 function budgetMs(vg) {
   const env = Number(process.env.DEVIAKIT_VERIFY_TIMEOUT_MS);

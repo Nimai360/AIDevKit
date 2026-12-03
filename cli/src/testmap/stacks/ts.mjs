@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { localBin } from '../../../../plugins/deviakit-core/hooks/lib/verifiers/node.mjs';
+import { DEFAULTS } from '../../../../plugins/deviakit-core/hooks/lib/config.mjs';
 import { parseIstanbul } from '../istanbul.mjs';
 import {
   firstLine, readText, safeRun, timeoutMs, toRel, walkFiles,
@@ -102,7 +103,7 @@ export async function collect({ project, tests, root, config, run, tmp }) {
     for (const t of tests) out.set(t.id, failed(warning));
     return out;
   }
-  const limit = timeoutMs(config?.testmap?.ts?.coverageTimeoutSec);
+  const limit = timeoutMs(config?.testmap?.ts?.coverageTimeoutSec, DEFAULTS.testmap.ts.coverageTimeoutSec);
   for (const [n, test] of tests.entries()) {
     const outDir = path.join(tmp, 'ts', String(n));
     const argv = collectArgv({ runner, bin, test, root, projectDir, outDir });

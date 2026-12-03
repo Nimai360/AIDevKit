@@ -26,6 +26,9 @@ node cli/bin/deviakit.mjs sync        # reaplica o manifest
 node cli/bin/deviakit.mjs metrics     # uso a partir de transcripts locais; nada sai da máquina
 deviakit init [--dry-run]             # prepara o projeto atual (Serena, graphify, .deviakit/, .gitignore); idempotente
 deviakit dossier [nome] [--list]      # cria/ativa o dossiê da feature (estado vivo reinjetado a cada sessão)
+deviakit index | route | impl | flow | impact   # fronteiras (HTTP, filas, DI) e impacto; veja docs/components/boundaries.md
+deviakit index --tests                # gera .deviakit/testmap.json (teste → código coberto); incremental
+deviakit tests-for <arquivo|símbolo>  # testes afetados pelo alvo e o comando para rodá-los (--json); veja docs/components/testmap.md
 ```
 
 `init` e `dossier` rodam dentro do projeto; o comando curto `deviakit` vem do shim do plugin (veja `docs/components/session-context.md`), ou use `node <clone>/cli/bin/deviakit.mjs init`.

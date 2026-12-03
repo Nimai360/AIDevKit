@@ -27,12 +27,6 @@ function indexed() {
   return root;
 }
 
-test('tests-for reservado', () => {
-  const r = cli(['tests-for', 'x'], tmp());
-  assert.equal(r.status, 2);
-  assert.match(r.stderr, /Fase 7/);
-});
-
 test('comando desconhecido continua exit 2', () => {
   const r = cli(['nada'], tmp());
   assert.equal(r.status, 2);

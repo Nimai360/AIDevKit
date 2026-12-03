@@ -12,7 +12,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 1: Fundações
 
-- [ ] T001 [P] Config `testmap` (defaults + schema + manifest)
+- [x] T001 [P] Config `testmap` (defaults + schema + manifest)
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/config.mjs` (só acrescentar a chave `testmap` em `DEFAULTS`, conforme data-model.md), `cli/schema/config.schema.json` (só acrescentar a propriedade `testmap`), `cli/test/manifest.test.mjs` (acrescentar caso), `cli/test/doctor.test.mjs` (só acrescentar `'dotnet-coverage': '18.12.0'` à constante `TOOLS`), `deviakit.manifest.json` (só acrescentar **ao fim** de `tools` `{ "name": "dotnet-coverage", "check": "dotnet-coverage --version", "pin": "18.12.0", "optional": true, "install": { "any": "dotnet tool install -g dotnet-coverage --version 18.12.0" } }` em `tools`; se `manifest.test.mjs` exigir campos, seguir o esquema existente), `plugins/deviakit-core/hooks/lib/config.test.mjs` (acrescentar casos)
   - **DO_NOT_CHANGE**: chaves/valores existentes de `DEFAULTS`; assinatura `loadConfig({cwd,home})`; ordem das ferramentas existentes no manifest; `verifyGate` (Fase 3 é dona)
   - **ACCEPT** (testes a criar em `config.test.mjs`):
@@ -162,7 +162,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 4: Superfícies
 
-- [ ] T012 CLI `tests-for` e `index --tests`
+- [x] T012 CLI `tests-for` e `index --tests`
   - **FILES**: criar `cli/src/tests-for.mjs`, `cli/src/testmap/cli.mjs`, `cli/test/testmap/tests-for.test.mjs`; editar `cli/bin/deviakit.mjs` (só acrescentar `'tests-for'` em `COMMANDS` **e remover `'tests-for'` de `RESERVED`** — criado pela Fase 5 T023), `cli/test/query/acceptance.test.mjs` (**só** remover o caso `tests-for reservado`, que deixa de valer), `cli/src/index.mjs` (**arquivo da Fase 5**, já existente: só adicionar o tratamento da flag `--tests` chamando `runTestmapIndex`, sem quebrar `main(args)`/`runIndex`)
   - **Exporta**: `main(args)` de `tests-for` (`<arquivo|símbolo> [--json] [--root <dir>]`); `runTestmapIndex({root, args, io})` de `cli.mjs`. `tests-for` resolve símbolo → arquivo(s) por `declaredSymbols` (T004) sobre os arquivos de código do testmap; chama `selectTests` (T006) com `changedFiles:[alvo]` — **mesma função do H10**; saída humana ≤ 25 linhas pt-BR (cabeçalho, linhas `<id>  <origem>`, comando); `--json` = `Selection`.
   - **DO_NOT_CHANGE**: formato `Selection`; as demais entradas de `COMMANDS`/`RESERVED`; códigos de saída existentes (`main` retorna número, como os demais comandos)
@@ -214,7 +214,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - O resultado numérico (razões) é impresso em `t.diagnostic()` para o relatório da fase
   - **VALIDATE**: `node --test cli/test/testmap/benchmark.test.mjs`
 
-- [ ] T016 Doctor, docs e README
+- [x] T016 Doctor, docs e README
   - **FILES**: criar `cli/src/doctor/testmap-check.mjs`; editar `cli/src/doctor/checks.mjs` (**compartilhado**: só **1 linha** `checks.push(...(await testmapChecks(ctx)))` logo depois da linha `projectChecks` da Fase 4), `cli/test/doctor.test.mjs` (casos novos), criar `docs/components/testmap.md`, editar `README.md` (uma linha na lista de comandos: `tests-for`, `index --tests`)
   - **Check `project:testmap`** (id na família `project:*` da Fase 4, mas em arquivo próprio para não alterar o "exatamente 1 check" de `projectChecks` quando falta `.deviakit`; `warn`, nunca `fail`): sem `.deviakit/testmap.json` num projeto com stack detectada (`*.csproj`/`*.sln` ou `package.json`+`tsconfig.json`, `maxDepth 3`) → `warn` com dica `deviakit index --tests`; idade > `staleAfterDays` → `warn` com dias; versão ≠ 1/inválido → `warn`; tudo ok → `ok`. **`dotnet-coverage` ausente não é avaliado aqui**: já é o check genérico `tool:dotnet-coverage` (ferramenta opcional do manifest, T001) com o comando de instalação pinado. Saída ≤ 40 linhas total do doctor preservada **com** os checks `project:*` (Fase 4) e os de ferramentas/MCP (Fase 6) presentes.
   - **DO_NOT_CHANGE**: formato do resultado dos checks existentes e ids existentes (`project:*`, `tool:*`, `mcp:*`, …); limite de 40 linhas; `--json`; `projectChecks` da Fase 4
@@ -237,7 +237,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
   - **ACCEPT**: `com testmap: linha testes` (fixture dotnet + testmap, alvo `Calc.cs` → `testes: CalcTests, PipelineTests`); `sem testmap → sem linha`; `testmap corrompido → sem linha e sem lançar`; `testmap.enabled=false → sem linha`; `≤ 12 linhas` preservado com 10 testes afetados (trunca em 3 + `(+7)`)
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/impact-brief.test.mjs plugins/deviakit-core/hooks/lib/test-selection.test.mjs`
 
-- [ ] T019 Alinhar a spec de design com as decisões da fase
+- [x] T019 Alinhar a spec de design com as decisões da fase
   - **Depende de**: T016
   - **FILES**: editar `docs/specs/2026-11-17-deviakit-design.md` (**só** os trechos desta fase: §8.2 cobertura por **classe** (.NET) e **arquivo** (TS) — D1 —, heurístico por regex em Node — D4 —, módulos de stack em `cli/src/testmap/` — D8 —, `dotnet-coverage` 18.12.0 no manifest, `testmap.*` em §9, `tests-for` e `index --tests`); criar `cli/test/spec-fase7.test.mjs`. Reler o arquivo antes: as outras fases também o editam.
   - **DO_NOT_CHANGE**: qualquer outra seção
