@@ -36,6 +36,9 @@ export function serializeJson(data, { bom = false, eol = '\n', indent = '  ', fi
   return (bom ? '\uFEFF' : '') + text;
 }
 
+// Objeto JSON de verdade ({}), não array, null nem escalar: só nele dá para mesclar chaves sem perder conteúdo.
+export const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
 export function writeJsonPreserving(file, data, fmt = {}) {
   writeAtomic(file, Buffer.from(serializeJson(data, fmt), 'utf8'));
 }

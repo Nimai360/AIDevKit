@@ -2,10 +2,10 @@
 // Nunca remove nem reordena o que já existe; formato (BOM/EOL/indentação) é preservado.
 import fs from 'node:fs';
 import path from 'node:path';
-import { readJsonPreserving, writeJsonPreserving } from '../lib/fsx.mjs';
+import { isPlainObject, readJsonPreserving, writeJsonPreserving } from '../lib/fsx.mjs';
 
 const DEFAULT_FORMAT = { data: {}, bom: false, eol: '\n', indent: '  ', finalNewline: true };
-const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isObject = isPlainObject;
 
 // mutate(data) -> true (alterou) | false (nada a fazer) | string (motivo de falha, sem alterar)
 function update(root, mutate, dryRun) {

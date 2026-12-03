@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { readJsonPreserving, writeJsonPreserving } from '../../lib/fsx.mjs';
+import { isPlainObject, readJsonPreserving, writeJsonPreserving } from '../../lib/fsx.mjs';
 
 export const id = 'plugins';
 export const order = 20;
@@ -26,7 +26,11 @@ export async function run(ctx) {
       out.push({ level: 'fail', action: 'plugin', target: key, detail: e.message });
       continue;
     }
-    if (fmt.data?.enabledPlugins?.[key] === true) {
+    if (!isPlainObject(fmt.data) || (fmt.data.enabledPlugins !== undefined && !isPlainObject(fmt.data.enabledPlugins))) {
+      out.push({ level: 'fail', action: 'plugin', target: key, detail: '.claude/settings.json não é um objeto com "enabledPlugins" objeto; arquivo mantido (corrija à mão)' });
+      continue;
+    }
+    if (fmt.data.enabledPlugins?.[key] === true) {
       out.push({ level: 'ok', action: 'plugin', target: key, detail: 'inalterado' });
       continue;
     }

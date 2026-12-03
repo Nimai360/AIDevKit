@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { readJsonPreserving, writeJsonPreserving } from '../../lib/fsx.mjs';
+import { isPlainObject, readJsonPreserving, writeJsonPreserving } from '../../lib/fsx.mjs';
 
 export const id = 'serena';
 export const order = 30;
@@ -33,7 +33,10 @@ export async function run(ctx) {
   } catch (e) {
     return { level: 'fail', action: 'serena', target: '.mcp.json', detail: e.message };
   }
-  const needsEntry = !fmt.data?.mcpServers?.serena;
+  if (!isPlainObject(fmt.data) || (fmt.data.mcpServers !== undefined && !isPlainObject(fmt.data.mcpServers))) {
+    return { level: 'fail', action: 'serena', target: '.mcp.json', detail: 'conteúdo não é um objeto com "mcpServers" objeto; arquivo mantido (corrija à mão)' };
+  }
+  const needsEntry = !fmt.data.mcpServers?.serena;
   const needsProject = !fs.existsSync(yml);
   if (ctx.flags.dryRun) {
     return warn(needsEntry || needsProject ? '.mcp.json e .serena/project.yml' : 'projeto', 'dry-run');

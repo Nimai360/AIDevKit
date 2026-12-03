@@ -132,3 +132,14 @@ test('serena real: 2 execuções com treeHash igual e sem fail', { skip: hasSere
   assert.ok(second.every((o) => o.level !== 'fail'), JSON.stringify(second));
   assert.equal(treeHash(root), h);
 });
+
+// Achado da revisão do Codex: .mcp.json válido mas não-objeto virava objeto com chaves numéricas e perdia o conteúdo.
+for (const [nome, raw] of [['array', '[1, 2]\n'], ['escalar', '"x"\n'], ['mcpServers array', '{ "mcpServers": [1] }\n']]) {
+  test(`.mcp.json ${nome}: falha sem reescrever o arquivo`, async () => {
+    const root = makeProject({ files: { '.mcp.json': raw } });
+    const r = await run(ctxOf(root));
+    const list = [r].flat();
+    assert.ok(list.some((x) => x.level === 'fail' && x.target === '.mcp.json'), JSON.stringify(r));
+    assert.equal(fs.readFileSync(mcp(root), 'utf8'), raw);
+  });
+}

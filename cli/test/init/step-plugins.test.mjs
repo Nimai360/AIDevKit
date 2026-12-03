@@ -90,3 +90,14 @@ test('settings.json inválido: fail e bytes inalterados', async () => {
   assert.equal(out[0].level, 'fail');
   assert.equal(fs.readFileSync(settings(root), 'utf8'), '{nope');
 });
+
+// Achado da revisão do Codex: settings.json não-objeto seria convertido e perderia o conteúdo (caminho claude ausente).
+for (const [nome, raw] of [['array', '[1, 2]\n'], ['enabledPlugins array', '{ "enabledPlugins": ["x"] }\n']]) {
+  test(`settings.json ${nome}: falha sem reescrever o arquivo`, async () => {
+    const root = makeProject();
+    write(settings(root), raw);
+    const out = await run(ctxOf(root, { runner: effectRunner({ claude: { notFound: true } }) }));
+    assert.deepEqual(out.map((o) => o.level), ['fail', 'fail']);
+    assert.equal(fs.readFileSync(settings(root), 'utf8'), raw);
+  });
+}
