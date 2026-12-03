@@ -125,7 +125,8 @@ test('doctor depois do init: todos os project:* ok', async () => {
   await doctorMain(['--json', '--home', HOME], { out: (l) => out.push(l), err() {}, runner: effectRunner({}), env: {}, os: 'linux', cwd: root });
   const project = JSON.parse(out.join('\n')).checks.filter((c) => c.id.startsWith('project:'));
   assert.ok(project.length >= 3);
-  for (const c of project) assert.equal(c.status, 'ok', JSON.stringify(c));
+  // project:testmap é warn por desenho (Fase 7 T016): o init não gera o mapa; ele vem de `deviakit index --tests`.
+  for (const c of project) assert.equal(c.status, c.id === 'project:testmap' ? 'warn' : 'ok', JSON.stringify(c));
 });
 
 const has = (cmd) => !spawnSync(cmd, ['--version'], { shell: process.platform === 'win32' }).error;
