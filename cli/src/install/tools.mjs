@@ -77,9 +77,10 @@ export async function installTool(tool, runner, { confirm, os = process.platform
   if (r.notFound) return { ok: false, reason: 'notFound' };
   if (r.timedOut) return { ok: false, reason: 'timeout' };
   if (r.code !== 0) {
-    // winget escreve o erro no stdout
-    const first = ((r.stderr || '').trim() || (r.stdout || '').trim()).split(/\r?\n/)[0];
-    return { ok: false, reason: `exit ${r.code}: ${first.trim()}` };
+    // winget escreve o erro no stdout; uv põe progresso antes do erro
+    const lines = ((r.stderr || '').trim() || (r.stdout || '').trim()).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const line = lines.find((l) => /^(×|error\b)/i.test(l)) ?? lines[0] ?? '';
+    return { ok: false, reason: `exit ${r.code}: ${line}` };
   }
   return { ok: true };
 }

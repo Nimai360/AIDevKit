@@ -13,7 +13,7 @@
     { "name": "uv", "check": "uv --version", "pin": "0.11.21",
       "install": { "win": "winget install -e --id astral-sh.uv --accept-source-agreements --accept-package-agreements --disable-interactivity", "unix": "curl -LsSf https://astral.sh/uv/install.sh | sh" } },
     { "name": "serena", "check": "serena --version", "pin": "2.1.0",
-      "install": { "any": "uv tool install serena-agent==2.1.0" } },
+      "install": { "any": "uv tool install --python 3.13 serena-agent==2.1.0" } },
     { "name": "graphify", "check": "graphify --version", "pin": "0.9.65",
       "install": { "any": "uv tool install graphifyy==0.9.65" } },
     { "name": "codex", "check": "codex --version", "pin": "0.149.1", "optional": true,

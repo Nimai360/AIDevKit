@@ -149,3 +149,9 @@ test('installTool: sem stderr, motivo da falha vem do stdout (winget escreve lá
   const r = await installTool(tool(), fakeRunner({ winget: { code: 5, stdout: '\nSource agreements not accepted\n' } }), { confirm: () => true, os: 'win' });
   assert.equal(r.reason, 'exit 5: Source agreements not accepted');
 });
+
+test('installTool: motivo prefere a linha de erro ao progresso do uv', async () => {
+  const stderr = 'Downloading cpython-3.15.2 (23.7MiB)\nResolved 30 packages\n  × Failed to build `tiktoken==0.12.0`\nhint: Build failures usually indicate a problem\n';
+  const r = await installTool(tool({ install: { any: 'uv tool install x' } }), fakeRunner({ uv: { code: 1, stderr } }), { confirm: () => true, os: 'win' });
+  assert.equal(r.reason, 'exit 1: × Failed to build `tiktoken==0.12.0`');
+});

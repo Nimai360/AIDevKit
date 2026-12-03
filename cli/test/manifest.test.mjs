@@ -94,7 +94,7 @@ test('manifest: graphify fixado', () => {
 test('manifest: serena fixado', () => {
   const t = loadManifest(kitRoot).tools.find((x) => x.name === 'serena');
   assert.equal(t.pin, '2.1.0');
-  assert.equal(t.install.any, 'uv tool install serena-agent==2.1.0');
+  assert.equal(t.install.any, 'uv tool install --python 3.13 serena-agent==2.1.0');
   assert.ok(!t.install.any.includes('--prerelease'));
 });
 
@@ -134,4 +134,11 @@ test('comandos winget aceitam acordos e são não interativos', () => {
     assert.match(c, /--disable-interactivity/, c);
     assert.match(c, / -e /, c);
   }
+});
+
+// Sem Python no sistema o uv baixa o CPython mais novo (3.15), onde o tiktoken da serena não tem wheel e o build falha
+// (achado no Windows Sandbox; no container, --python 3.15 falha e 3.13 instala).
+test('serena instala com Python fixado (3.13)', () => {
+  const t = loadManifest(kitRoot).tools.find((x) => x.name === 'serena');
+  assert.match(t.install.any, /^uv tool install --python 3\.13 serena-agent==/);
 });
