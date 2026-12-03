@@ -119,7 +119,7 @@ test('doctor main em projeto completo: project:* ok, ≤ 40 linhas no texto', as
     claude: (args) => {
       const k = args.join(' ');
       if (k === '--version') return { stdout: '2.1.300 (Claude Code)' };
-      if (k === 'plugin marketplace list --json') return { stdout: JSON.stringify(['openai-codex', 'deviakit'].map((name) => ({ name }))) };
+      if (k === 'plugin marketplace list --json') return { stdout: JSON.stringify(['claude-plugins-official', 'openai-codex', 'deviakit'].map((name) => ({ name }))) };
       if (k === 'plugin list --json') return { stdout: JSON.stringify(plugins) };
       return {};
     },

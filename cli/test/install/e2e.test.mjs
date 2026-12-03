@@ -46,7 +46,7 @@ function runner({ claude = true } = {}) {
       const k = args.join(' ');
       if (k === '--version') return { stdout: '2.1.300 (Claude Code)' };
       if (k === 'plugin marketplace list --json') return { stdout: JSON.stringify(markets.map((name) => ({ name }))) };
-      if (args[1] === 'marketplace' && args[2] === 'add') markets.push(args[3].includes('codex') ? 'openai-codex' : 'deviakit');
+      if (args[1] === 'marketplace' && args[2] === 'add') markets.push(args[3].includes('codex') ? 'openai-codex' : args[3].includes('claude-plugins-official') ? 'claude-plugins-official' : 'deviakit');
       if (k === 'plugin list --json') return { stdout: JSON.stringify([...installed].map((id) => ({ id, enabled: true, installPath: path.join(KIT, 'plugins', 'deviakit-core') }))) };
       if (args[0] === 'plugin' && args[1] === 'install') installed.add(args[2]);
       return {};

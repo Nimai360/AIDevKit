@@ -29,7 +29,7 @@ function machine(mod = {}) {
   const base = manifest.plugins.filter((p) => p.default && !p.enableWhen)
     .map((p) => (p.id.startsWith('deviakit-core') ? core(mod.installPath) : { id: p.id, enabled: true }));
   const plugins = mod.edit ? mod.edit(base) : base;
-  const markets = mod.markets ?? ['openai-codex', 'deviakit'];
+  const markets = mod.markets ?? ['claude-plugins-official', 'openai-codex', 'deviakit'];
   const table = {
     ...Object.fromEntries(Object.entries(tools).filter(([, v]) => v).map(([k, v]) => [k, { stdout: `${k} ${v}` }])),
     claude: (args) => {
@@ -70,7 +70,7 @@ const legacySettings = (h) => write(path.join(h, '.claude', 'settings.json'), JS
 const cases = [
   ['tool ausente', { runner: () => machine({ tools: { rtk: null } }) }, 'tool:rtk', 'fail', 'winget|cargo|rtk'],
   ['claude antigo', { runner: () => machine({ claude: { stdout: '2.0.1 (Claude Code)' } }) }, 'claude', 'fail', 'update'],
-  ['marketplace faltando', { runner: () => machine({ markets: ['deviakit'] }) }, 'marketplace:openai-codex', 'fail', 'deviakit install'],
+  ['marketplace faltando', { runner: () => machine({ markets: ['claude-plugins-official', 'deviakit'] }) }, 'marketplace:openai-codex', 'fail', 'deviakit install'],
   ['plugin ausente', { runner: () => machine({ edit: (l) => l.filter((p) => !p.id.startsWith('superpowers')) }) }, 'plugin:superpowers@claude-plugins-official', 'fail', 'deviakit install'],
   ['plugin desabilitado', { runner: () => machine({ edit: (l) => l.map((p) => (p.id === 'codex@openai-codex' ? { ...p, enabled: false } : p)) }) }, 'plugin:codex@openai-codex', 'fail', 'plugin enable'],
   ['retire habilitado', { runner: () => machine({ edit: (l) => [...l, { id: 'prompt-caching@ercan-ermis', enabled: true }] }) }, 'retire:prompt-caching@ercan-ermis', 'fail', 'plugin disable'],
