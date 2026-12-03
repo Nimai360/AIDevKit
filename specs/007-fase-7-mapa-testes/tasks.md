@@ -214,7 +214,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
     - O resultado numérico (razões) é impresso em `t.diagnostic()` para o relatório da fase
   - **VALIDATE**: `node --test cli/test/testmap/benchmark.test.mjs`
 
-- [ ] T016 Doctor, docs e README
+- [x] T016 Doctor, docs e README
   - **FILES**: criar `cli/src/doctor/testmap-check.mjs`; editar `cli/src/doctor/checks.mjs` (**compartilhado**: só **1 linha** `checks.push(...(await testmapChecks(ctx)))` logo depois da linha `projectChecks` da Fase 4), `cli/test/doctor.test.mjs` (casos novos), criar `docs/components/testmap.md`, editar `README.md` (uma linha na lista de comandos: `tests-for`, `index --tests`)
   - **Check `project:testmap`** (id na família `project:*` da Fase 4, mas em arquivo próprio para não alterar o "exatamente 1 check" de `projectChecks` quando falta `.deviakit`; `warn`, nunca `fail`): sem `.deviakit/testmap.json` num projeto com stack detectada (`*.csproj`/`*.sln` ou `package.json`+`tsconfig.json`, `maxDepth 3`) → `warn` com dica `deviakit index --tests`; idade > `staleAfterDays` → `warn` com dias; versão ≠ 1/inválido → `warn`; tudo ok → `ok`. **`dotnet-coverage` ausente não é avaliado aqui**: já é o check genérico `tool:dotnet-coverage` (ferramenta opcional do manifest, T001) com o comando de instalação pinado. Saída ≤ 40 linhas total do doctor preservada **com** os checks `project:*` (Fase 4) e os de ferramentas/MCP (Fase 6) presentes.
   - **DO_NOT_CHANGE**: formato do resultado dos checks existentes e ids existentes (`project:*`, `tool:*`, `mcp:*`, …); limite de 40 linhas; `--json`; `projectChecks` da Fase 4

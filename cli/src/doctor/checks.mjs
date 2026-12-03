@@ -7,6 +7,7 @@ import { mcpHandshake, mcpHttpHandshake } from '../lib/mcp-handshake.mjs';
 import { MAX_LINES, MAX_BYTES, checkBudget, measureWithImports } from '../lib/claude-md-budget.mjs';
 import { loadConfig } from '../../../plugins/deviakit-core/hooks/lib/config.mjs';
 import { projectChecks } from './project-checks.mjs';
+import { testmapChecks } from './testmap-check.mjs';
 
 const CORE = 'deviakit-core@deviakit';
 const BRIDGE = 'llm-bridge';
@@ -287,5 +288,6 @@ export async function runChecks(ctx) {
   checks.push(claudeMdCheck(ctx));
   checks.push(configCheck(ctx));
   checks.push(...(await projectChecks(ctx)));
+  checks.push(...(await testmapChecks(ctx)));
   return checks;
 }

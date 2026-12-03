@@ -353,3 +353,86 @@ test('mcp:core: servidor recebe o ambiente do doctor (ctx.env), como no Claude C
   const r = await doctor({ runner: machine({ installPath: plugin }), env: { GEMINI_API_KEY: SECRET, ACME_FROM_CTX: '1' }, args: ['--json'] });
   assert.equal(JSON.parse(r.text).checks.find((x) => x.id === 'mcp:core').status, 'ok');
 });
+
+// --- Fase 7 T016: check project:testmap ---
+import { testmapChecks } from '../src/doctor/testmap-check.mjs';
+
+const DAY = 86400000;
+function stackProject({ testmap, csproj = true } = {}) {
+  const root = tmp('dk tm ');
+  write(path.join(root, '.deviakit', 'config.json'), '{}');
+  if (csproj) write(path.join(root, 'src', 'Acme.Calc', 'Acme.Calc.csproj'), '<Project />');
+  if (testmap !== undefined) write(path.join(root, '.deviakit', 'testmap.json'), typeof testmap === 'string' ? testmap : JSON.stringify(testmap));
+  return root;
+}
+const tmDoc = (ageDays = 1, extra = {}) => ({
+  version: 1, generatedAt: new Date(Date.now() - ageDays * DAY).toISOString(), commit: null, tools: {}, projects: [], tests: [], sources: {}, ...extra,
+});
+const tmCheck = async (root) => (await testmapChecks({ cwd: root, home: tmp('dk tmh ') })).find((c) => c.id === 'project:testmap');
+
+test('doctor testmap ausente', async () => {
+  const c = await tmCheck(stackProject());
+  assert.equal(c.status, 'warn');
+  assert.match(c.fix, /deviakit index --tests/);
+});
+
+test('doctor testmap velho', async () => {
+  const c = await tmCheck(stackProject({ testmap: tmDoc(30) }));
+  assert.equal(c.status, 'warn');
+  assert.match(c.message, /30/);
+});
+
+test('doctor testmap inválido ou versão errada', async () => {
+  for (const testmap of ['{', tmDoc(1, { version: 2 })]) {
+    const c = await tmCheck(stackProject({ testmap }));
+    assert.equal(c.status, 'warn');
+    assert.match(c.fix, /deviakit index --tests/);
+  }
+});
+
+test('doctor testmap ok', async () => {
+  assert.equal((await tmCheck(stackProject({ testmap: tmDoc(1) }))).status, 'ok');
+});
+
+test('doctor sem stack: item omitido', async () => {
+  assert.deepEqual(await testmapChecks({ cwd: stackProject({ csproj: false }), home: tmp('dk tmh ') }), []);
+  assert.deepEqual(await testmapChecks({ cwd: tmp('dk vazio '), home: tmp('dk tmh ') }), []);
+});
+
+test('doctor stack TS (package.json + tsconfig.json) detectada', async () => {
+  const root = stackProject({ csproj: false });
+  write(path.join(root, 'web', 'package.json'), '{}');
+  write(path.join(root, 'web', 'tsconfig.json'), '{}');
+  assert.equal((await tmCheck(root)).status, 'warn');
+});
+
+test('doctor dotnet-coverage: só o check de ferramenta avisa', async () => {
+  const root = stackProject();
+  const home = tmp('dk doctor ');
+  const out = [];
+  await main(['--json', '--home', home], { out: (l) => out.push(l), err() {}, runner: machine({ tools: { 'dotnet-coverage': null } }), env: { GEMINI_API_KEY: SECRET }, os: 'linux', cwd: root, handshake });
+  const checks = JSON.parse(out.join('\n')).checks;
+  const tool = checks.find((c) => c.id === 'tool:dotnet-coverage');
+  assert.equal(tool.status, 'warn');
+  assert.match(tool.fix, /dotnet tool install -g dotnet-coverage --version 18\.12\.0/);
+  const tm = checks.filter((c) => c.id === 'project:testmap');
+  assert.equal(tm.length, 1);
+  assert.doesNotMatch(`${tm[0].message} ${tm[0].fix ?? ''}`, /dotnet-coverage/);
+});
+
+test('doctor ≤ 40 linhas com project:* e testmap presentes', async () => {
+  const root = stackProject({ testmap: tmDoc(30) });
+  write(path.join(root, '.deviakit', 'active-dossier'), 'nada');
+  const home = tmp('dk doctor ');
+  const out = [];
+  await main(['--home', home], { out: (l) => out.push(l), err() {}, runner: machine({ tools: { 'dotnet-coverage': null } }), env: { GEMINI_API_KEY: SECRET }, os: 'linux', cwd: root, handshake });
+  const text = out.join('\n');
+  assert.ok(out.length <= 40, `${out.length} linhas`);
+  assert.match(text, /project:testmap/);
+  assert.match(text, /project:serena/);
+});
+
+test('docs/components/testmap.md documenta comandos, pin e decisões', () => {
+  const doc = fs.readFileSync(path.join(KIT, 'docs', 'components', 'testmap.md'), 'utf8');
+  for (const s of ['deviakit index --tests', 'deviakit tests-for', '18.12.0', 'D1', 'D4', 'D8']) assert.ok(doc.includes(s), s);
+});
