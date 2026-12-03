@@ -5,7 +5,7 @@ Kit tudo-em-um para Claude Code: plugins, hooks, skills, MCPs e CLI (`deviakit`)
 ## Instalação
 
 ```bash
-git clone https://github.com/<owner>/DevIAKit && cd DevIAKit
+git clone https://github.com/Nimai360/DevIAKit && cd DevIAKit
 pwsh ./install.ps1        # Windows  (Linux/macOS: ./install.sh)
 claude login
 ```
