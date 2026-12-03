@@ -295,7 +295,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     shell com `CLAUDE_CONFIG_DIR` apontando para pasta tmp vigiada e conferir que ela fica vazia)
   - **VALIDATE**: `npm test`; `git status --short`
 
-- [ ] T024 MANUAL (usuário) — aceite real (SC-006, quickstart "Manual")
+- [x] T024 MANUAL (usuário) — aceite real (SC-006, quickstart "Manual")
   - **FILES**: nenhum
   - **ACCEPT**: `install --config-dir ~/.claude-personal --config-dir ~/.claude-alt` e `doctor` com as duas: verde; compartilhados gravados uma vez;
     `CLAUDE.md` diferente do kit = conflito avisado e mantido; após montar os links do adendo, sem `shared-drift`/`plugin-drift`; `mcp sync` de um
@@ -313,7 +313,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     `claude auth status`: cada pasta logada na sua conta (orgId e configDirectory distintos; os dois com assinatura pro).
     hooks.log: a alt grava em `<alt>/deviakit/logs/hooks.log` (sessão desta conta); a personal ainda não teve sessão depois do install.
     hooks.log da personal gravado depois de uma sessão na conta (`<personal>/deviakit/logs/hooks.log`).
-    Falta conferir: statusline nas duas.
+    Statusline aparece nas duas contas (relato do usuário). T024 aceita em 2026-12-03.
 
 ## Dependências
 
