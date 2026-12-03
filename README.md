@@ -81,8 +81,11 @@ Atenção: se você colocar a chave inline em `mcpServers.<nome>.env` de `~/.cla
 ## Desenvolvimento
 
 ```bash
+npm ci --prefix adapters/ts   # deps do adapter TS (uma vez)
 npm test
 ```
+
+Sem CI remoto: rode `npm test` antes de push. Para segredo em commit, `gitleaks git` local é recomendado.
 
 CI (GitHub Actions): `node --test` em Windows e Ubuntu, Node 20 e 22, mais `install --dry-run` e gitleaks. O teste `cli/test/repo-hygiene.test.mjs` impede caminhos de usuário e e-mails no repositório; fixtures usam `Acme`.
 
