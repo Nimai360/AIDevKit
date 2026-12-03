@@ -312,7 +312,8 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     context7 oficial desabilitado (settings.json é compartilhado, então desabilitou nas duas). Doctor multi: 0 ✗, bloco `contas:` sem warn.
     `claude auth status`: cada pasta logada na sua conta (orgId e configDirectory distintos; os dois com assinatura pro).
     hooks.log: a alt grava em `<alt>/deviakit/logs/hooks.log` (sessão desta conta); a personal ainda não teve sessão depois do install.
-    Falta conferir: hooks.log da personal, statusline nas duas.
+    hooks.log da personal gravado depois de uma sessão na conta (`<personal>/deviakit/logs/hooks.log`).
+    Falta conferir: statusline nas duas.
 
 ## Dependências
 
