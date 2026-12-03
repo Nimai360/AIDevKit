@@ -16,7 +16,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
 
 ## Phase 1: Fundação (lib comum + runtime)
 
-- [ ] T001 Testes de `warn`, `lastHumanPrompt` e do ramo `warn` do `runHook` em `plugins/deviakit-core/hooks/lib/guard-common.test.mjs`
+- [x] T001 Testes de `warn`, `lastHumanPrompt` e do ramo `warn` do `runHook` em `plugins/deviakit-core/hooks/lib/guard-common.test.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/guard-common.test.mjs`, `plugins/deviakit-core/hooks/lib/test-transcript.mjs`
     (exporta `writeTranscript(dir, prompt)`, port do `guard-test-helpers.js` de origem: `prompt` string | array (último vale) |
     `{ human, injected }`; injetado grava 3 linhas: `tool_result`, `isMeta:true`, `origin.kind:'task-notification'`; nome
@@ -36,7 +36,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/guard-common.test.mjs plugins/deviakit-core/hooks/lib/runtime.test.mjs`
     (falha esperada antes de T002: `warn`/`lastHumanPrompt` não exportados; ramo `warn` lança "decision desconhecida")
 
-- [ ] T002 Implementar `warn`, `lastHumanPrompt` em `plugins/deviakit-core/hooks/lib/guard-common.mjs` e o ramo `warn` em `runtime.mjs`
+- [x] T002 Implementar `warn`, `lastHumanPrompt` em `plugins/deviakit-core/hooks/lib/guard-common.mjs` e o ramo `warn` em `runtime.mjs`
   - **Depende de**: T001
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/guard-common.mjs` (só acrescentar as 2 funções exportadas; `import fs` já existe),
     `plugins/deviakit-core/hooks/lib/runtime.mjs` (só acrescentar `else if (d.decision === 'warn')` antes do `else` final: `log('warn', d.reason, d.log)`
@@ -50,7 +50,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
 
 **Independent Test**: os 26 casos de origem rodando contra o hook real.
 
-- [ ] T003 [US1] Portar os 26 testes de `guard-config-protection.test.js` para `plugins/deviakit-core/hooks/guard-config-protection.test.mjs`
+- [x] T003 [US1] Portar os 26 testes de `guard-config-protection.test.js` para `plugins/deviakit-core/hooks/guard-config-protection.test.mjs`
   - **Depende de**: T001
   - **FILES**: criar `plugins/deviakit-core/hooks/guard-config-protection.test.mjs`
   - **DO_NOT_CHANGE**: `test-transcript.mjs` (T001)
@@ -64,7 +64,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
     supressão, outra tool (Read), payload `lixo`); caso "mensagem" casa `/\.editorconfig/`, `/corrigir o c[oó]digo/i`, `/relat[oó]rio final/i`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/guard-config-protection.test.mjs` (falha esperada: hook ausente)
 
-- [ ] T004 [US1] Implementar `plugins/deviakit-core/hooks/guard-config-protection.mjs` e registrar em `hooks.json`
+- [x] T004 [US1] Implementar `plugins/deviakit-core/hooks/guard-config-protection.mjs` e registrar em `hooks.json`
   - **Depende de**: T002, T003
   - **FILES**: criar `plugins/deviakit-core/hooks/guard-config-protection.mjs` (`runHook('guard-config-protection', handler, { timeoutMs: 8000 })`;
     lógica = research.md R2: `SUPPRESSION_WORDS`, `configStem`, `CONFIG_FILES`, `PROJECT_FILE`, `PROJECT_SUPPRESSIONS`, `CODE_SUPPRESSIONS`,
@@ -81,7 +81,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
 
 **Independent Test**: tabela DENY/ALLOW de origem contra o hook real.
 
-- [ ] T005 [P] [US2] Portar os testes de `guard-git-no-verify.test.js` para `plugins/deviakit-core/hooks/guard-git-no-verify.test.mjs`
+- [x] T005 [P] [US2] Portar os testes de `guard-git-no-verify.test.js` para `plugins/deviakit-core/hooks/guard-git-no-verify.test.mjs`
   - **Depende de**: T001 (paralelo a T003: arquivos distintos)
   - **FILES**: criar `plugins/deviakit-core/hooks/guard-git-no-verify.test.mjs`
   - **ACCEPT**: `DENY` com os 13 comandos de origem (inclui `rtk git commit -m "x" --no-verify`, `git commit -anm "x"`,
@@ -93,7 +93,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
     outra tool (Read) → allow; payload `lixo` → allow. Total 30 `test(...)`
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/guard-git-no-verify.test.mjs` (falha esperada: hook ausente)
 
-- [ ] T006 [US2] Implementar `plugins/deviakit-core/hooks/guard-git-no-verify.mjs` e registrar em `hooks.json`
+- [x] T006 [US2] Implementar `plugins/deviakit-core/hooks/guard-git-no-verify.mjs` e registrar em `hooks.json`
   - **Depende de**: T002, T005, T004 (mesmo `hooks.json`/`plugin-manifest.test.mjs`: serializar)
   - **FILES**: criar `plugins/deviakit-core/hooks/guard-git-no-verify.mjs` (lógica = research.md R3: `USER_AUTHORIZED`, `HOOK_SUBS`, `COMMIT_VALUE_FLAGS`,
     `stripQuoted`, `commitShortN`, `bypassesHooks`; só `tool_name` `Bash`/`PowerShell`; cabeçalho com o porquê e o limite conhecido — análise
@@ -108,7 +108,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
 
 **Independent Test**: install/sync/uninstall em HOME temporário, com e sem `rules` como link.
 
-- [ ] T007 [P] [US3] Teste de conteúdo das regras em `cli/test/rules-fase8.test.mjs`
+- [x] T007 [P] [US3] Teste de conteúdo das regras em `cli/test/rules-fase8.test.mjs`
   - **FILES**: criar `cli/test/rules-fase8.test.mjs`
   - **ACCEPT**:
     - `home/rules/deviakit/` contém exatamente `review-focus.md` e `csharp-review.md` (nenhum `dotnet-build-drive*`; FR-013)
@@ -120,7 +120,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
     - ambos sem `\b[A-Z]:[\\/]` e sem termos de `helpers/privacy.mjs` (`PRIVATE`, `loadDenylist`)
   - **VALIDATE**: `node --test cli/test/rules-fase8.test.mjs` (falha esperada: pasta ausente)
 
-- [ ] T008 [US3] Criar `home/rules/deviakit/review-focus.md` e `home/rules/deviakit/csharp-review.md`
+- [x] T008 [US3] Criar `home/rules/deviakit/review-focus.md` e `home/rules/deviakit/csharp-review.md`
   - **Depende de**: T007
   - **FILES**: criar `home/rules/deviakit/review-focus.md` (texto de origem `rules/review-focus.md`; linha de crédito
     `Adaptado de silent-failure-hunter e type-design-analyzer do ECC (affaan-m/ECC@4adeee67, MIT).`; "Para C#, veja `csharp-review.md`."),
@@ -129,7 +129,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
   - **ACCEPT**: T007 verde. Nota: o e2e "árvore idêntica" passa a falhar até T010 (esperado; registrar no relatório)
   - **VALIDATE**: `node --test cli/test/rules-fase8.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T009 [P] [US3] Testes de install/sync/uninstall das regras (inclui link) em `cli/test/install/`
+- [x] T009 [P] [US3] Testes de install/sync/uninstall das regras (inclui link) em `cli/test/install/`
   - **FILES**: editar (só acrescentar casos) `cli/test/install/home-sync.test.mjs`, `cli/test/install/backup.test.mjs`, `cli/test/install/e2e.test.mjs`
   - **DO_NOT_CHANGE**: casos existentes; helpers existentes (`symlinkOrSkip`, `mkHome`, `hashTree`, `run`)
   - **ACCEPT**:
@@ -146,7 +146,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
       `install cria rules/deviakit e uninstall remove` (após install: `~/.claude/rules/deviakit/review-focus.md` e `csharp-review.md` existem; após uninstall: `~/.claude/rules` não existe)
   - **VALIDATE**: `node --test cli/test/install/home-sync.test.mjs cli/test/install/backup.test.mjs cli/test/install/e2e.test.mjs` (falha esperada nos casos de backup/e2e antes de T010)
 
-- [ ] T010 [US3] Implementar D6 em `cli/src/install/backup.mjs`
+- [x] T010 [US3] Implementar D6 em `cli/src/install/backup.mjs`
   - **Depende de**: T008, T009
   - **FILES**: editar `cli/src/install/backup.mjs`: `ITEMS` += `'rules/deviakit'`; `snapshot` grava `manifest.rulesDirCreated` (lstat de `~/.claude/rules`
     com ENOENT → `true`); `restoreBackup`: (a) se `rules/deviakit` não está em `existed` nem `missing`, tratar como `missing` sem alterar a validação;
@@ -159,7 +159,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
 
 ## Phase 5: User Story 5 — CLAUDE.md e codex-collaboration (P3)
 
-- [ ] T011 [P] [US5] Teste de conteúdo em `cli/test/claude-md-fase8.test.mjs`
+- [x] T011 [P] [US5] Teste de conteúdo em `cli/test/claude-md-fase8.test.mjs`
   - **FILES**: criar `cli/test/claude-md-fase8.test.mjs`
   - **ACCEPT**:
     - `home/CLAUDE.md` contém `find_referencing_symbols`, `graphify path`, `não verificado`, regex `/compare o diff com o escopo|compare the diff (to|with) the declared scope/i`,
@@ -170,7 +170,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
     - `docs/components/claude-md-migration.md` seção `## Novas regras` cita `não verificado` e `~/.claude/rules/deviakit/`
   - **VALIDATE**: `node --test cli/test/claude-md-fase8.test.mjs` (falha esperada)
 
-- [ ] T012 [US5] Editar `home/CLAUDE.md`, `codex-collaboration/SKILL.md` e `docs/components/claude-md-migration.md`
+- [x] T012 [US5] Editar `home/CLAUDE.md`, `codex-collaboration/SKILL.md` e `docs/components/claude-md-migration.md`
   - **Depende de**: T011
   - **FILES**: `home/CLAUDE.md` — Engineering: trocar o bullet de biblioteca por 1 linha mantendo as âncoras, ex.:
     `- Check for a mature, maintained library only for generic functionality (registry before GitHub); decide adopt/extend/compose/build and state it; add no dependency whose cost exceeds its benefit.`;
@@ -186,7 +186,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
 
 ## Phase 6: User Story 4 — skills do ECC com atribuição (P2)
 
-- [ ] T013 [P] [US4] Teste das skills ECC em `cli/test/skills-fase8.test.mjs`
+- [x] T013 [P] [US4] Teste das skills ECC em `cli/test/skills-fase8.test.mjs`
   - **FILES**: criar `cli/test/skills-fase8.test.mjs`
   - **ACCEPT** (para `core/{inherit-legacy-style,loop-design-check,mcp-dependency-review,config-gc}` e `dotnet/windows-desktop-e2e`):
     - `SKILL.md` com frontmatter `name: <pasta>` e `description:` não vazia; description sem `/[\u4e00-\u9fff\u3040-\u30ff]/`
@@ -197,7 +197,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
     - `module-regression` não existe em `plugins/*/skills/`
   - **VALIDATE**: `node --test cli/test/skills-fase8.test.mjs` (falha esperada)
 
-- [ ] T014 [US4] Copiar as 5 skills do clone ECC com ajuste mínimo (D7)
+- [x] T014 [US4] Copiar as 5 skills do clone ECC com ajuste mínimo (D7)
   - **Depende de**: T013
   - **FILES**: criar `plugins/deviakit-core/skills/{inherit-legacy-style,loop-design-check,mcp-dependency-review,config-gc}/{SKILL.md,LICENSE-ECC}`,
     `plugins/deviakit-dotnet/skills/windows-desktop-e2e/{SKILL.md,LICENSE-ECC}` (de `skills/windows-desktop-e2e`, **não** `docs/ja-JP`). Cópia
@@ -210,7 +210,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
 
 ## Phase 7: Docs e fechamento
 
-- [ ] T015 Docs: `docs/components/hooks.md`, `docs/components/rules.md`, `README.md` + `cli/test/docs-fase8.test.mjs`
+- [x] T015 Docs: `docs/components/hooks.md`, `docs/components/rules.md`, `README.md` + `cli/test/docs-fase8.test.mjs`
   - **Depende de**: T004, T006, T010, T014
   - **FILES**: criar `cli/test/docs-fase8.test.mjs` (escrever e rodar primeiro: falha), `docs/components/rules.md`; editar `docs/components/hooks.md`
     (2 linhas na tabela: `guard-config-protection` PreToolUse `Edit\|MultiEdit\|Write`, `guard-git-no-verify` PreToolUse `Bash\|PowerShell`,
@@ -222,7 +222,7 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
     `rules/deviakit`; `repo-hygiene` verde
   - **VALIDATE**: `node --test cli/test/docs-fase8.test.mjs cli/test/repo-hygiene.test.mjs`
 
-- [ ] T016 Suíte completa
+- [x] T016 Suíte completa
   - **Depende de**: T001–T015
   - **FILES**: nenhum (só corrigir regressão no arquivo da tarefa que a causou, registrando no relatório)
   - **ACCEPT**: `npm test` 0 falhas; smoke do quickstart passo 2 imprime `"additionalContext"` sem `"permissionDecision"`; `git status` sem arquivo fora dos FILES das tarefas

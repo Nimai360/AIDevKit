@@ -133,6 +133,26 @@ test('allow com log → linha allow com extras', () => {
   assert.equal(r.log[0].round, 1);
 });
 
+test('runtime warn → systemMessage + additionalContext, sem permissionDecision, log warn', () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-rt-'));
+  const runtimeUrl = new URL('./runtime.mjs', import.meta.url).href;
+  const hook = path.join(home, 'warn-hook.mjs');
+  fs.writeFileSync(hook,
+    `import { runHook } from ${JSON.stringify(runtimeUrl)};\n` +
+    `await runHook('warn-hook', () => ({ decision: 'warn', reason: 'motivo' }));\n`);
+  const r = spawnSync(process.execPath, [hook], {
+    input: payload, encoding: 'utf8', env: { ...process.env, DEVIAKIT_HOME: home },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), { systemMessage: 'motivo', hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: 'motivo' } });
+  assert.doesNotMatch(r.stdout, /"permissionDecision"/);
+  const logFile = path.join(home, '.claude', 'deviakit', 'logs', 'hooks.log');
+  const log = fs.readFileSync(logFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.equal(log.length, 1);
+  assert.equal(log[0].decision, 'warn');
+  assert.equal(log[0].reason, 'motivo');
+});
+
 test('log extra não sobrescreve campos base', () => {
   const r = run('denyLog', payload);
   assert.equal(r.log.length, 1);

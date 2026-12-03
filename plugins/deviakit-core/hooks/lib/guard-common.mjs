@@ -18,6 +18,37 @@ export function extsOf(globOrPath) {
   return m ? m[1].split(',') : [];
 }
 
+// Libera a tool, mas avisa: o motivo vai para o contexto do modelo e para a tela.
+// Devolve a decisao; quem grava a saida (e o log) e o runHook.
+export function warn(reason) {
+  return { decision: 'warn', reason };
+}
+
+// Texto do ultimo prompt digitado pelo usuario ('' se nao achar). So conta entrada com
+// origin.kind === 'human': tool_result, mensagem de sistema e notificacao nao autorizam nada.
+export function lastHumanPrompt(transcriptPath) {
+  let lines;
+  try {
+    lines = fs.readFileSync(String(transcriptPath), 'utf8').split('\n');
+  } catch {
+    return '';
+  }
+  for (let i = lines.length - 1; i >= 0; i--) {
+    let entry;
+    try {
+      entry = JSON.parse(lines[i]);
+    } catch {
+      continue;
+    }
+    if (!entry || entry.type !== 'user' || !entry.origin || entry.origin.kind !== 'human') continue;
+    const content = entry.message && entry.message.content;
+    if (typeof content === 'string') return content;
+    if (Array.isArray(content)) return content.filter((p) => p && p.type === 'text').map((p) => p.text).join('\n');
+    return '';
+  }
+  return '';
+}
+
 export function hasGraph(dir) {
   for (let d = dir; d; d = path.dirname(d) === d ? '' : path.dirname(d)) {
     if (fs.existsSync(path.join(d, 'graphify-out', 'graph.json'))) return true;

@@ -14,6 +14,8 @@ Todos PreToolUse. Os `guard-*` sao fail-open (erro/timeout interno de 8 s -> sem
 | H10 verify-gate | Stop | sim (`decision: block`, ate `maxRounds`; sem pendencias: nao-op) | 117 (med 83) | sim |
 | H11 lesson-nudge | UserPromptSubmit | nao (injeta 1 linha de contexto) | 95 (med 71) | sim |
 | H8 impact-brief | PreToolUse `Edit\|MultiEdit` | sim (`deny` uma vez por arquivo e sessao, modo `denyOnce`) | nao medido | sem indice: libera sem spawn |
+| guard-config-protection | PreToolUse `Edit\|MultiEdit\|Write` | nao (avisa) | nao medido | - |
+| guard-git-no-verify | PreToolUse `Bash\|PowerShell` | nao (avisa) | nao medido | - |
 
 Medicao em 2026-11-18, Windows 11, Node 22.13, rtk 0.42.x, maquina nao ociosa (valores oscilam entre rodadas: p95 do guard-read ja deu 368 e 563). Metodo: 50 execucoes sequenciais por linha com `child_process.spawnSync`, tempo de parede por execucao, p95 = 48o valor ordenado. Guards: `node <hook>.mjs` com payload minimo no stdin. H1: `spawnSync("rtk", ["hook","claude"], { input: <payload Bash minimo> })`, 50 execucoes.
 
@@ -32,6 +34,10 @@ PreToolUse `Bash|PowerShell`, opcional e inerte por padrão. Bloqueia `dotnet bu
 | hook | evento/matcher | bloqueia? |
 |---|---|---|
 | H12 guard-dotnet-gdrive | PreToolUse `Bash\|PowerShell` | sim (deny), só com `syncedPaths` configurado |
+
+## guard-config-protection e guard-git-no-verify (Fase 8)
+
+Nunca bloqueiam: devolvem so `additionalContext` (aviso), sem `permissionDecision`. `guard-config-protection` avisa ao editar arquivos de configuracao de lint/format/build; `guard-git-no-verify` avisa quando o comando git usa `--no-verify` (ou equivalente). Autorizacao pelo ultimo prompt humano: se o ultimo prompt do usuario cita o arquivo ou a flag, nao ha aviso. Fail-open como os demais guards.
 
 ## H8 impact-brief: modo
 

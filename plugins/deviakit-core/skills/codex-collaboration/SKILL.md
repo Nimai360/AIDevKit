@@ -231,6 +231,9 @@ If both sides must truly write at once, that is what [[parallel-worktrees]] is f
 
 ## Handling results
 
+If Codex is unavailable (quota exhausted, error, not installed) on a high-risk change,
+run `/code-review high` with the same criteria; do not skip the second opinion.
+
 Codex findings are **advisory** unless a gate is active. Verify before acting — it can
 be confidently wrong about things you can check (flag names, model names, API limits).
 Two real examples from setup: it asserted `--prompt-file` reduces token cost (it does

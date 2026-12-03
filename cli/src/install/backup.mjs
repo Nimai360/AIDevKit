@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readJsonPreserving, writeJsonPreserving, writeAtomic } from '../lib/fsx.mjs';
 
-const ITEMS = ['CLAUDE.md', 'RTK.md', 'settings.json', 'output-styles', 'statusline'];
+const ITEMS = ['CLAUDE.md', 'RTK.md', 'settings.json', 'output-styles', 'statusline', 'rules/deviakit'];
 const PREFIX = 'deviakit-';
 const PRE_PREFIX = 'pre-restore-';
 const MCP_FILE = 'claude.json.mcpServers.json';
@@ -74,6 +74,10 @@ function snapshot(home, dir, now, cjData, opts) {
   const manifest = {
     createdAt: now.toISOString(), existed: [], missing: [], mcpServers: 'no-file', skillsMoved: [],
   };
+  try { fs.lstatSync(path.join(claude, 'rules')); manifest.rulesDirCreated = false; } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+    manifest.rulesDirCreated = true;
+  }
   for (const rel of ITEMS) {
     const src = path.join(claude, rel);
     if (fs.existsSync(src)) {
@@ -214,11 +218,22 @@ export function restoreBackup(home, dir, opts = {}) {
     restoreItem(path.join(dir, 'files', rel), path.join(claude, rel), opts);
     restored.push(rel);
   }
-  for (const rel of man.missing) {
+  // Backup legado: rules/deviakit fora de existed/missing é pasta do kit, tratada como ausente.
+  const missing = man.existed.includes('rules/deviakit') || man.missing.includes('rules/deviakit')
+    ? man.missing : [...man.missing, 'rules/deviakit'];
+  for (const rel of missing) {
     const dst = path.join(claude, rel);
     if (fs.existsSync(dst)) {
       fs.rmSync(dst, { recursive: true, force: true });
       restored.push(rel);
+    }
+  }
+  if (man.rulesDirCreated === true) {
+    const rd = path.join(claude, 'rules');
+    const l = fs.lstatSync(rd, { throwIfNoEntry: false });
+    if (l && !l.isSymbolicLink() && l.isDirectory() && fs.readdirSync(rd).length === 0) {
+      fs.rmdirSync(rd);
+      restored.push('rules');
     }
   }
 
