@@ -363,7 +363,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     6. `doctor`: rodar `deviakit doctor` na máquina real e conferir uma linha por ferramenta/MCP da fase, ≤ 40 linhas, sem valores de variável.
   - **ACCEPT**: os 6 itens marcados no arquivo de aceite; qualquer divergência vira teste novo antes de fechar a fase (Verificação do CLAUDE.md).
 
-- [ ] T026 [P] Roteamento: linhas ast-grep e Context7 na skill `code-navigation` e no CLAUDE.md do kit
+- [x] T026 [P] Roteamento: linhas ast-grep e Context7 na skill `code-navigation` e no CLAUDE.md do kit
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T012 (Context7 existe), T021 (receitas ast-grep); Fase 5 T033 (já acrescentou a linha `deviakit flow`)
   - **FILES**: editar `plugins/deviakit-core/skills/code-navigation/SKILL.md` (**só** +2 linhas na tabela de roteamento), `home/CLAUDE.md` (**só** +2 linhas na tabela de roteamento), `cli/test/skills-fase6.test.mjs` (acrescentar casos)
