@@ -95,10 +95,3 @@ test('snapshot = cli/test/fixtures/fronteiras/boundaries.ts.json', { skip }, asy
   assert.deepEqual(strip(await extract()), strip(JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8'))));
 });
 
-test('ci.yml instala deps do adapter TS antes do npm test', () => {
-  const ci = fs.readFileSync(path.join(KIT, '.github', 'workflows', 'ci.yml'), 'utf8');
-  const a = ci.indexOf('npm ci --prefix adapters/ts');
-  const b = ci.indexOf('run: npm test');
-  assert.ok(a > 0, 'passo ausente');
-  assert.ok(a < b, 'deve vir antes de npm test');
-});

@@ -144,3 +144,43 @@ test('sync-state.json corrompido: trata como sem estado → conflito', () => {
   assert.deepEqual(r.conflicts.map((c) => c.file), ['A.md']);
   assert.equal(fs.readFileSync(s.dest('A.md'), 'utf8'), 'v1\n');
 });
+
+test('home-sync: rules via link', (t) => {
+  const s = setup();
+  put(path.join(s.kit, 'home', 'rules', 'deviakit', 'a.md'), 'r1\n');
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-hs-out-'));
+  put(path.join(outside, 'user.md'), 'mine\n');
+  const link = s.dest('rules');
+  fs.mkdirSync(path.dirname(link), { recursive: true });
+  try { fs.symlinkSync(outside, link, 'junction'); } catch (e) {
+    if (e.code === 'EPERM' || e.code === 'EACCES') return t.skip('symlink não permitido');
+    throw e;
+  }
+  syncHome(s.kit, s.home);
+  assert.equal(fs.readFileSync(path.join(outside, 'deviakit', 'a.md'), 'utf8'), 'r1\n');
+  assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
+  assert.equal(fs.readFileSync(path.join(outside, 'user.md'), 'utf8'), 'mine\n');
+});
+
+test('home-sync: rules link quebrado', (t) => {
+  const s = setup();
+  put(path.join(s.kit, 'home', 'rules', 'deviakit', 'review-focus.md'), 'r1\n');
+  put(path.join(s.kit, 'home', 'rules', 'deviakit', 'csharp-review.md'), 'r2\n');
+  put(path.join(s.kit, 'home', 'statusline', 'statusline.mjs'), 's1\n');
+  const gone = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-hs-gone-'));
+  const link = s.dest('rules');
+  fs.mkdirSync(path.dirname(link), { recursive: true });
+  try { fs.symlinkSync(gone, link, 'junction'); } catch (e) {
+    if (e.code === 'EPERM' || e.code === 'EACCES') return t.skip('symlink não permitido');
+    throw e;
+  }
+  fs.rmSync(gone, { recursive: true, force: true });
+  const r = syncHome(s.kit, s.home);
+  assert.deepEqual(r.failed.map((f) => f.file).sort(), ['rules/deviakit/csharp-review.md', 'rules/deviakit/review-focus.md']);
+  assert.ok(r.failed.every((f) => typeof f.reason === 'string' && f.reason));
+  assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
+  assert.equal(fs.readFileSync(s.dest('statusline/statusline.mjs'), 'utf8'), 's1\n');
+  assert.equal(fs.readFileSync(s.dest('A.md'), 'utf8'), 'v1\n');
+  const st = JSON.parse(fs.readFileSync(s.state, 'utf8'));
+  assert.equal(st['rules/deviakit/review-focus.md'], undefined);
+});

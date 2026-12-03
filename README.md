@@ -72,10 +72,24 @@ Atenção: se você colocar a chave inline em `mcpServers.<nome>.env` de `~/.cla
 - O `CLAUDE.md` do kit é enxuto (máx. 120 linhas e 6144 bytes); o detalhe vive em skills. A tabela de rastreio está em `docs/components/claude-md-migration.md`.
 - Conteúdo pessoal ou de máquina (conta, launcher, pastas) fica em `~/.claude/rules/personal.md`, fora do kit.
 
+## Regras por caminho e skills ECC
+
+- Regras por caminho: o `install`/`sync` grava `~/.claude/rules/deviakit/` (cada regra carrega só ao ler arquivos que casam com `paths:`). Detalhes em `docs/components/rules.md`; `deviakit uninstall` remove `rules/deviakit`.
+- Skills adaptadas do ECC (`affaan-m/ECC`, licença MIT; texto em `LICENSE-ECC` dentro de cada skill): `config-gc`, `inherit-legacy-style`, `loop-design-check`, `mcp-dependency-review` e `windows-desktop-e2e`.
+- Guards de aviso (`guard-config-protection`, `guard-git-no-verify`): ver `docs/components/hooks.md`.
+
 ## Desenvolvimento
 
 ```bash
+npm ci --prefix adapters/ts   # deps do adapter TS (uma vez)
 npm test
+```
+
+Sem CI remoto: rode `npm test` antes de push. Contra segredo em commit, ative o pre-commit com gitleaks (uma vez por clone):
+
+```bash
+winget install Gitleaks.Gitleaks          # ou: brew install gitleaks
+git config core.hooksPath .githooks       # .githooks/pre-commit barra commit com segredo (e sem gitleaks)
 ```
 
 CI (GitHub Actions): `node --test` em Windows e Ubuntu, Node 20 e 22, mais `install --dry-run` e gitleaks. O teste `cli/test/repo-hygiene.test.mjs` impede caminhos de usuário e e-mails no repositório; fixtures usam `Acme`.

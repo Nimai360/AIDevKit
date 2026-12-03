@@ -71,6 +71,9 @@ export async function runHook(name, handler, { timeoutMs = 8000 } = {}) {
     } else if (d.decision === 'context') {
       log('context', undefined, d.log);
       await write(JSON.stringify({ hookSpecificOutput: { hookEventName: event ?? 'PreToolUse', additionalContext: d.text } }));
+    } else if (d.decision === 'warn') {
+      log('warn', d.reason, d.log);
+      await write(JSON.stringify({ systemMessage: d.reason, hookSpecificOutput: { hookEventName: event ?? 'PreToolUse', additionalContext: d.reason } }));
     } else {
       throw new Error(`decision desconhecida: ${d.decision}`);
     }

@@ -14,6 +14,8 @@ Todos PreToolUse. Os `guard-*` sao fail-open (erro/timeout interno de 8 s -> sem
 | H10 verify-gate | Stop | sim (`decision: block`, ate `maxRounds`; sem pendencias: nao-op) | 117 (med 83) | sim |
 | H11 lesson-nudge | UserPromptSubmit | nao (injeta 1 linha de contexto) | 95 (med 71) | sim |
 | H8 impact-brief | PreToolUse `Edit\|MultiEdit` | sim (`deny` uma vez por arquivo e sessao, modo `denyOnce`) | nao medido | sem indice: libera sem spawn |
+| guard-config-protection | PreToolUse `Edit\|MultiEdit\|Write` | nao (avisa) | nao medido | - |
+| guard-git-no-verify | PreToolUse `Bash\|PowerShell` | nao (avisa) | nao medido | - |
 
 Medicao em 2026-11-18, Windows 11, Node 22.13, rtk 0.42.x, maquina nao ociosa (valores oscilam entre rodadas: p95 do guard-read ja deu 368 e 563). Metodo: 50 execucoes sequenciais por linha com `child_process.spawnSync`, tempo de parede por execucao, p95 = 48o valor ordenado. Guards: `node <hook>.mjs` com payload minimo no stdin. H1: `spawnSync("rtk", ["hook","claude"], { input: <payload Bash minimo> })`, 50 execucoes.
 
@@ -32,6 +34,20 @@ PreToolUse `Bash|PowerShell`, opcional e inerte por padrão. Bloqueia `dotnet bu
 | hook | evento/matcher | bloqueia? |
 |---|---|---|
 | H12 guard-dotnet-gdrive | PreToolUse `Bash\|PowerShell` | sim (deny), só com `syncedPaths` configurado |
+
+## guard-config-protection e guard-git-no-verify (Fase 8)
+
+Nunca bloqueiam: o aviso sai como `systemMessage` (aparece na tela) mais `additionalContext` (chega ao modelo, para entrar no relatorio final), sem `permissionDecision`. Fail-open como os demais guards. Em ambos, a autorizacao vem do **ultimo prompt humano** (lido do transcript so quando o hook ja ia avisar): se ele pediu a mudanca, nao ha aviso.
+
+`guard-config-protection` (Edit/MultiEdit/Write) avisa em 3 casos:
+
+1. editar config de lint/analyzer que **ja existe** (`.editorconfig`, `.globalconfig`, `Directory.Build.props/targets`, `.ruleset`, `stylecop.json`, eslint, prettier, biome, `tsconfig*.json`, stylelint);
+2. `.csproj/.vbproj/.fsproj/.props/.targets` **ganhando** supressao (`NoWarn`, `WarningsNotAsErrors`, `TreatWarningsAsErrors` false, `Nullable` disable, analyzers desligados);
+3. codigo **ganhando** supressao (`#pragma warning disable`, `[SuppressMessage]`, `@ts-ignore/@ts-nocheck/@ts-expect-error`, `eslint-disable`, `noqa`, `type: ignore`, `ReSharper disable`, `nolint`).
+
+Nao avisa ao criar config novo, em edicao comum, nem ao manter ou remover supressao (conta antes/depois do trecho tocado). Autorizacao: nos config existentes, o prompt cita o nome do arquivo (ex.: `tsconfig`); nas supressoes, o prompt tem palavras como `pragma`, `nowarn`, `suppress`, `nullable`, `eslint-disable`, `noqa`, `analyzer`. "warning" ou "aviso" sozinhos nao autorizam.
+
+`guard-git-no-verify` (Bash/PowerShell) avisa quando o comando pula os hooks do git: `--no-verify` em commit/push/merge/rebase/cherry-pick/am/revert/pull, `git commit -n` e troca de `core.hooksPath`. Autorizacao: o prompt cita `no-verify` ou `hooksPath`, ou diz "pular o hook", "skip hooks" ou "sem hooks". E analise estatica do texto: bypass montado em runtime (variavel, eval, alias) nao e pego.
 
 ## H8 impact-brief: modo
 

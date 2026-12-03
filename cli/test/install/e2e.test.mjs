@@ -529,3 +529,32 @@ test('install (win): roda o postInstall do uv e recarrega o PATH antes do doctor
   assert.equal(updateShell, 1);
   assert.ok(has(bin), env.PATH);
 });
+
+test('rules via link: install -> uninstall remove rules/deviakit e preservam link e regras do usuario', async (t) => {
+  const home = mkHome();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'dk e2e rules '));
+  fs.writeFileSync(path.join(outside, 'user.md'), 'Acme\n');
+  const link = path.join(home, '.claude', 'rules');
+  if (!symlinkOrSkip(t, outside, link, 'junction')) return;
+  const a = await run(install, [], home);
+  assert.equal(a.code, 0, a.c.all());
+  assert.ok(fs.existsSync(path.join(outside, 'deviakit', 'review-focus.md')));
+  const u = await run(uninstall, [], home);
+  assert.equal(u.code, 0, u.c.all());
+  assert.equal(fs.existsSync(path.join(outside, 'deviakit')), false);
+  assert.ok(fs.lstatSync(link).isSymbolicLink());
+  assert.equal(fs.readFileSync(path.join(outside, 'user.md'), 'utf8'), 'Acme\n');
+});
+
+test('install cria rules/deviakit e uninstall remove', async () => {
+  const home = mkHome();
+  const rules = path.join(home, '.claude', 'rules');
+  assert.equal(fs.existsSync(rules), false);
+  const a = await run(install, [], home);
+  assert.equal(a.code, 0, a.c.all());
+  assert.ok(fs.existsSync(path.join(rules, 'deviakit', 'review-focus.md')));
+  assert.ok(fs.existsSync(path.join(rules, 'deviakit', 'csharp-review.md')));
+  const u = await run(uninstall, [], home);
+  assert.equal(u.code, 0, u.c.all());
+  assert.equal(fs.existsSync(rules), false);
+});

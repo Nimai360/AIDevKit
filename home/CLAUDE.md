@@ -11,6 +11,7 @@
 - Verificação manual só para o que teste não alcança (serviço externo real, visual, exploratório); o achado vira teste antes de fechar.
 - O teste exercita o caminho de PRODUÇÃO, não uma cópia da lógica; extraia a parte comum.
 - Antes de dizer que está pronto: build, teste e lint executados, com a saída na mão.
+- Regras por linguagem: ~/.claude/rules/deviakit/ (carregam só ao tocar o tipo de arquivo).
 
 # Diagnóstico
 
@@ -63,7 +64,7 @@ Depois de mudar código: `graphify update .`.
 - Apply pragmatically: SOLID, DRY, KISS, YAGNI, SoC, Fail Fast, Composition Over Inheritance, Immutability by Default.
 - KISS and YAGNI override speculative abstractions.
 - Prefer enums/constrained types for closed value sets; avoid magic strings/numbers.
-- Check for a mature, maintained library before implementing generic functionality; add no dependency whose cost exceeds its benefit.
+- Check for a mature, maintained library only for generic functionality (registry before GitHub); decide adopt/extend/compose/build and state it; add no dependency whose cost exceeds its benefit.
 - Modular domains with clear boundaries; external systems behind explicit ports with provider adapters.
 - Use DDD, CQRS, events, Saga, etc. only when real complexity justifies them; never add a pattern merely because it exists.
 - Design for graceful degradation when external dependencies fail independently.
@@ -77,7 +78,8 @@ Depois de mudar código: `graphify update .`.
 # Delivery
 
 - Follow the repository's branching strategy; prefer tests, CI/CD, Conventional Commits when adopted.
-- Before finishing: inspect the diff, run the smallest relevant tests, check type/lint/build, verify no secrets or unrelated changes.
+- Before a cross-module or public-interface change: list consumers from evidence (Serena find_referencing_symbols, graphify path); unconfirmed = não verificado.
+- Before finishing: inspect the diff, run the smallest relevant tests, check type/lint/build, verify no secrets or unrelated changes; compare the diff to the declared scope (authorized? temporary code, shim or unverified consumer?); report it, don't hide it.
 
 # RTK
 

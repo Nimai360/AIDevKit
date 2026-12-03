@@ -117,6 +117,9 @@ Fases 5 e 6 acrescentam linhas à tabela de roteamento do `home/CLAUDE.md` (máx
 - Premissas primeiro: tarefa não trivial lista premissas verificáveis e as verifica com ferramenta (seção `Premissas` do CLAUDE.md).
 - Tabela de roteamento inclui o subagente Explore para varredura ampla.
 - Ponteiros de skills e seção de delegação resumida no CLAUDE.md.
+- Consumidores listados com evidência antes de mudança entre módulos ou de interface pública; sem confirmação = não verificado; o diff é comparado com o escopo declarado (código temporário, shim, consumidor não verificado).
+- Biblioteca só para funcionalidade genérica (registry antes do GitHub), decisão adopt/extend/compose/build declarada.
+- Regras por linguagem em `~/.claude/rules/deviakit/`, carregadas só ao tocar o tipo de arquivo.
 
 ## Conteúdo pessoal: onde vai
 

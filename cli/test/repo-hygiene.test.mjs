@@ -72,13 +72,6 @@ test('hygiene: gitlink/submódulo não derruba a varredura', () => {
   assert.deepEqual(parseTracked(ls), ['README.md', 'docs/a b.md']);
 });
 
-test('ci: push só em main e pull_request presente', () => {
-  const ci = readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
-  const on = ci.match(/^on:\r?\n((?:[ \t]+.*\r?\n|\r?\n)*)/m)?.[1] ?? '';
-  assert.match(on, /^ {2}push:\r?\n {4}branches:\s*\[\s*main\s*\]/m);
-  assert.match(on, /^ {2}pull_request:/m);
-});
-
 const denyPath = join(homedir(), '.claude', 'deviakit', 'denylist.txt');
 test('repo público: sem termos da denylist local', (t) => {
   if (!existsSync(denyPath)) return t.skip('denylist.txt ausente');

@@ -422,3 +422,79 @@ test('restore: src ausente sem marca de restore anterior + dst do usuário conti
   assert.deepEqual(r.failed.map((f) => f.item), ['skills/acme-skill']);
   assert.ok(!r.restored.includes('skills/acme-skill'));
 });
+
+test('backup: rules/deviakit ausente', () => {
+  const home = mkHome();
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  const dir = createBackup(home);
+  const man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  assert.ok(man.missing.includes('rules/deviakit'));
+  assert.equal(man.rulesDirCreated, true);
+  put(path.join(home, '.claude', 'rules', 'deviakit', 'x.md'), 'x');
+  restoreBackup(home, dir);
+  assert.equal(fs.existsSync(path.join(home, '.claude', 'rules')), false);
+});
+
+test('backup: rules existia sem deviakit', () => {
+  const home = mkHome();
+  put(path.join(home, '.claude', 'rules', 'user.md'), 'u');
+  const dir = createBackup(home);
+  const man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  assert.equal(man.rulesDirCreated, false);
+  put(path.join(home, '.claude', 'rules', 'deviakit', 'x.md'), 'x');
+  restoreBackup(home, dir);
+  assert.equal(fs.existsSync(path.join(home, '.claude', 'rules', 'deviakit')), false);
+  assert.equal(fs.readFileSync(path.join(home, '.claude', 'rules', 'user.md'), 'utf8'), 'u');
+});
+
+test('backup: rules/deviakit existia', () => {
+  const home = mkHome();
+  put(path.join(home, '.claude', 'rules', 'deviakit', 'x.md'), 'orig');
+  const dir = createBackup(home);
+  const man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  assert.ok(man.existed.includes('rules/deviakit'));
+  put(path.join(home, '.claude', 'rules', 'deviakit', 'x.md'), 'novo');
+  restoreBackup(home, dir);
+  assert.equal(fs.readFileSync(path.join(home, '.claude', 'rules', 'deviakit', 'x.md'), 'utf8'), 'orig');
+});
+
+test('backup: rules como link', (t) => {
+  const home = mkHome();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-backup-out-'));
+  put(path.join(outside, 'user.md'), 'u');
+  fs.mkdirSync(path.join(home, '.claude'), { recursive: true });
+  const link = path.join(home, '.claude', 'rules');
+  if (!symlinkOrSkip(t, outside, link, 'junction')) return;
+  const dir = createBackup(home);
+  put(path.join(outside, 'deviakit', 'x.md'), 'x');
+  restoreBackup(home, dir);
+  assert.equal(fs.existsSync(path.join(outside, 'deviakit')), false);
+  assert.equal(fs.lstatSync(link).isSymbolicLink(), true);
+  assert.equal(fs.readFileSync(path.join(outside, 'user.md'), 'utf8'), 'u');
+});
+
+test('backup: manifest legado', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home);
+  const mf = path.join(dir, 'manifest.json');
+  const man = JSON.parse(fs.readFileSync(mf, 'utf8'));
+  man.existed = man.existed.filter((r) => r !== 'rules/deviakit');
+  man.missing = man.missing.filter((r) => r !== 'rules/deviakit');
+  delete man.rulesDirCreated;
+  fs.writeFileSync(mf, JSON.stringify(man));
+  put(path.join(home, '.claude', 'rules', 'deviakit', 'x.md'), 'x');
+  assert.doesNotThrow(() => restoreBackup(home, dir));
+  assert.equal(fs.existsSync(path.join(home, '.claude', 'rules', 'deviakit')), false);
+});
+
+test('backup: manifest adulterado com existed rules', () => {
+  const home = mkHome();
+  seed(home);
+  const dir = createBackup(home);
+  const mf = path.join(dir, 'manifest.json');
+  const man = JSON.parse(fs.readFileSync(mf, 'utf8'));
+  man.existed.push('rules');
+  fs.writeFileSync(mf, JSON.stringify(man));
+  assert.throws(() => restoreBackup(home, dir), /manifest inválido/);
+});
