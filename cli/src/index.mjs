@@ -1,11 +1,10 @@
 // `deviakit index`: roda os adapters aplicáveis, mescla os boundaries e gera o grafo mesclado (contracts/cli.md).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from '../../plugins/deviakit-core/hooks/lib/config.mjs';
-import { kitHome } from '../../plugins/deviakit-core/hooks/lib/paths.mjs';
+import { kitDir, sessionConfigDir } from '../../plugins/deviakit-core/hooks/lib/paths.mjs';
 import { createRunner } from './lib/exec.mjs';
 import { discoverAdapters, detectAdapters, runAdapter, fingerprint } from './index/adapters.mjs';
 import { readCache, writeCache, writeAtomic } from './index/cache.mjs';
@@ -39,11 +38,12 @@ function graphBuiltAt(file) {
 }
 
 export async function runIndex({
-  root, kitRoot = KIT_ROOT, home = process.env.DEVIAKIT_HOME || os.homedir(),
+  root, kitRoot = KIT_ROOT, home, configDir: configDirIn, env = process.env,
   runner = createRunner(), force = false, adaptersDir,
 } = {}) {
   const report = { adapters: [], merged: { written: false, addedNodes: 0, addedLinks: 0, unresolved: 0 }, routes: null, warnings: [] };
-  const { config, errors } = loadConfig({ cwd: root, home });
+  const configDir = configDirIn ?? (home ? path.join(home, '.claude') : sessionConfigDir(env));
+  const { config, errors } = loadConfig({ cwd: root, configDir });
   for (const e of errors) report.warnings.push(`aviso: config: ${e}`);
   const descriptors = discoverAdapters(adaptersDir ?? path.join(kitRoot, 'adapters'), { warnings: report.warnings });
   const applicable = detectAdapters(root, descriptors);
@@ -63,7 +63,7 @@ export async function runIndex({
       report.adapters.push({ lang: d.lang, status: 'cached', files: cachedDoc.stats?.files ?? 0, edges: cachedDoc.edges.length, warnings: [] });
       continue;
     }
-    const r = await runAdapter({ descriptor: d, root, config, out, runner, timeoutMs, kitHome: kitHome(home) });
+    const r = await runAdapter({ descriptor: d, root, config, out, runner, timeoutMs, kitHome: kitDir(configDir) });
     report.adapters.push({ lang: d.lang, status: r.status, files: r.doc?.stats?.files ?? 0, edges: r.doc?.edges.length ?? 0, warnings: r.warnings });
     if (r.status === 'ok') {
       docs.push(r.doc);
@@ -142,7 +142,7 @@ export async function main(args, deps = {}) {
   const { write = (s) => process.stdout.write(s), testmapRun, now, ...rest } = deps;
   const root = path.resolve(flags.root ?? process.cwd());
   if (flags.tests) {
-    return runTestmapIndex({ root, args: { force: !!flags.force, json: !!flags.json }, io: { write, run: testmapRun, home: rest.home, now } });
+    return runTestmapIndex({ root, args: { force: !!flags.force, json: !!flags.json }, io: { write, run: testmapRun, home: rest.home, env: rest.env, now } });
   }
   const r = await runIndex({ root, force: !!flags.force, ...rest });
   write(flags.json ? JSON.stringify(r, null, 2) + '\n' : formatIndex(r).join('\n') + '\n');

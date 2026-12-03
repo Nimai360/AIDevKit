@@ -5,6 +5,7 @@ import { listTranscripts, parseTranscript } from './metrics/transcripts.mjs';
 import { aggregate } from './metrics/aggregate.mjs';
 import { formatText } from './metrics/format.mjs';
 import { loadConfig } from '../../plugins/deviakit-core/hooks/lib/config.mjs';
+import { resolveConfigDir } from '../../plugins/deviakit-core/hooks/lib/paths.mjs';
 
 const GROUP_BYS = ['session', 'project', 'day'];
 
@@ -21,7 +22,7 @@ export function parseSince(v, now = new Date()) {
 }
 
 function parseArgs(argv) {
-  const o = { since: '7d', project: undefined, json: false, baseline: false, home: os.homedir(), group: 'day' };
+  const o = { since: '7d', project: undefined, json: false, baseline: false, home: os.homedir(), homeExplicit: false, configDir: undefined, group: 'day' };
   const val = (i, f) => { if (i + 1 >= argv.length) throw new UsageError(`${f} exige valor`); return argv[i + 1]; };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -29,7 +30,11 @@ function parseArgs(argv) {
     else if (a === '--baseline') o.baseline = true;
     else if (a === '--since') o.since = val(i++, a);
     else if (a === '--project') o.project = val(i++, a);
-    else if (a === '--home') o.home = val(i++, a);
+    else if (a === '--home') { o.home = val(i++, a); o.homeExplicit = true; }
+    else if (a === '--config-dir') {
+      if (o.configDir !== undefined) throw new UsageError('--config-dir só pode aparecer uma vez');
+      o.configDir = val(i++, a);
+    }
     else if (a === '--group') o.group = val(i++, a);
     else throw new UsageError(`argumento desconhecido: ${a}`);
   }
@@ -43,13 +48,14 @@ export async function main(argv, io = {}) {
   try {
     const o = parseArgs(argv);
     const since = parseSince(o.since);
-    const claude = path.join(o.home, '.claude');
+    const target = resolveConfigDir({ flag: o.configDir, env: io.env ?? process.env, home: o.home, homeExplicit: o.homeExplicit });
+    const claude = target.dir;
     const files = listTranscripts(path.join(claude, 'projects'), { since, project: o.project });
     const sessions = files.map(parseTranscript);
     const report = {
       ...aggregate(sessions, {
         // Mesmos padrões do H11 (lesson-nudge); erros de config não interessam aqui.
-        correctionPatterns: loadConfig({ home: o.home, cwd: o.project }).config.lessonNudge.correctionPatterns,
+        correctionPatterns: loadConfig({ configDir: target.dir, cwd: o.project }).config.lessonNudge.correctionPatterns,
         hookLog: path.join(claude, 'deviakit', 'logs', 'hooks.log'),
         groupBy: o.group,
         since,

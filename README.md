@@ -13,6 +13,8 @@ claude login
 Opções do instalador: `--dry-run`, `--profile minimal|full`, `--skip-deps`, `--yes`.
 Antes de qualquer escrita o install faz backup em `~/.claude/backups/deviakit-<timestamp>/`. Rodar duas vezes não muda nada.
 
+Várias contas (`CLAUDE_CONFIG_DIR`): `deviakit install --config-dir ~/.claude-acme --config-dir ~/.claude-acme-alt` instala em cada uma; sem a flag vale a variável `CLAUDE_CONFIG_DIR`, senão `~/.claude`. `deviakit mcp sync --from <conta> --to <conta>` replica os MCPs de escopo user. Guia completo, com o padrão de pasta base compartilhada: `docs/components/multi-account.md`.
+
 ## Aviso de segurança
 
 Hooks, MCP servers e o instalador **executam código local** na sua máquina, com as suas permissões. Leia o que vai instalar (`deviakit.manifest.json`, `plugins/`, `docs/components/hooks.md`) antes de rodar.

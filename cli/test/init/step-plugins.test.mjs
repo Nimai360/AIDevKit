@@ -101,3 +101,11 @@ for (const [nome, raw] of [['array', '[1, 2]\n'], ['enabledPlugins array', '{ "e
     assert.equal(fs.readFileSync(settings(root), 'utf8'), raw);
   });
 }
+
+test('childEnv da conta vai no env do claude plugin install', async () => {
+  const root = makeProject();
+  const childEnv = { CLAUDE_CONFIG_DIR: path.join(root, 'acct') };
+  const ctx = { ...ctxOf(root, { stacks: ['ts'] }), childEnv };
+  await run(ctx);
+  assert.deepEqual(ctx.runner.callOpts[0].env, childEnv);
+});

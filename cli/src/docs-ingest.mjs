@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { makeIo, parseFlags, UsageError } from './install.mjs';
 import { ingestSources } from './docs-ingest/ingest.mjs';
+import { sessionConfigDir } from '../../plugins/deviakit-core/hooks/lib/paths.mjs';
 import { loadConfig } from '../../plugins/deviakit-core/hooks/lib/config.mjs';
 
 const USAGE = 'deviakit docs-ingest <caminho...> [--out <dir>] [--max-lines <n>] [--dry-run] [--json] [--root <dir>]';
@@ -51,7 +52,7 @@ export async function main(argv, ioIn = {}) {
   }
 
   const root = path.resolve(flags.root ?? ioIn.cwd ?? process.cwd());
-  const { config } = loadConfig({ cwd: root, home: flags.home });
+  const { config } = loadConfig({ cwd: root, configDir: flags.home ? path.join(flags.home, '.claude') : sessionConfigDir(io.env) });
   const docs = {
     ...config.docsIngest,
     ...(flags.out && { outDir: flags.out }),

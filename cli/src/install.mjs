@@ -359,7 +359,7 @@ export async function runPostInstall(ctx) {
   if (flags.dryRun) return;
   const { collect, formatText, hasFail } = await import('./doctor.mjs');
   // --skip-deps: ferramenta ausente já foi reportada como ⚠ pelo install; não vira ✗ de novo.
-  const checks = (await collect(io, flags.home, manifest)).map((c) => (
+  const checks = (await collect(io, flags.home, manifest, undefined, ctx.target)).map((c) => (
     flags.skipDeps && c.status === 'fail' && c.id.startsWith('tool:') ? { ...c, status: 'warn' } : c));
   io.out('doctor:');
   formatText(checks).forEach((l) => io.out(`  ${l}`));

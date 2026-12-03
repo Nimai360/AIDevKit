@@ -49,6 +49,10 @@ Nao avisa ao criar config novo, em edicao comum, nem ao manter ou remover supres
 
 `guard-git-no-verify` (Bash/PowerShell) avisa quando o comando pula os hooks do git: `--no-verify` em commit/push/merge/rebase/cherry-pick/am/revert/pull, `git commit -n` e troca de `core.hooksPath`. Autorizacao: o prompt cita `no-verify` ou `hooksPath`, ou diz "pular o hook", "skip hooks" ou "sem hooks". E analise estatica do texto: bypass montado em runtime (variavel, eval, alias) nao e pego.
 
+## Pasta da sessão
+
+Os hooks e comandos de projeto usam a pasta de config da sessão: `CLAUDE_CONFIG_DIR` se definida, senão `~/.claude` (`DEVIAKIT_HOME` tem precedência nos testes). Log (`deviakit/logs/hooks.log`), config e marcadores ficam nela, então cada conta tem os seus. No CLI, `--config-dir <pasta>` escolhe a conta explicitamente; veja `multi-account.md`.
+
 ## H8 impact-brief: modo
 
 Padrao `denyOnce`: a 1a edicao de um arquivo com impacto e negada com o resumo (`IMPACT ...`) e a seguinte passa. `additionalContext` do PreToolUse chega ao modelo depois da edicao, entao so o `deny` entrega o resumo antes dela. `impactBrief.mode = "additionalContext"` evita o round-trip. Detalhes e latencias em `boundaries.md`.

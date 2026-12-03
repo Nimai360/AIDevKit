@@ -6,6 +6,7 @@ import { readJsonPreserving } from '../lib/fsx.mjs';
 import { mcpHandshake, mcpHttpHandshake } from '../lib/mcp-handshake.mjs';
 import { MAX_LINES, MAX_BYTES, checkBudget, measureWithImports } from '../lib/claude-md-budget.mjs';
 import { loadConfig } from '../../../plugins/deviakit-core/hooks/lib/config.mjs';
+import { resolveConfigDir } from '../../../plugins/deviakit-core/hooks/lib/paths.mjs';
 import { projectChecks } from './project-checks.mjs';
 import { testmapChecks } from './testmap-check.mjs';
 
@@ -48,7 +49,7 @@ async function toolChecks(ctx) {
 }
 
 async function claudeCheck(ctx) {
-  const r = await ctx.runner.run('claude', ['--version']);
+  const r = await ctx.runner.run('claude', ['--version'], { env: ctx.childEnv });
   if (r.notFound) return fail('claude', 'claude não encontrado', 'instale o Claude Code');
   if (r.code !== 0) return fail('claude', `claude falhou (código ${r.code})`, 'reinstale o Claude Code');
   const ver = String(r.stdout).match(/\d+\.\d+\.\d+/)?.[0];
@@ -59,7 +60,7 @@ async function claudeCheck(ctx) {
 }
 
 async function listJson(ctx, args) {
-  const r = await ctx.runner.run('claude', args, { timeoutMs: 60000 });
+  const r = await ctx.runner.run('claude', args, { timeoutMs: 60000, env: ctx.childEnv });
   if (r.notFound || r.code !== 0) return { error: r.notFound ? 'claude não encontrado' : firstLine(r.stderr) || `código ${r.code}` };
   const v = parseArray(r.stdout);
   return v ? { list: v } : { error: 'saída inesperada' };
@@ -160,7 +161,7 @@ function prereqChecks(ctx, byId) {
 }
 
 function context7Check(ctx, byId, coreOn) {
-  const cj = readJson(path.join(ctx.home, '.claude.json'));
+  const cj = readJson(ctx.claudeJson);
   const official = isEnabled(byId, CONTEXT7_OFFICIAL);
   const user = !cj.error && cj.data.mcpServers && Object.hasOwn(cj.data.mcpServers, 'context7');
   return coreOn && (official || user)
@@ -200,7 +201,7 @@ function hookChecks(ctx, settings, coreOn) {
 }
 
 function bridgeCheck(ctx, coreOn) {
-  const cj = readJson(path.join(ctx.home, '.claude.json'));
+  const cj = readJson(ctx.claudeJson);
   if (cj.error) return fail('dup-mcp:llm-bridge', cj.error, 'corrija o JSON de .claude.json');
   const has = cj.data.mcpServers && Object.hasOwn(cj.data.mcpServers, BRIDGE);
   // warn (não fail): D10 mantém a entrada user-scope até GEMINI_API_KEY existir; install já a reporta como ⚠.
@@ -210,13 +211,13 @@ function bridgeCheck(ctx, coreOn) {
 }
 
 function skillChecks(ctx, coreOn) {
-  return ctx.manifest.skillsMigrated.map((s) => (coreOn && fs.existsSync(path.join(ctx.home, '.claude', 'skills', s))
+  return ctx.manifest.skillsMigrated.map((s) => (coreOn && fs.existsSync(path.join(ctx.configDir, 'skills', s))
     ? fail(`dup-skill:${s}`, 'skill em ~/.claude/skills e no plugin', 'deviakit sync')
     : ok(`dup-skill:${s}`, 'sem duplicata')));
 }
 
 function claudeMdCheck(ctx) {
-  const file = path.join(ctx.home, '.claude', 'CLAUDE.md');
+  const file = path.join(ctx.configDir, 'CLAUDE.md');
   let m;
   try { m = measureWithImports(file); } catch { return ok('claude-md', 'ausente'); }
   const { lines, bytes } = m.own;
@@ -238,7 +239,7 @@ function outputStyleCheck(ctx, settings) {
   const style = settings.data.outputStyle;
   if (style === undefined) return [warn('output-style', 'nenhum estilo (default)', 'defina outputStyle ou rode deviakit install')];
   if (style === KIT_STYLE) {
-    return fs.existsSync(path.join(ctx.home, '.claude', 'output-styles', `${KIT_STYLE}.md`))
+    return fs.existsSync(path.join(ctx.configDir, 'output-styles', `${KIT_STYLE}.md`))
       ? [ok('output-style', KIT_STYLE)]
       : [fail('output-style', `${KIT_STYLE} configurado, mas output-styles/${KIT_STYLE}.md ausente`, 'deviakit sync')];
   }
@@ -258,14 +259,17 @@ export function statuslineCheck(ctx, settings) {
 }
 
 function configCheck(ctx) {
-  const { errors } = loadConfig({ cwd: ctx.cwd, home: ctx.home });
+  const { errors } = loadConfig({ cwd: ctx.cwd, configDir: ctx.configDir });
   return errors.length
     ? fail('config', errors.join('; '), 'corrija o config.json indicado')
     : ok('config', 'válida');
 }
 
 // ctx = { runner, env, home, manifest, os, cwd, handshakeTimeoutMs?, slowHandshakeTimeoutMs?, handshake?, httpHandshake?, nodeVersion? }. Somente leitura.
-export async function runChecks(ctx) {
+export async function runChecks(ctxIn) {
+  // Sem conta no ctx (chamadores antigos/testes): a conta padrão de ctx.home.
+  const acct = ctxIn.configDir ? null : resolveConfigDir({ home: ctxIn.home, env: ctxIn.env });
+  const ctx = acct ? { ...ctxIn, configDir: acct.dir, claudeJson: acct.claudeJson } : ctxIn;
   const checks = [];
   checks.push(...(await toolChecks(ctx)));
   checks.push(await claudeCheck(ctx));
@@ -280,7 +284,7 @@ export async function runChecks(ctx) {
   const coreOn = Boolean(byId?.get(CORE) && byId.get(CORE).enabled !== false);
   checks.push(...prereqChecks(ctx, byId));
   checks.push(context7Check(ctx, byId, coreOn));
-  const settings = readJson(path.join(ctx.home, '.claude', 'settings.json'));
+  const settings = readJson(path.join(ctx.configDir, 'settings.json'));
   checks.push(...hookChecks(ctx, settings, coreOn));
   checks.push(...outputStyleCheck(ctx, settings), ...statuslineCheck(ctx, settings));
   checks.push(bridgeCheck(ctx, coreOn));

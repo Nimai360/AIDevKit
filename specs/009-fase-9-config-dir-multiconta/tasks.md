@@ -179,7 +179,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 ## Phase 6: User Story 1/2 — doctor por conta (P1)
 
-- [ ] T013 [US1] Testes do doctor com `--config-dir` (uma e várias contas, sem drift)
+- [x] T013 [US1] Testes do doctor com `--config-dir` (uma e várias contas, sem drift)
   - **Depende de**: T008
   - **FILES**: editar (só acrescentar casos) `cli/test/doctor.test.mjs`
   - **DO_NOT_CHANGE**: casos existentes
@@ -188,7 +188,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     `conta:` por bloco (≤ 40 linhas por conta) e `--json` `{ accounts:[{configDir,checks,ok}], drift:[], ok }`; 1 conta → formato atual
   - **VALIDATE**: `node --test cli/test/doctor.test.mjs` (falha esperada nos casos novos)
 
-- [ ] T014 [US1] Doctor por conta (P16, P17, D9)
+- [x] T014 [US1] Doctor por conta (P16, P17, D9)
   - **Depende de**: T013
   - **FILES**: editar `cli/src/doctor.mjs` (`parseFlags` multi; `collect` por conta; formato multi), `cli/src/doctor/checks.mjs` (`buildCtx` com
     `configDir`, `claudeJson`, `childEnv`; trocar `path.join(ctx.home, '.claude', …)` por `ctx.configDir` e `path.join(ctx.home, '.claude.json')` por
@@ -201,7 +201,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 ## Phase 7: User Story 5 — metrics, init e comandos de projeto (P2)
 
-- [ ] T015 [P] [US5] Testes de metrics/init/index/tests-for com conta
+- [x] T015 [P] [US5] Testes de metrics/init/index/tests-for com conta
   - **Depende de**: T004
   - **FILES**: editar (só acrescentar casos) os testes existentes de `cli/test/metrics/`, `cli/test/init/`, `cli/test/index/index.test.mjs`,
     `cli/test/testmap/tests-for.test.mjs` (abrir com Serena e escolher o arquivo de cada comando; listar no relatório)
@@ -211,7 +211,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     `index`/`tests-for` com env `CLAUDE_CONFIG_DIR=<dir>` (sem `DEVIAKIT_HOME`) usam `<dir>/deviakit` (artefatos de adapter e config)
   - **VALIDATE**: `node --test <arquivos tocados>` (falha esperada nos casos novos)
 
-- [ ] T016 [US5] Implementar (P18–P20)
+- [x] T016 [US5] Implementar (P18–P20)
   - **Depende de**: T015
   - **FILES**: editar `cli/src/metrics.mjs`, `cli/src/init.mjs`, `cli/src/init/steps/index.mjs`, `cli/src/init/steps/plugins.mjs` (só env do runner),
     `cli/src/init/steps/docs-ingest.mjs`, `cli/src/init/steps/gitignore.mjs`, `cli/src/init/steps/mcp-hygiene.mjs` (`loadConfig({ cwd, configDir })`),
@@ -222,7 +222,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 ## Phase 8: User Story 8 — doctor multi-conta aponta divergência (P2)
 
-- [ ] T017 [P] [US8] Testes em `cli/test/doctor-multi.test.mjs`
+- [x] T017 [P] [US8] Testes em `cli/test/doctor-multi.test.mjs`
   - **Depende de**: T014
   - **FILES**: criar `cli/test/doctor-multi.test.mjs`
   - **DO_NOT_CHANGE**: outros testes
@@ -235,7 +235,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     - uma conta → nenhum check `*-drift`; nenhum drift vira `fail`
   - **VALIDATE**: `node --test cli/test/doctor-multi.test.mjs` (falha esperada)
 
-- [ ] T018 [US8] Implementar `cli/src/doctor/multi-account.mjs` e ligar no doctor (D13)
+- [x] T018 [US8] Implementar `cli/src/doctor/multi-account.mjs` e ligar no doctor (D13)
   - **Depende de**: T017
   - **FILES**: criar `cli/src/doctor/multi-account.mjs` (`SHARE_LIST`, `treeHash(dir, { max: 2000 })`, `driftChecks(accounts)`), editar `cli/src/doctor.mjs`
     (coleta por conta: realpaths, hashes, ids habilitados do `plugin list` já obtido, nomes de `mcpServers`; chama `driftChecks` se N > 1)
@@ -245,7 +245,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 ## Phase 9: User Story 7 — `deviakit mcp sync` (P2)
 
-- [ ] T019 [P] [US7] Testes em `cli/test/mcp-sync.test.mjs`
+- [x] T019 [P] [US7] Testes em `cli/test/mcp-sync.test.mjs`
   - **Depende de**: T002
   - **FILES**: criar `cli/test/mcp-sync.test.mjs`
   - **DO_NOT_CHANGE**: outros testes
@@ -260,7 +260,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     - `deviakit mcp` sem subcomando ou `mcp foo` → exit 2
   - **VALIDATE**: `node --test cli/test/mcp-sync.test.mjs` (falha esperada: módulo ausente)
 
-- [ ] T020 [US7] Implementar `deviakit mcp sync` (D12, P22)
+- [x] T020 [US7] Implementar `deviakit mcp sync` (D12, P22)
   - **Depende de**: T019, T006
   - **FILES**: criar `cli/src/mcp.mjs`, `cli/src/mcp/sync.mjs`; editar `cli/bin/deviakit.mjs` (só acrescentar `'mcp'` em `COMMANDS`); editar
     `cli/test/bin-shim.test.mjs` só se ele fixar a lista de comandos
@@ -270,7 +270,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 ## Phase 10: User Story 6 — documentação (P3)
 
-- [ ] T021 [P] [US6] Teste de conteúdo `cli/test/docs-fase9.test.mjs`
+- [x] T021 [P] [US6] Teste de conteúdo `cli/test/docs-fase9.test.mjs`
   - **FILES**: criar `cli/test/docs-fase9.test.mjs`
   - **ACCEPT**: `docs/components/multi-account.md` existe e cita `CLAUDE_CONFIG_DIR`, `.claude.json`, `CLAUDE_CODE_PLUGIN_CACHE_DIR`, `plugins/synced`,
     a lista do adendo (`CLAUDE.md`, `RTK.md`, `output-styles`, `statusline`, `settings.json`, `hooks`, `skills`, `rules`, `agents`, `commands`,
@@ -278,7 +278,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     que o kit não cria links; `README.md` e `docs/components/hooks.md` citam `--config-dir`; `hooks.md` cita `CLAUDE_CONFIG_DIR`
   - **VALIDATE**: `node --test cli/test/docs-fase9.test.mjs` (falha esperada)
 
-- [ ] T022 [US6] Escrever a documentação
+- [x] T022 [US6] Escrever a documentação
   - **Depende de**: T021 (e conteúdo final de T010, T012, T018, T020)
   - **FILES**: criar `docs/components/multi-account.md`; editar `docs/components/hooks.md` (seção curta "Pasta da sessão"), `README.md` (install
     multi-conta, `mcp sync`, link para a doc)
@@ -288,7 +288,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 ## Phase 11: Polish
 
-- [ ] T023 Suíte inteira e higiene
+- [x] T023 Suíte inteira e higiene
   - **Depende de**: T001–T022
   - **FILES**: nenhum (só correções mínimas nos arquivos das tarefas anteriores, registradas no relatório)
   - **ACCEPT**: `npm test` verde (0 fail); `install --dry-run` sem flag igual ao da Fase 8; nenhum teste escreve fora de tmp (rodar a suíte num

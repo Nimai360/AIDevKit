@@ -38,7 +38,7 @@ export async function run(ctx) {
       out.push({ level: 'warn', action: 'plugin', target: key, detail: 'dry-run' });
       continue;
     }
-    const r = await ctx.runner.run('claude', ['plugin', 'install', key, '--scope', 'project'], { cwd: ctx.root, timeoutMs: 120000 });
+    const r = await ctx.runner.run('claude', ['plugin', 'install', key, '--scope', 'project'], { cwd: ctx.root, timeoutMs: 120000, ...(ctx.childEnv && { env: ctx.childEnv }) });
     if (r.code === 0 && !r.notFound) {
       out.push({ level: 'ok', action: 'plugin', target: key });
     } else if (r.notFound) {

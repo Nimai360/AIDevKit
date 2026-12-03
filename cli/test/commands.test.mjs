@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -45,8 +46,12 @@ test('shim existe e começa com o shebang', () => {
   assert.ok(shim.startsWith('#!/usr/bin/env node'));
 });
 
-const hasClaude = !spawnSync('claude', ['--version'], { shell: process.platform === 'win32' }).error;
+// Conta descartável: o claude grava .claude.json/backups na pasta de config; nunca na conta real.
+const isoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-cmds-cfg-'));
+process.on('exit', () => fs.rmSync(isoDir, { recursive: true, force: true }));
+const isoEnv = { ...process.env, CLAUDE_CONFIG_DIR: isoDir };
+const hasClaude = !spawnSync('claude', ['--version'], { shell: process.platform === 'win32', env: isoEnv }).error;
 test('claude plugin validate sai 0', { skip: hasClaude ? false : 'claude ausente', timeout: 120000 }, () => {
-  const r = spawnSync('claude', ['plugin', 'validate', pluginRoot], { encoding: 'utf8', shell: process.platform === 'win32' });
+  const r = spawnSync('claude', ['plugin', 'validate', pluginRoot], { encoding: 'utf8', shell: process.platform === 'win32', env: isoEnv });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
