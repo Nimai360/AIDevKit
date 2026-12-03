@@ -65,3 +65,8 @@ test('teste detecta violação (não é vácuo)', () => {
   assert.ok(validateMcpConfig({ mcpServers: { x: { command: 'node', env: { A: 'literal' } } } }).some((e) => e.includes('env A')));
   assert.ok(validateMcpConfig({ mcpServers: { x: { command: 'node', args: ['postgres://u@h/d'] } } }).some((e) => e.includes('segredo')));
 });
+
+test('dotnet declara microsoft-learn http', () => {
+  const { mcpServers } = readMcp('deviakit-dotnet');
+  assert.deepEqual(mcpServers['microsoft-learn'], { type: 'http', url: 'https://learn.microsoft.com/api/mcp' });
+});

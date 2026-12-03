@@ -205,7 +205,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - `teste detecta violação` (prova que o teste não é vácuo): função de validação exportada e chamada com `{mcpServers:{x:{command:'npx',args:['-y','pacote']}}}` → lista de erros contém `versão fixada`
   - **VALIDATE**: `node --test cli/test/mcp-config.test.mjs cli/test/skills.test.mjs`
 
-- [ ] T013 Microsoft Learn MCP no `deviakit-dotnet`
+- [x] T013 Microsoft Learn MCP no `deviakit-dotnet`
   - **MODELO**: Haiku (baixo)
   - **Depende de**: T012
   - **FILES**: criar `plugins/deviakit-dotnet/.mcp.json` (só se ainda não existir; se a Fase 5 já criou o plugin, acrescentar a entrada sem tocar nas demais); editar `cli/test/mcp-config.test.mjs` (acrescentar caso)
