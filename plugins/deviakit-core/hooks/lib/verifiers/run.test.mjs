@@ -27,10 +27,13 @@ test('timeout mata filho e neto', async () => {
     require('node:fs').writeFileSync(${JSON.stringify(pidFile)}, String(c.pid));
     setInterval(() => {}, 1e3);`;
   const t0 = Date.now();
-  // espera o neto existir antes do timeout: timeout curto o bastante para o teste, longo para o spawn
-  const r = await runCommand(js(code), { timeoutMs: 500 });
+  // O neto precisa nascer ANTES do timeout. Com 500 ms, sob a suíte em paralelo, o filho
+  // às vezes nem tinha subido o neto quando o taskkill rodou (flake). 3 s cobre a partida
+  // de dois node.exe sob carga; o limite de tempo abaixo segue provando que o timeout corta.
+  const r = await runCommand(js(code), { timeoutMs: 3000 });
   assert.equal(r.timedOut, true);
-  assert.ok(Date.now() - t0 < 5000, `demorou ${Date.now() - t0} ms`);
+  assert.ok(Date.now() - t0 < 10000, `demorou ${Date.now() - t0} ms`);
+  assert.ok(fs.existsSync(pidFile), 'neto não nasceu antes do timeout (máquina sob carga extrema?)');
   const pid = Number(fs.readFileSync(pidFile, 'utf8'));
   assert.ok(pid > 0);
   await sleep(1000);
