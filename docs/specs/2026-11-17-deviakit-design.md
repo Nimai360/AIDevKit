@@ -511,9 +511,11 @@ Saída padrão ≤ 25 linhas; `--json` para máquina. **CLI e não MCP** em prim
 
 ### 8.2 Mapa teste ↔ código (`testmap.json`) — fase tardia
 
-- .NET: cobertura por teste (coverlet com coleta por teste, ou `dotnet-coverage` + filtro), mapeando teste → arquivos/métodos cobertos. Fallback heurístico: teste referencia símbolo (Serena/Roslyn) → mapeia.
-- TS: vitest/jest com cobertura por arquivo de teste.
-- Gerado no CI (caro) ou sob demanda (`deviakit index --tests`); o hook H10 usa para "testes afetados".
+- .NET: cobertura por classe de teste (uma execução de `dotnet-coverage collect -f cobertura` sobre `dotnet test --no-build --filter FullyQualifiedName~<classe>` por classe), mapeando classe de teste → arquivos/métodos cobertos. `dotnet-coverage` 18.12.0 é ferramenta opcional fixada no manifest (`dotnet tool install -g dotnet-coverage --version 18.12.0`); não exige `coverlet` no csproj do usuário. Granularidade por classe e não por método de teste (Fase 7, D1): é a menor unidade que `--filter` aceita de forma estável sem centenas de execuções.
+- TS: vitest (senão jest) com cobertura por arquivo de teste, usando o pacote de cobertura do próprio projeto; nada é instalado no projeto analisado.
+- Fallback heurístico (sem ferramenta, ou coleta que falhou): regex em Node sobre os símbolos declarados no arquivo de código, procurados nos arquivos de teste (Fase 7, D4). Roslyn/ts-morph ficam como ganho de precisão opcional futuro; sobre-seleção é aceita, sub-seleção não.
+- Módulos (Fase 7, D8): leitura e seleção (`selectTests`) em `plugins/deviakit-core/hooks/lib/` (o H10 roda do cache do plugin); geração em `cli/src/testmap/`, com módulos de stack em `cli/src/testmap/stacks/{dotnet,ts}.mjs`. Hooks nunca geram cobertura.
+- Gerado no CI (caro) ou sob demanda (`deviakit index --tests`, incremental por hash de arquivo); o hook H10, `deviakit tests-for <arquivo|símbolo>` e o impact brief usam a mesma função de seleção para "testes afetados". Configuração em `testmap.*` (§9); acima de `testmap.staleAfterDays` a seleção e o `doctor` (`project:testmap`) avisam.
 - Sem testmap → H10 cai para: testes do projeto do arquivo alterado (.NET: projeto de teste que referencia o csproj; Node/TS: `scripts.test` do `package.json` ou runner local detectado — `vitest related <files>`, `jest --findRelatedTests`, `node --test` —, sempre pelo binário local, sem `npx` e sem shell). Verificador sem runner detectado → só typecheck.
 
 **Verificadores por stack (usados em H10):**
@@ -567,6 +569,10 @@ Precedência: `.deviakit/config.json` (projeto) > `~/.claude/deviakit/config.jso
   "boundaries": {
     "dotnet": { "messagePatterns": [{ "publish": "IReceivedFileSink.Notify*", "topicFrom": "typeName" }] },   // default messagePatterns: []; campo `consume` opcional; topicFrom ∈ typeName|typeArg|firstArgLiteral
     "ts": { "httpClients": ["fetch", "axios", "api.*"] }
+  },
+  "testmap": { "enabled": true, "staleAfterDays": 14, "heuristicFallback": true,   // §8.2; enabled=false → comportamento sem testmap
+    "dotnet": { "coverageTool": "dotnet-coverage", "maxFilterClasses": 50, "coverageTimeoutSec": 900 },   // > maxFilterClasses → projeto de teste inteiro
+    "ts": { "runner": "auto", "coverageTimeoutSec": 900 }   // runner ∈ auto|vitest|jest
   }
 }
 ```

@@ -237,7 +237,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
   - **ACCEPT**: `com testmap: linha testes` (fixture dotnet + testmap, alvo `Calc.cs` → `testes: CalcTests, PipelineTests`); `sem testmap → sem linha`; `testmap corrompido → sem linha e sem lançar`; `testmap.enabled=false → sem linha`; `≤ 12 linhas` preservado com 10 testes afetados (trunca em 3 + `(+7)`)
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/impact-brief.test.mjs plugins/deviakit-core/hooks/lib/test-selection.test.mjs`
 
-- [ ] T019 Alinhar a spec de design com as decisões da fase
+- [x] T019 Alinhar a spec de design com as decisões da fase
   - **Depende de**: T016
   - **FILES**: editar `docs/specs/2026-11-17-deviakit-design.md` (**só** os trechos desta fase: §8.2 cobertura por **classe** (.NET) e **arquivo** (TS) — D1 —, heurístico por regex em Node — D4 —, módulos de stack em `cli/src/testmap/` — D8 —, `dotnet-coverage` 18.12.0 no manifest, `testmap.*` em §9, `tests-for` e `index --tests`); criar `cli/test/spec-fase7.test.mjs`. Reler o arquivo antes: as outras fases também o editam.
   - **DO_NOT_CHANGE**: qualquer outra seção
