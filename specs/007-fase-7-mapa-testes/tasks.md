@@ -162,7 +162,7 @@ registrar o desvio em `specs/007-fase-7-mapa-testes/research.md` (seção D9/D10
 
 ## Phase 4: Superfícies
 
-- [ ] T012 CLI `tests-for` e `index --tests`
+- [x] T012 CLI `tests-for` e `index --tests`
   - **FILES**: criar `cli/src/tests-for.mjs`, `cli/src/testmap/cli.mjs`, `cli/test/testmap/tests-for.test.mjs`; editar `cli/bin/deviakit.mjs` (só acrescentar `'tests-for'` em `COMMANDS` **e remover `'tests-for'` de `RESERVED`** — criado pela Fase 5 T023), `cli/test/query/acceptance.test.mjs` (**só** remover o caso `tests-for reservado`, que deixa de valer), `cli/src/index.mjs` (**arquivo da Fase 5**, já existente: só adicionar o tratamento da flag `--tests` chamando `runTestmapIndex`, sem quebrar `main(args)`/`runIndex`)
   - **Exporta**: `main(args)` de `tests-for` (`<arquivo|símbolo> [--json] [--root <dir>]`); `runTestmapIndex({root, args, io})` de `cli.mjs`. `tests-for` resolve símbolo → arquivo(s) por `declaredSymbols` (T004) sobre os arquivos de código do testmap; chama `selectTests` (T006) com `changedFiles:[alvo]` — **mesma função do H10**; saída humana ≤ 25 linhas pt-BR (cabeçalho, linhas `<id>  <origem>`, comando); `--json` = `Selection`.
   - **DO_NOT_CHANGE**: formato `Selection`; as demais entradas de `COMMANDS`/`RESERVED`; códigos de saída existentes (`main` retorna número, como os demais comandos)

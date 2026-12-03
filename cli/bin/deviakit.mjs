@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-const COMMANDS = ['metrics', 'install', 'sync', 'uninstall', 'doctor', 'init', 'dossier', 'index', 'route', 'impl', 'flow', 'impact', 'docs-ingest'];
+const COMMANDS = ['metrics', 'install', 'sync', 'uninstall', 'doctor', 'init', 'dossier', 'index', 'route', 'impl', 'flow', 'impact', 'docs-ingest', 'tests-for'];
 // Comandos planejados: nome → fase que os entrega (a fase remove daqui ao implementar).
-const RESERVED = { 'tests-for': 'Fase 7' };
+const RESERVED = {};
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd && Object.hasOwn(RESERVED, cmd)) {
   console.error(`${cmd} planejado para a ${RESERVED[cmd]}`);
