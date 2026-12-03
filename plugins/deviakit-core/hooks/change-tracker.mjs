@@ -7,9 +7,9 @@ import path from 'node:path';
 import { runHook } from './lib/runtime.mjs';
 import { appendChanged } from './lib/session-state.mjs';
 
-await runHook('change-tracker', (payload, { home }) => {
+await runHook('change-tracker', (payload, { configDir }) => {
   const file = payload?.tool_input?.file_path;
   if (typeof file !== 'string' || file.length === 0) return { decision: 'allow' };
-  appendChanged(home, payload.session_id, path.resolve(file));
+  appendChanged({ configDir }, payload.session_id, path.resolve(file));
   return { decision: 'allow' };
 });

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { writeAtomic } from '../lib/fsx.mjs';
-import { kitHome } from '../../../plugins/deviakit-core/hooks/lib/paths.mjs';
+import { kitDir } from '../../../plugins/deviakit-core/hooks/lib/paths.mjs';
 
 const FRAGMENT = 'settings.fragment.json';
 const MAX_DIFF_LINES = 40;
@@ -62,10 +62,10 @@ function readState(file) {
   }
 }
 
-export function syncHome(kitRoot, home, { dryRun = false } = {}) {
+export function syncHome(kitRoot, configDir, { dryRun = false } = {}) {
   const src = path.join(kitRoot, 'home');
-  const claude = path.join(home, '.claude');
-  const stateFile = path.join(kitHome(home), 'sync-state.json');
+  const claude = configDir;
+  const stateFile = path.join(kitDir(configDir), 'sync-state.json');
   const state = readState(stateFile);
   const res = { copied: [], unchanged: [], conflicts: [], failed: [] };
   if (!fs.existsSync(src)) return res;

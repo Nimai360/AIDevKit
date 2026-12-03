@@ -16,6 +16,8 @@ export function normalizeCommand(cmd) {
 }
 
 // Chaves "macias": o usuario pode ter a sua; so sobrescreve se ausente ou se ja for do kit.
+// "Do kit" inclui o valor anterior (node "$HOME/.claude/statusline/statusline.mjs"): contem KIT_STATUSLINE e é
+// trocado pelo atual do fragmento (${CLAUDE_CONFIG_DIR:-$HOME/.claude}); comando sem esse trecho é do usuário.
 const KIT_STATUSLINE = 'statusline/statusline.mjs';
 const SOFT_KEYS = {
   statusLine: (cur) => cur === undefined

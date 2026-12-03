@@ -2,6 +2,36 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readJsonPreserving, writeJsonPreserving, writeAtomic } from '../lib/fsx.mjs';
 
+// Conta como { dir, claudeJson }; string = home legado (conta padrão: <home>/.claude e <home>/.claude.json).
+export function asTarget(t) {
+  if (typeof t !== 'string') return t;
+  return { dir: path.join(t, '.claude'), home: t, explicit: false, claudeJson: path.join(t, '.claude.json') };
+}
+
+// Itens do kit cujo destino real (seguindo links, mesmo de ancestral existente) fica fora da pasta da conta:
+// [{ item, realPath }]. São compartilhados com quem linka a mesma pasta base.
+export function sharedItemsOf(targetIn) {
+  const target = asTarget(targetIn);
+  let dirReal;
+  try { dirReal = fs.realpathSync.native(target.dir); } catch { return []; }
+  const key = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
+  const out = [];
+  for (const rel of ITEMS) {
+    let q = path.join(target.dir, rel);
+    const rest = [];
+    while (!fs.existsSync(q) && !isLink(q) && q !== target.dir) { rest.unshift(path.basename(q)); q = path.dirname(q); }
+    let real;
+    try { real = path.join(fs.realpathSync.native(q), ...rest); } catch { continue; }
+    const r = path.relative(key(dirReal), key(real));
+    if (r.startsWith('..') || path.isAbsolute(r)) out.push({ item: rel, realPath: real });
+  }
+  return out;
+}
+
+function isLink(p) {
+  try { return fs.lstatSync(p).isSymbolicLink(); } catch { return false; }
+}
+
 const ITEMS = ['CLAUDE.md', 'RTK.md', 'settings.json', 'output-styles', 'statusline', 'rules/deviakit'];
 const PREFIX = 'deviakit-';
 const PRE_PREFIX = 'pre-restore-';
@@ -69,8 +99,8 @@ function makeBackupDir(root, prefix, now) {
 }
 
 // Copia ITEMS + mcpServers para dir; devolve o manifest (já gravado, sem skills).
-function snapshot(home, dir, now, cjData, opts) {
-  const claude = path.join(home, '.claude');
+function snapshot(target, dir, now, cjData, opts) {
+  const claude = target.dir;
   const manifest = {
     createdAt: now.toISOString(), existed: [], missing: [], mcpServers: 'no-file', skillsMoved: [],
   };
@@ -105,17 +135,18 @@ function snapshot(home, dir, now, cjData, opts) {
 // Nome de skill é um único segmento: sem separador, sem '.'/'..' (não escapa de skills/).
 const validSkill = (s) => typeof s === 'string' && s !== '' && s !== '.' && s !== '..' && !/[\\/]/.test(s);
 
-export function createBackup(home, { skills = [], now = new Date(), ...opts } = {}) {
+export function createBackup(targetIn, { skills = [], now = new Date(), ...opts } = {}) {
   for (const s of skills) {
     if (!validSkill(s)) throw new Error(`nome de skill inválido: ${s}`);
   }
-  const claude = path.join(home, '.claude');
-  const cj = path.join(home, '.claude.json');
+  const target = asTarget(targetIn);
+  const claude = target.dir;
+  const cj = target.claudeJson;
   // Valida .claude.json antes de criar qualquer coisa: JSON inválido aborta sem efeito colateral.
   const cjData = fs.existsSync(cj) ? readJsonPreserving(cj).data : undefined;
 
   const dir = makeBackupDir(path.join(claude, 'backups'), PREFIX, now);
-  const manifest = snapshot(home, dir, now, cjData, opts);
+  const manifest = snapshot(target, dir, now, cjData, opts);
   for (const s of skills) {
     const src = path.join(claude, 'skills', s);
     if (!fs.existsSync(src)) continue;
@@ -136,8 +167,8 @@ function readManifest(file) {
 
 // Backups do kit (nunca pre-restore-*), ordenados por createdAt ISO, desempate por nome.
 // Manifest ilegível: backup pulado e anotado em corrupt ({ file, reason }).
-function listBackups(home, corrupt = []) {
-  const root = path.join(home, '.claude', 'backups');
+function listBackups(targetIn, corrupt = []) {
+  const root = path.join(asTarget(targetIn).dir, 'backups');
   if (!fs.existsSync(root)) return [];
   const out = [];
   for (const name of fs.readdirSync(root)) {
@@ -154,14 +185,16 @@ function listBackups(home, corrupt = []) {
     a.man.createdAt < b.man.createdAt ? -1 : a.man.createdAt > b.man.createdAt ? 1 : cmpKey(sortKey(a.name), sortKey(b.name)));
 }
 
-export function restoreLatest(home, opts) {
-  const all = listBackups(home);
-  return all.length ? restoreBackup(home, all.at(-1).dir, opts) : null;
+export function restoreLatest(target, opts) {
+  const all = listBackups(target);
+  return all.length ? restoreBackup(target, all.at(-1).dir, opts) : null;
 }
 
-// opts: { symlink, onWarn } — ver copyTree.
-export function restoreBackup(home, dir, opts = {}) {
-  const claude = path.join(home, '.claude');
+// opts: { symlink, onWarn } — ver copyTree; skipItems: Set de itens a não tocar (compartilhados com par ativo);
+// originFor(rel): backup de origem de um item compartilhado sem par ativo.
+export function restoreBackup(targetIn, dir, opts = {}) {
+  const target = asTarget(targetIn);
+  const claude = target.dir;
   dir = path.resolve(dir);
   const man = readManifest(path.join(dir, 'manifest.json'));
 
@@ -182,7 +215,7 @@ export function restoreBackup(home, dir, opts = {}) {
       if (!skillSrc.has(s)) skillSrc.set(s, path.join(bdir, 'skills', s));
     }
   };
-  for (const b of listBackups(home, corrupt)) {
+  for (const b of listBackups(target, corrupt)) {
     if (b.man.createdAt >= man.createdAt) addSkills(b.dir, b.man.skillsMoved);
   }
   addSkills(dir, man.skillsMoved);
@@ -197,7 +230,7 @@ export function restoreBackup(home, dir, opts = {}) {
       throw new Error(`backup corrompido: ${f} ilegível: ${e.message}`);
     }
   }
-  const cj = path.join(home, '.claude.json');
+  const cj = target.claudeJson;
   let cjState = null;
   if (man.mcpServers !== 'no-file' && fs.existsSync(cj)) {
     cjState = readJsonPreserving(cj); // lança InvalidJsonError
@@ -206,22 +239,48 @@ export function restoreBackup(home, dir, opts = {}) {
     }
   }
 
+  // Plano por item: restaurar de um backup ou remover. Backup legado: rules/deviakit fora de existed/missing
+  // é pasta do kit, tratada como ausente.
+  const missing = man.existed.includes('rules/deviakit') || man.missing.includes('rules/deviakit')
+    ? man.missing : [...man.missing, 'rules/deviakit'];
+  const plan = new Map();
+  for (const rel of man.existed) plan.set(rel, { op: 'restore', src: path.join(dir, 'files', rel) });
+  for (const rel of missing) plan.set(rel, { op: 'remove' });
+  // Item compartilhado sem par ativo: o "original" vem do backup de origem (originFor), não deste.
+  for (const rel of ITEMS) {
+    const od = opts.originFor?.(rel);
+    if (!od || opts.skipItems?.has(rel)) continue;
+    const origin = path.resolve(od);
+    if (path.basename(path.dirname(origin)) !== 'backups' || !fs.existsSync(path.join(origin, 'manifest.json'))) {
+      opts.onWarn?.({ file: origin, reason: `backup de origem de ${rel} ausente; usando o backup desta conta` });
+      continue;
+    }
+    const om = readManifest(path.join(origin, 'manifest.json'));
+    if (Array.isArray(om.existed) && om.existed.includes(rel)) {
+      const src = path.join(origin, 'files', rel);
+      if (!fs.existsSync(src)) throw new Error(`backup corrompido: falta files/${rel} em ${origin}`);
+      plan.set(rel, { op: 'restore', src });
+    } else if (Array.isArray(om.missing) && om.missing.includes(rel)) {
+      plan.set(rel, { op: 'remove' });
+    }
+  }
+  for (const rel of opts.skipItems ?? []) plan.delete(rel);
+
   // 2) snapshot do estado atual (rede de segurança)
   const preRestoreDir = makeBackupDir(path.join(claude, 'backups'), PRE_PREFIX, new Date());
-  snapshot(home, preRestoreDir, new Date(), cjState ? cjState.data : undefined, opts);
+  snapshot(target, preRestoreDir, new Date(), cjState ? cjState.data : undefined, opts);
 
   const restored = [];
   const failed = [];
 
   // 3) MUTAÇÃO
-  for (const rel of man.existed) {
-    restoreItem(path.join(dir, 'files', rel), path.join(claude, rel), opts);
+  for (const [rel, p] of plan) {
+    if (p.op !== 'restore') continue;
+    restoreItem(p.src, path.join(claude, rel), opts);
     restored.push(rel);
   }
-  // Backup legado: rules/deviakit fora de existed/missing é pasta do kit, tratada como ausente.
-  const missing = man.existed.includes('rules/deviakit') || man.missing.includes('rules/deviakit')
-    ? man.missing : [...man.missing, 'rules/deviakit'];
-  for (const rel of missing) {
+  for (const [rel, p] of plan) {
+    if (p.op !== 'remove') continue;
     const dst = path.join(claude, rel);
     if (fs.existsSync(dst)) {
       fs.rmSync(dst, { recursive: true, force: true });

@@ -60,3 +60,13 @@ test('sid inválido lança e não cria arquivo', () => {
   const files = fs.existsSync(stateDir(home)) ? fs.readdirSync(stateDir(home)) : [];
   assert.deepEqual(files, []);
 });
+
+test('funções aceitam { configDir } e gravam em <configDir>/deviakit/state', () => {
+  const dir = path.join(tmp(), '.claude-acme');
+  appendChanged({ configDir: dir }, 's1', 'C:\Acme\a.cs');
+  assert.deepEqual(readChanged({ configDir: dir }, 's1'), ['C:\Acme\a.cs']);
+  writeVerifyState({ configDir: dir }, 's1', { verifiedLines: 2, round: 1 });
+  assert.deepEqual(readVerifyState({ configDir: dir }, 's1'), { verifiedLines: 2, round: 1 });
+  assert.ok(fs.existsSync(path.join(dir, 'deviakit', 'state', 's1.changed')));
+  assert.ok(fs.existsSync(path.join(dir, 'deviakit', 'state', 's1.verify.json')));
+});

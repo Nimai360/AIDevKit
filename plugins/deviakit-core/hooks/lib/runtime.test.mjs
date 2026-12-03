@@ -160,3 +160,35 @@ test('log extra não sobrescreve campos base', () => {
   assert.equal(r.log[0].hook, 'fixture-hook');
   assert.equal(r.log[0].extra, 1);
 });
+
+// --- Fase 9: pasta da sessão via CLAUDE_CONFIG_DIR ---
+function cleanEnv() {
+  const e = { ...process.env };
+  delete e.CLAUDE_CONFIG_DIR; delete e.DEVIAKIT_HOME; delete e.CLAUDE_CODE_PLUGIN_CACHE_DIR;
+  return e;
+}
+
+test('CLAUDE_CONFIG_DIR (sem DEVIAKIT_HOME) → log em <dir>/deviakit/logs', () => {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-rt9-'));
+  const dir = path.join(t, '.claude-acme');
+  const r = spawnSync(process.execPath, [FIXTURE], {
+    input: '{nope', encoding: 'utf8',
+    env: { ...cleanEnv(), HOME: t, USERPROFILE: t, CLAUDE_CONFIG_DIR: dir, FIXTURE_MODE: 'allow' },
+  });
+  assert.equal(r.status, 0);
+  const lines = fs.readFileSync(path.join(dir, 'deviakit', 'logs', 'hooks.log'), 'utf8').trim().split('\n');
+  assert.equal(JSON.parse(lines[0]).decision, 'error');
+  assert.equal(fs.existsSync(path.join(t, '.claude')), false);
+});
+
+test('DEVIAKIT_HOME vence CLAUDE_CONFIG_DIR (FR-013)', () => {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'dk-rt9-'));
+  const dir = path.join(t, '.claude-acme');
+  const r = spawnSync(process.execPath, [FIXTURE], {
+    input: '{nope', encoding: 'utf8',
+    env: { ...cleanEnv(), DEVIAKIT_HOME: t, CLAUDE_CONFIG_DIR: dir, FIXTURE_MODE: 'allow' },
+  });
+  assert.equal(r.status, 0);
+  assert.equal(fs.existsSync(path.join(t, '.claude', 'deviakit', 'logs', 'hooks.log')), true);
+  assert.equal(fs.existsSync(dir), false);
+});

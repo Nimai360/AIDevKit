@@ -59,7 +59,7 @@ test('retire ∩ plugins = vazio', () => {
 
 test('settings.fragment.json é o do contrato statusline', () => {
   assert.deepEqual(JSON.parse(readFileSync(join(kitRoot, 'home', 'settings.fragment.json'), 'utf8')), {
-    statusLine: { type: 'command', command: 'node "$HOME/.claude/statusline/statusline.mjs"' },
+    statusLine: { type: 'command', command: 'node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline/statusline.mjs"' },
     outputStyle: 'terse',
   });
 });

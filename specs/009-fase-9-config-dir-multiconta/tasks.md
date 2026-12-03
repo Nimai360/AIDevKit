@@ -16,7 +16,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 ## Phase 1: Fundação — resolução de conta (bloqueia tudo)
 
-- [ ] T001 Testes da resolução de conta em `plugins/deviakit-core/hooks/lib/paths.test.mjs`
+- [x] T001 Testes da resolução de conta em `plugins/deviakit-core/hooks/lib/paths.test.mjs`
   - **FILES**: criar `plugins/deviakit-core/hooks/lib/paths.test.mjs`
   - **DO_NOT_CHANGE**: `paths.mjs` (T002); `config.test.mjs` (o caso `kitHome` existente continua valendo)
   - **ACCEPT** (D1–D3, data-model ConfigTarget):
@@ -31,7 +31,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     - `looksLikeConfigDir(dir)`: true com `.credentials.json`, `.claude.json` ou `plugins/`; false para pasta só com `settings.json` + `projects/` (pasta base) e para inexistente
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/paths.test.mjs` (falha esperada: exports ausentes)
 
-- [ ] T002 Implementar a resolução em `plugins/deviakit-core/hooks/lib/paths.mjs`
+- [x] T002 Implementar a resolução em `plugins/deviakit-core/hooks/lib/paths.mjs`
   - **Depende de**: T001
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/paths.mjs` (acrescentar `resolveConfigDir`, `sessionConfigDir`, `claudeJsonPath`,
     `kitDir`, `claudeEnv`, `looksLikeConfigDir`; `kitHome(home)` passa a ser `kitDir(path.join(home, '.claude'))`)
@@ -43,7 +43,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 **Independent Test**: hooks por `spawnSync` com `CLAUDE_CONFIG_DIR` temporário e sem `DEVIAKIT_HOME`.
 
-- [ ] T003 [US5] Testes de hooks com `CLAUDE_CONFIG_DIR`
+- [x] T003 [US5] Testes de hooks com `CLAUDE_CONFIG_DIR`
   - **Depende de**: T002
   - **FILES**: editar (só acrescentar casos) `plugins/deviakit-core/hooks/lib/runtime.test.mjs`, `plugins/deviakit-core/hooks/lib/config.test.mjs`,
     `plugins/deviakit-core/hooks/lib/session-state.test.mjs`, `plugins/deviakit-core/hooks/guard-grep-symbol.test.mjs`
@@ -56,7 +56,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     - guard-grep-symbol: `CLAUDE_CONFIG_DIR` com `<dir>/deviakit/serena-off` libera; legado `<dir>/hooks/.serena-off` libera (FR-014)
   - **VALIDATE**: `node --test plugins/deviakit-core/hooks/lib/runtime.test.mjs plugins/deviakit-core/hooks/lib/config.test.mjs plugins/deviakit-core/hooks/lib/session-state.test.mjs plugins/deviakit-core/hooks/guard-grep-symbol.test.mjs` (falha esperada nos casos novos)
 
-- [ ] T004 [US5] Hooks e libs passam a usar `configDir` (P2–P8)
+- [x] T004 [US5] Hooks e libs passam a usar `configDir` (P2–P8)
   - **Depende de**: T003
   - **FILES**: editar `plugins/deviakit-core/hooks/lib/runtime.mjs` (`configDir = sessionConfigDir(process.env)`; `appendLog(configDir)`;
     `loadConfig({ cwd, configDir })`; handler recebe `{ config, home, configDir, cwd }`), `lib/config.mjs` (`loadConfig({ cwd, home, configDir })`:
@@ -72,7 +72,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 **Independent Test**: install/sync com `--config-dir` e com env, runner falso; árvore de `<home>/.claude` e `<home>/.claude.json` intacta.
 
-- [ ] T005 [US1] Testes de install/sync com conta explícita em `cli/test/install/config-dir.test.mjs`
+- [x] T005 [US1] Testes de install/sync com conta explícita em `cli/test/install/config-dir.test.mjs`
   - **Depende de**: T002
   - **FILES**: criar `cli/test/install/config-dir.test.mjs` (reusar helpers de `cli/test/install/e2e.test.mjs`/`cli/test/helpers/` por import, sem editá-los)
   - **DO_NOT_CHANGE**: testes existentes de `cli/test/install/`
@@ -89,7 +89,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     - sync com `--config-dir` usa `install-state.json` da conta
   - **VALIDATE**: `node --test cli/test/install/config-dir.test.mjs` (falha esperada: `--config-dir` desconhecido)
 
-- [ ] T006 [US1] Conta explícita em install/sync/plugins/backup/home-sync/state (P9–P14, uma conta)
+- [x] T006 [US1] Conta explícita em install/sync/plugins/backup/home-sync/state (P9–P14, uma conta)
   - **Depende de**: T004, T005
   - **FILES**: editar `cli/src/install.mjs` (`parseFlags` com `spec.multi`, `homeExplicit`; `targets(flags, env)`; `validate`, `applyHome`,
     `applySettings`, `applyPluginsStep`, `persistState`, `makeBackup`, `runPostInstall` recebem `target`), `cli/src/sync.mjs`,
@@ -103,7 +103,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
   - **ACCEPT**: T005 verde (menos os casos multi-conta, que são de T009); suíte de install verde; install 2x sem flag continua byte-idêntico
   - **VALIDATE**: `node --test cli/test/install/config-dir.test.mjs cli/test/install/e2e.test.mjs cli/test/install/backup.test.mjs cli/test/install/home-sync.test.mjs cli/test/install/plugins.test.mjs cli/test/install/settings-merge.test.mjs cli/test/install/uninstall-recovery.test.mjs`
 
-- [ ] T007 [US1] Testes do `statusLine` pela pasta da sessão
+- [x] T007 [US1] Testes do `statusLine` pela pasta da sessão
   - **Depende de**: T006
   - **FILES**: editar (só acrescentar casos) `cli/test/install/settings-merge.test.mjs`, `cli/test/statusline.test.mjs`
   - **DO_NOT_CHANGE**: casos existentes
@@ -112,7 +112,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     comandos e procura `<configDir>/statusline/statusline.mjs`
   - **VALIDATE**: `node --test cli/test/install/settings-merge.test.mjs cli/test/statusline.test.mjs` (falha esperada)
 
-- [ ] T008 [US1] Implementar o `statusLine` (P21, D8)
+- [x] T008 [US1] Implementar o `statusLine` (P21, D8)
   - **Depende de**: T007
   - **FILES**: editar `home/settings.fragment.json`, `cli/src/install/settings-merge.mjs` (antes: Serena `get_symbols_overview` para achar como
     o kit reconhece valor próprio/soft key; acrescentar o valor antigo como "valor anterior do kit" substituível), `cli/src/doctor/checks.mjs`
@@ -125,7 +125,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 **Independent Test**: duas contas com `settings.json`, `rules/` e `CLAUDE.md` linkados para a pasta base.
 
-- [ ] T009 [US3] Testes multi-conta em `cli/test/install/multi-account.test.mjs`
+- [x] T009 [US3] Testes multi-conta em `cli/test/install/multi-account.test.mjs`
   - **Depende de**: T006
   - **FILES**: criar `cli/test/install/multi-account.test.mjs`
   - **DO_NOT_CHANGE**: outros testes
@@ -141,7 +141,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     - sync com as duas contas segue as mesmas fases (backup só das pendentes)
   - **VALIDATE**: `node --test cli/test/install/multi-account.test.mjs` (falha esperada)
 
-- [ ] T010 [US3] Laço por conta em três fases e estado multi-conta (D5, D6 lado install)
+- [x] T010 [US3] Laço por conta em três fases e estado multi-conta (D5, D6 lado install)
   - **Depende de**: T008, T009
   - **FILES**: editar `cli/src/install.mjs` (`main`: validar todas → backup de todas → aplicar por conta; `applyTools` só uma vez; cabeçalho
     `conta:`), `cli/src/sync.mjs` (idem), `cli/src/install/state.mjs` (`mergeState` com `configDir`, `peers`, `sharedItems`, `pluginRoot`;
@@ -153,7 +153,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
 
 ## Phase 5: User Story 4 — desinstalar uma conta sem quebrar a outra (P2)
 
-- [ ] T011 [US4] Testes em `cli/test/install/uninstall-shared.test.mjs`
+- [x] T011 [US4] Testes em `cli/test/install/uninstall-shared.test.mjs`
   - **Depende de**: T010
   - **FILES**: criar `cli/test/install/uninstall-shared.test.mjs`
   - **DO_NOT_CHANGE**: outros testes
@@ -168,7 +168,7 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     - uma conta só (sem pares): comportamento atual (`uninstall-recovery` verde)
   - **VALIDATE**: `node --test cli/test/install/uninstall-shared.test.mjs` (falha esperada)
 
-- [ ] T012 [US4] Implementar a regra de compartilhado no uninstall (D6, D11; P15)
+- [x] T012 [US4] Implementar a regra de compartilhado no uninstall (D6, D11; P15)
   - **Depende de**: T011
   - **FILES**: editar `cli/src/uninstall.mjs` (`--config-dir` repetível; laço por conta; `root = <dir>/backups`; `runner.run('claude', …, { env: target.childEnv })`;
     par ativo; transferência de ids), `cli/src/install/backup.mjs` (`restoreBackup(target, dir, { skipItems, originFor })`: pula itens

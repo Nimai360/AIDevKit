@@ -49,3 +49,31 @@ test('file_path com "C:\\Users\\Acme User\\src\\Foo.cs" é código', () => {
   assert.equal(isCodeFile(p), true);
   assert.equal(run({ pattern: 'AuditService', path: p }), 'deny');
 });
+
+// --- Fase 9: CLAUDE_CONFIG_DIR ---
+function runWithConfigDir(dir) {
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: dir };
+  delete env.DEVIAKIT_HOME;
+  const r = spawnSync(process.execPath, [HOOK], {
+    input: JSON.stringify({ tool_name: 'Grep', tool_input: { pattern: 'AuditService' } }), encoding: 'utf8', env,
+  });
+  assert.equal(r.status, 0, r.stderr);
+  return r.stdout.includes('"permissionDecision":"deny"') ? 'deny' : 'allow';
+}
+function dirWithMarker(...segments) {
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dk-gg9-')), '.claude-acme');
+  const file = path.join(dir, ...segments);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, '');
+  return dir;
+}
+
+test('CLAUDE_CONFIG_DIR sem marcador bloqueia', () => {
+  assert.equal(runWithConfigDir(path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dk-gg9-')), '.claude-acme')), 'deny');
+});
+test('CLAUDE_CONFIG_DIR com <dir>/deviakit/serena-off libera', () => {
+  assert.equal(runWithConfigDir(dirWithMarker('deviakit', 'serena-off')), 'allow');
+});
+test('CLAUDE_CONFIG_DIR com legado <dir>/hooks/.serena-off libera (FR-014)', () => {
+  assert.equal(runWithConfigDir(dirWithMarker('hooks', '.serena-off')), 'allow');
+});

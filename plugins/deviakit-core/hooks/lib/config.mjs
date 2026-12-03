@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { kitHome } from './paths.mjs';
+import os from 'node:os';
+import { kitDir } from './paths.mjs';
 
 export const DEFAULTS = {
   guards: {
@@ -65,10 +66,10 @@ function readLayer(file, errors) {
 }
 
 // Precedência: projeto > global > defaults.
-export function loadConfig({ cwd, home } = {}) {
+export function loadConfig({ cwd, home, configDir } = {}) {
   const errors = [];
   let config = structuredClone(DEFAULTS);
-  const files = [path.join(kitHome(home), 'config.json')];
+  const files = [path.join(kitDir(configDir ?? path.join(home ?? os.homedir(), '.claude')), 'config.json')];
   if (cwd) files.push(path.join(cwd, '.deviakit', 'config.json'));
   for (const f of files) {
     const layer = readLayer(f, errors);

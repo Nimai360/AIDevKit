@@ -113,3 +113,21 @@ test('git real: repo temporário sujo → branch + "*"', (t) => {
   const out = render({ workspace: { current_dir: dir } }, { env: NC, git: (d) => defaultGit(d, { timeoutMs: 10000 }), readFile: () => { throw new Error('x'); } });
   assert.equal(out, 'main*');
 });
+
+// --- Fase 9 (D8): doctor aceita os dois comandos e procura em <configDir>/statusline ---
+test('statuslineCheck: aceita comando antigo e novo; arquivo em <configDir>/statusline', async () => {
+  const { statuslineCheck } = await import('../src/doctor/checks.mjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dk sl9 '));
+  const configDir = path.join(dir, '.claude-acme');
+  const cmds = ['node "$HOME/.claude/statusline/statusline.mjs"', 'node "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/statusline/statusline.mjs"'];
+  for (const command of cmds) {
+    const settings = { data: { statusLine: { type: 'command', command } } };
+    assert.equal(statuslineCheck({ home: dir, configDir }, settings)[0].status, 'fail');
+  }
+  fs.mkdirSync(path.join(configDir, 'statusline'), { recursive: true });
+  fs.writeFileSync(path.join(configDir, 'statusline', 'statusline.mjs'), 'x\n');
+  for (const command of cmds) {
+    const settings = { data: { statusLine: { type: 'command', command } } };
+    assert.equal(statuslineCheck({ home: dir, configDir }, settings)[0].status, 'ok');
+  }
+});

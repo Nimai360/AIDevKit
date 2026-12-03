@@ -247,12 +247,12 @@ function outputStyleCheck(ctx, settings) {
   return [ok('output-style', canonical ? style : `personalizado: ${style}`)];
 }
 
-function statuslineCheck(ctx, settings) {
+export function statuslineCheck(ctx, settings) {
   if (settings.error) return [];
   const sl = settings.data.statusLine;
   if (!sl) return [warn('statusline', 'sem statusLine configurada', 'deviakit install')];
   if (!normalizeCommand(sl.command ?? '').includes(KIT_STATUSLINE)) return [ok('statusline', 'personalizada')];
-  return fs.existsSync(path.join(ctx.home, '.claude', 'statusline', 'statusline.mjs'))
+  return fs.existsSync(path.join(ctx.configDir ?? path.join(ctx.home, '.claude'), 'statusline', 'statusline.mjs'))
     ? [ok('statusline', 'kit')]
     : [fail('statusline', 'statusline.mjs ausente em ~/.claude/statusline', 'deviakit sync')];
 }

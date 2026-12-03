@@ -36,7 +36,7 @@ test('mergeState grava kitRoot', () => {
 test('persistState grava kitRoot do io', () => {
   const home = tmp();
   persistState({ io: { kitRoot: '/k', now: () => new Date() }, flags: { home }, manifest: { kitVersion: '0.1.0' } }, {});
-  assert.equal(readState(home).kitRoot, '/k');
+  assert.equal(readState(path.join(home, '.claude')).kitRoot, '/k');
 });
 
 test('shim: encaminha argumentos e exit code', () => {

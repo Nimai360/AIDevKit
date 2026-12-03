@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runHook } from './lib/runtime.mjs';
-import { kitHome } from './lib/paths.mjs';
+import { kitDir } from './lib/paths.mjs';
 import { validSessionId } from './lib/session-state.mjs';
 import { defaultRun } from './lib/graphify.mjs';
 import { buildImpactBrief, formatImpactBrief, impactKey, graphSource } from './lib/impact-brief.mjs';
@@ -58,7 +58,7 @@ async function briefFor(root, file, key, run) {
   return entry;
 }
 
-export async function handler(payload, { config, home, cwd }, { run = defaultRun } = {}) {
+export async function handler(payload, { config, home, configDir, cwd }, { run = defaultRun } = {}) {
   const cfg = config?.impactBrief ?? {};
   if (cfg.enabled === false) return undefined;
   const file = payload?.tool_input?.file_path;
@@ -73,7 +73,7 @@ export async function handler(payload, { config, home, cwd }, { run = defaultRun
   if (!graphSource(root) && !fs.existsSync(path.join(root, '.deviakit', 'boundaries.json'))) return undefined;
 
   const key = impactKey(root, abs);
-  const stateFile = path.join(kitHome(home), 'state', `${sid}.impact.json`);
+  const stateFile = path.join(kitDir(configDir ?? path.join(home, '.claude')), 'state', `${sid}.impact.json`);
   const state = readJson(stateFile);
   const seen = state?.version === 1 && Array.isArray(state.seen) ? state.seen : [];
   if (seen.includes(key)) return undefined;

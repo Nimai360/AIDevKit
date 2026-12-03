@@ -31,9 +31,9 @@ function targetsCode(input) {
 
 const ALLOW = { decision: 'allow' };
 
-await runHook('guard-grep-symbol', (payload, { home, cwd }) => {
+await runHook('guard-grep-symbol', (payload, { configDir, cwd }) => {
   if (payload.tool_name !== 'Grep') return ALLOW;
-  if (serenaOff(home)) return ALLOW;
+  if (serenaOff(configDir)) return ALLOW;
 
   const input = payload.tool_input || {};
   const pattern = String(input.pattern || '');

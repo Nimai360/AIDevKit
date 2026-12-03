@@ -1,7 +1,8 @@
 // Estado por sessão (H9/H10/H11) em <kitHome>/state/. Ver specs/003-fase-3-feedback-licao/data-model.md.
 import fs from 'node:fs';
 import path from 'node:path';
-import { kitHome } from './paths.mjs';
+import os from 'node:os';
+import { kitDir } from './paths.mjs';
 
 const SID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 
@@ -9,20 +10,26 @@ export function validSessionId(sid) {
   return typeof sid === 'string' && SID_RE.test(sid);
 }
 
-function fileFor(home, sid, suffix) {
+// `where`: { configDir } (pasta da conta) ou string (legado: home, que vira <home>/.claude).
+function kitOf(where) {
+  if (where && typeof where === 'object' && where.configDir) return kitDir(where.configDir);
+  return kitDir(path.join(typeof where === 'string' ? where : os.homedir(), '.claude'));
+}
+
+function fileFor(where, sid, suffix) {
   if (!validSessionId(sid)) throw new Error('session_id inválido');
-  const dir = path.join(kitHome(home), 'state');
+  const dir = path.join(kitOf(where), 'state');
   return { dir, file: path.join(dir, sid + suffix) };
 }
 
-export function appendChanged(home, sid, file) {
-  const t = fileFor(home, sid, '.changed');
+export function appendChanged(where, sid, file) {
+  const t = fileFor(where, sid, '.changed');
   fs.mkdirSync(t.dir, { recursive: true });
   fs.appendFileSync(t.file, String(file) + '\n');
 }
 
-export function readChanged(home, sid) {
-  const { file } = fileFor(home, sid, '.changed');
+export function readChanged(where, sid) {
+  const { file } = fileFor(where, sid, '.changed');
   let text;
   try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
   return text.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.length > 0);
@@ -30,8 +37,8 @@ export function readChanged(home, sid) {
 
 const nonNegInt = (v) => (Number.isInteger(v) && v >= 0 ? v : 0);
 
-export function readVerifyState(home, sid) {
-  const { file } = fileFor(home, sid, '.verify.json');
+export function readVerifyState(where, sid) {
+  const { file } = fileFor(where, sid, '.verify.json');
   let text;
   try { text = fs.readFileSync(file, 'utf8'); } catch { return { verifiedLines: 0, round: 0 }; }
   try {
@@ -43,8 +50,8 @@ export function readVerifyState(home, sid) {
   }
 }
 
-export function writeVerifyState(home, sid, state) {
-  const t = fileFor(home, sid, '.verify.json');
+export function writeVerifyState(where, sid, state) {
+  const t = fileFor(where, sid, '.verify.json');
   fs.mkdirSync(t.dir, { recursive: true });
   const body = JSON.stringify({
     verifiedLines: nonNegInt(state?.verifiedLines),
