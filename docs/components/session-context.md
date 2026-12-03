@@ -26,7 +26,7 @@ Faz a IA começar cada sessão sabendo onde o trabalho parou: um resumo curto in
 | 48 | `db-plugin` | 6 | só com `--with-db`: habilita `deviakit-db@deviakit` no `.claude/settings.json` do projeto |
 | 50 | `dotdir` | 4 | cria `.deviakit/` sem sobrescrever |
 | 60 | `gitignore` | 4 | mantém o bloco `# >>> deviakit` |
-| 70 | `index` | 5 | reservado |
+| 70 | `index` | 5 | roda o `deviakit index` dos stacks com adapter (fronteiras + grafo mesclado); falha de adapter vira ⚠, nunca derruba o init |
 | 80 | `suggest` | 4 | só sugestões de próximos passos |
 
 ### Como estender (Fases 5/6)

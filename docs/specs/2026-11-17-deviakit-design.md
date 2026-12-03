@@ -75,7 +75,7 @@ DevIAKit/
 │  │  ├─ hooks/*.mjs  (+ *.test.mjs)
 │  │  ├─ skills/<nome>/SKILL.md
 │  │  ├─ commands/*.md             # slash commands finos que chamam o CLI
-│  │  └─ .mcp.json                 # MCPs globais (context7, ast-grep, llm-bridge)
+│  │  └─ .mcp.json                 # MCPs globais (context7, llm-bridge); ast-grep é CLI (D2 da Fase 6)
 │  ├─ deviakit-dotnet/             # adapter C#: índice de fronteiras, testmap, verify
 │  ├─ deviakit-ts/                 # adapter TS/JS
 │  └─ deviakit-db/                 # MCP de schema read-only (opt-in)
@@ -242,7 +242,7 @@ Saída em ≤ 40 linhas; `--json` para máquina.
 - Verificação: teste > script; teste exercita o caminho de produção; build+teste+lint antes de "pronto".
 - Diagnóstico: hipótese refutável; 2 tentativas sem hipótese nova = parar; teste que falha antes do fix.
 - Premissas explícitas antes de implementar (nova, §7.3 S6).
-- Roteamento de ferramentas em **1 tabela de até 6 linhas** (Serena / graphify path / ast-grep / deviakit flow / Explore / Context7). **Hoje só 3 ferramentas** (Serena, `graphify path`, Explore): `deviakit flow` nasce na Fase 5 e ast-grep/Context7 na Fase 6; as fases acrescentam as suas, máx. 6 (Fase 2, D5).
+- Roteamento de ferramentas em **1 tabela de até 6 linhas** (Serena / graphify path / ast-grep / deviakit flow / Explore / Context7). Uma linha por ferramenta, as 6 presentes: Serena e `graphify path` (Fase 2), `deviakit flow` (Fase 5), ast-grep e Context7 (Fase 6), Explore (Fase 2, D5).
 - Ponteiros de uma linha para as skills ("delegação ao Codex → skill `codex-collaboration`").
 - Engineering/Architecture/Config/Secrets: **condensar** para bullets de 1 linha (hoje são seções inteiras).
 
@@ -595,42 +595,44 @@ Precedência: `.deviakit/config.json` (projeto) > `~/.claude/deviakit/config.jso
 
 Cada fase termina com `deviakit metrics` comparado ao baseline. Componente sem ganho é revisto ou removido.
 
+**Estado (2026-12-02):** a parte construível das Fases 0–7 está implementada e testada (`npm test` verde). Os itens marcados **[MANUAL]** abaixo dependem de uso real ou de máquina limpa e ficam com o usuário; a tarefa correspondente de cada `specs/00N-*/tasks.md` está entre parênteses.
+
 ### Fase 0 — Medição (antes de tudo)
 - CLI `deviakit metrics` + `--baseline`, com testes sobre fixture.
 - Coletar baseline de ≥ 5 sessões reais de trabalho.
-- **Aceite:** baseline gravado; números conferidos contra o ccusage (diferença ≤ 2%).
+- **Aceite:** baseline gravado; números conferidos contra o ccusage (diferença ≤ 2%). Conferido: Δ ≤ 0,1% (`docs/components/metrics.md`).
 
 ### Fase 1 — Esqueleto portátil
 - Repo, manifest, `install.ps1/.sh`, `doctor`, `sync`, `uninstall`, merge de settings.
 - Migração dos hooks existentes (H1–H5) para `deviakit-core`, com testes.
 - Migração das skills existentes e do llm-bridge.
-- **Aceite:** em VM/usuário Windows limpo: clone + install + login → `doctor` todo ✓; hooks migrados passam nos testes antigos; `install` 2× idempotente; `uninstall` restaura.
+- **Aceite [MANUAL] (Fase 1, Task 19):** em VM/usuário Windows limpo: clone + install + login → `doctor` todo ✓; hooks migrados passam nos testes antigos; `install` 2× idempotente; `uninstall` restaura.
 
 ### Fase 2 — CLAUDE.md enxuto + estilo + statusline
 - CLAUDE.md ≤ orçamento; tabela de rastreio de migração; output style; statusline.
 - **Aceite:** nenhuma regra perdida (tabela 100% preenchida); tokens de system/contexto inicial por sessão caem (medido); cache hit não piora.
-- **Critério de medição (D13):** `initialContextTokens` = média, sobre sessões principais com ≥ 1 usage, de `input + cacheRead + cacheWrite` do 1º `usage` da sessão; queda ≥ 1500 tokens e `cacheHitRate` não pior que −0,01 (T026, manual).
+- **Critério de medição (D13):** `initialContextTokens` = média, sobre sessões principais com ≥ 1 usage, de `input + cacheRead + cacheWrite` do 1º `usage` da sessão; queda ≥ 1500 tokens e `cacheHitRate` não pior que −0,01 **[MANUAL] (T026, T027)**.
 
 ### Fase 3 — Assertividade I (feedback + lição)
 - H9, H10 (verify-gate), H11, skills S4 `lesson-loop`, S6 `assumptions-first`, S5 `characterization-test`; comandos `/deviakit-core:dk-lesson` e `/deviakit-core:dk-metrics`; graphify fixado em 0.9.65 (`graphify update .` conferido).
-- **Aceite:** fixtures dos hooks passando; em 2 semanas de uso, a taxa de retrabalho cai vs baseline **ou** o relatório mostra erros pegos pelo verify-gate antes do usuário.
+- **Aceite:** fixtures dos hooks passando; **[MANUAL] (T020)** em 2 semanas de uso, a taxa de retrabalho cai vs baseline **ou** o relatório mostra erros pegos pelo verify-gate antes do usuário.
 
 ### Fase 4 — Contexto de sessão
 - H6 session-brief, S2 `feature-dossier`, S1 `context-bootstrap`, `deviakit init`, H7.
-- **Aceite:** sessão retomada após `/clear` continua a feature sem reler arquivos já resumidos no dossiê (medido: Reads na 1ª etapa da sessão caem).
+- **Aceite [MANUAL] (T022):** sessão retomada após `/clear` continua a feature sem reler arquivos já resumidos no dossiê (medido: Reads na 1ª etapa da sessão caem).
 
 ### Fase 5 — Fronteiras
 - Decisão Graphify (ADR 0001), núcleo `index/flow/impact/impl/route`, adapter dotnet, adapter ts, H8 impact-brief, S3.
-- **Aceite:** aceites de §8.1 em fixtures; em um projeto real do usuário, `flow` de um fluxo conhecido confere com o caminho real validado pelo usuário.
+- **Aceite:** aceites de §8.1 em fixtures; **[MANUAL] (T032)** em um projeto real do usuário, `flow` de um fluxo conhecido confere com o caminho real validado pelo usuário.
 
 ### Fase 6 — Ferramentas externas
 - `deviakit docs-ingest` (§8.3, MarkItDown), Spec Kit no `init` (S9),
 - Context7, ast-grep (CLI vs MCP decidido por medição), Microsoft Learn MCP no adapter dotnet, `deviakit-db` opt-in, S8 `architecture-rules`.
-- **Aceite:** `doctor` checa cada uma; DB MCP comprovadamente read-only (teste tenta DML e falha).
+- **Aceite:** `doctor` checa cada uma; DB MCP comprovadamente read-only (teste tenta DML e falha; roda com Node ≥ 22.13). **[MANUAL] (T024)** uso real.
 
 ### Fase 7 — Mapa de testes
 - testmap .NET e TS; H10 usa testes afetados.
-- **Aceite:** tempo médio do verify-gate cai vs "rodar o projeto de teste inteiro"; nenhum teste afetado é perdido na fixture.
+- **Aceite:** nenhum teste afetado é perdido na fixture; **[MANUAL] (T017)** tempo médio do verify-gate cai vs "rodar o projeto de teste inteiro" num projeto real.
 
 ---
 
