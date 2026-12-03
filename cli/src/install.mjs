@@ -141,6 +141,7 @@ export function applyHome(ctx) {
     (flags.dryRun ? rep.warn : rep.fail)('conflict', c.file, 'difere do kit; arquivo mantido');
     io.out(rep.clean(c.diff.split('\n').map((l) => `    ${l}`).join('\n')));
   }
+  for (const f of r.failed) rep.fail('copy', f.file, f.reason);
   return r;
 }
 

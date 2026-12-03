@@ -67,7 +67,7 @@ export function syncHome(kitRoot, home, { dryRun = false } = {}) {
   const claude = path.join(home, '.claude');
   const stateFile = path.join(kitHome(home), 'sync-state.json');
   const state = readState(stateFile);
-  const res = { copied: [], unchanged: [], conflicts: [] };
+  const res = { copied: [], unchanged: [], conflicts: [], failed: [] };
   if (!fs.existsSync(src)) return res;
   let dirty = false;
 
@@ -80,8 +80,13 @@ export function syncHome(kitRoot, home, { dryRun = false } = {}) {
 
     if (destBytes === null || (destHash !== kitHash && destHash === state[rel])) {
       if (!dryRun) {
-        fs.mkdirSync(path.dirname(to), { recursive: true });
-        writeAtomic(to, kitBytes);
+        try {
+          fs.mkdirSync(path.dirname(to), { recursive: true });
+          writeAtomic(to, kitBytes);
+        } catch (e) {
+          res.failed.push({ file: rel, reason: e.code ? `${e.code}: ${e.message}` : String(e.message) });
+          continue;
+        }
         state[rel] = kitHash; dirty = true;
       }
       res.copied.push(rel);

@@ -37,7 +37,17 @@ PreToolUse `Bash|PowerShell`, opcional e inerte por padrão. Bloqueia `dotnet bu
 
 ## guard-config-protection e guard-git-no-verify (Fase 8)
 
-Nunca bloqueiam: devolvem so `additionalContext` (aviso), sem `permissionDecision`. `guard-config-protection` avisa ao editar arquivos de configuracao de lint/format/build; `guard-git-no-verify` avisa quando o comando git usa `--no-verify` (ou equivalente). Autorizacao pelo ultimo prompt humano: se o ultimo prompt do usuario cita o arquivo ou a flag, nao ha aviso. Fail-open como os demais guards.
+Nunca bloqueiam: o aviso sai como `systemMessage` (aparece na tela) mais `additionalContext` (chega ao modelo, para entrar no relatorio final), sem `permissionDecision`. Fail-open como os demais guards. Em ambos, a autorizacao vem do **ultimo prompt humano** (lido do transcript so quando o hook ja ia avisar): se ele pediu a mudanca, nao ha aviso.
+
+`guard-config-protection` (Edit/MultiEdit/Write) avisa em 3 casos:
+
+1. editar config de lint/analyzer que **ja existe** (`.editorconfig`, `.globalconfig`, `Directory.Build.props/targets`, `.ruleset`, `stylecop.json`, eslint, prettier, biome, `tsconfig*.json`, stylelint);
+2. `.csproj/.vbproj/.fsproj/.props/.targets` **ganhando** supressao (`NoWarn`, `WarningsNotAsErrors`, `TreatWarningsAsErrors` false, `Nullable` disable, analyzers desligados);
+3. codigo **ganhando** supressao (`#pragma warning disable`, `[SuppressMessage]`, `@ts-ignore/@ts-nocheck/@ts-expect-error`, `eslint-disable`, `noqa`, `type: ignore`, `ReSharper disable`, `nolint`).
+
+Nao avisa ao criar config novo, em edicao comum, nem ao manter ou remover supressao (conta antes/depois do trecho tocado). Autorizacao: nos config existentes, o prompt cita o nome do arquivo (ex.: `tsconfig`); nas supressoes, o prompt tem palavras como `pragma`, `nowarn`, `suppress`, `nullable`, `eslint-disable`, `noqa`, `analyzer`. "warning" ou "aviso" sozinhos nao autorizam.
+
+`guard-git-no-verify` (Bash/PowerShell) avisa quando o comando pula os hooks do git: `--no-verify` em commit/push/merge/rebase/cherry-pick/am/revert/pull, `git commit -n` e troca de `core.hooksPath`. Autorizacao: o prompt cita `no-verify` ou `hooksPath`, ou diz "pular o hook", "skip hooks" ou "sem hooks". E analise estatica do texto: bypass montado em runtime (variavel, eval, alias) nao e pego.
 
 ## H8 impact-brief: modo
 

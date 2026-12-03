@@ -262,3 +262,35 @@ Antes de editar arquivo compartilhado, abrir com Serena (`get_symbols_overview`/
 | 8 docs | FR-025 | T015 |
 | fora do escopo | FR-026 | T007 (sem dotnet-build-drive), T011 (sem Autonomia), T013 (sem module-regression) |
 | restrições | FR-027 | T016 |
+
+## Phase 8: Convergence
+
+- [x] T018 Fazer `syncHome` registrar a falha por arquivo e seguir com os demais quando `~/.claude/rules` é link quebrado per spec Edge Cases ("link quebrado: falha registrada e o resto continua") (contradicts, MEDIUM)
+  - **Evidência**: com `~/.claude/rules` = junction para pasta inexistente, `syncHome` lança `ENOENT mkdir ...\.claude\rules\deviakit` e aborta a sincronização inteira (`statusline/` e o que vem depois na ordem não são copiados); research D4/quickstart aceitam o erro subindo, o spec exige registrar e continuar
+  - **FILES**: editar `cli/src/install/home-sync.mjs` (try/catch por arquivo no laço de `syncHome`: erro → `res.failed.push({ file: rel, reason })`, sem gravar estado do arquivo; campo novo `failed: []` no retorno), `cli/src/install.mjs` (`applyHome`: `rep.fail('copy', f.file, f.reason)` para cada `r.failed`), `cli/test/install/home-sync.test.mjs` (só acrescentar caso `home-sync: rules link quebrado` — junction para pasta removida, skip em EPERM/EACCES: `failed` contém `rules/deviakit/review-focus.md` e `csharp-review.md`, o link continua link, os demais arquivos de `home/` são copiados)
+  - **DO_NOT_CHANGE**: assinatura de `syncHome` e campos existentes do retorno (`copied`, `unchanged`, `conflicts`); `sync.mjs` (usa só `.copied`); `backup.mjs`; casos existentes dos testes
+  - **ACCEPT**: caso novo falha antes (lança ENOENT) e passa depois; link nunca substituído; suíte de install verde
+  - **VALIDATE**: `node --test cli/test/install/home-sync.test.mjs cli/test/install/e2e.test.mjs cli/test/install/backup.test.mjs`
+
+- [x] T019 Corrigir a seção Fase 8 de `docs/components/hooks.md` para o comportamento real dos 2 hooks per FR-025 / FR-001 / FR-004 (partial, LOW)
+  - **Evidência**: o texto diz "devolvem so `additionalContext`" (o ramo `warn` do `runtime.mjs` emite também `systemMessage`, que aparece na tela); diz que `guard-config-protection` avisa só "ao editar arquivos de configuracao" (o hook também avisa quando `.csproj/.props/.targets` ou código ganham supressão: `NoWarn`, `#pragma warning disable`, `@ts-ignore`...); diz que autoriza quando o prompt "cita o arquivo ou a flag" (supressão é autorizada por palavras como `pragma`/`nowarn`/`suppress` — "warning" sozinho não; no-verify também por "pular o hook"/"skip hooks"/"sem hooks")
+  - **FILES**: editar só a seção `## guard-config-protection e guard-git-no-verify (Fase 8)` de `docs/components/hooks.md`
+  - **DO_NOT_CHANGE**: tabela e demais seções de `hooks.md`
+  - **ACCEPT**: seção cita `systemMessage` + `additionalContext`, sem `permissionDecision`; lista os 3 gatilhos do config-protection (config existente, supressão em projeto, supressão em código) e que criar config novo/manter/remover supressão não avisa; descreve as regras de autorização de cada hook; `docs-fase8` e `repo-hygiene` verdes
+  - **VALIDATE**: `node --test cli/test/docs-fase8.test.mjs cli/test/repo-hygiene.test.mjs`
+
+- [x] T020 Completar `docs/components/rules.md` per FR-025 / FR-011 / FR-015 / spec Edge Cases (partial, LOW)
+  - **Depende de**: T018 (mesmo comportamento de link quebrado)
+  - **FILES**: editar `docs/components/rules.md`
+  - **DO_NOT_CHANGE**: demais docs
+  - **ACCEPT**: cita os `paths:` de `review-focus.md` (`**/*.ts`, `**/*.tsx`, `**/*.js`, `**/*.jsx`, `**/*.mjs`, `**/*.py`); Desinstalação diz que `~/.claude/rules` é removida quando o install a criou e ela ficou vazia (nunca se for link), e que backup anterior à Fase 8 também remove `rules/deviakit`; arquivo de regra editado pelo usuário vira conflito no `sync` (mantido); link quebrado: falha registrada por arquivo e o resto segue (T018); `docs-fase8` e `repo-hygiene` verdes
+  - **VALIDATE**: `node --test cli/test/docs-fase8.test.mjs cli/test/repo-hygiene.test.mjs`
+
+- [x] T021 Acrescentar o e2e `install cria rules/deviakit e uninstall remove` (HOME sem `rules`) per T009 ACCEPT / US3/AC1 / SC-002 (missing, LOW)
+  - **Evidência**: `cli/test/install/e2e.test.mjs` só tem o caso com link (`rules via link: ...`, só confere `review-focus.md`) e a "arvore identica" (cobre a remoção só implicitamente); o caso sem link pedido em T009 não existe
+  - **FILES**: editar `cli/test/install/e2e.test.mjs` (só acrescentar o caso: após install existem `~/.claude/rules/deviakit/review-focus.md` e `csharp-review.md`; após uninstall `~/.claude/rules` não existe)
+  - **DO_NOT_CHANGE**: casos e helpers existentes; código de produção
+  - **ACCEPT**: caso novo verde contra o código atual (teste de regressão; não há implementação a fazer)
+  - **VALIDATE**: `node --test cli/test/install/e2e.test.mjs`
+
+Convergido (2026-12-03): T001–T016 e T018–T021 feitos; npm test 1435 pass / 0 fail / 26 skip. Resta só a T017 (MANUAL).

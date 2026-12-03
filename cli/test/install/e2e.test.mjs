@@ -545,3 +545,16 @@ test('rules via link: install -> uninstall remove rules/deviakit e preservam lin
   assert.ok(fs.lstatSync(link).isSymbolicLink());
   assert.equal(fs.readFileSync(path.join(outside, 'user.md'), 'utf8'), 'Acme\n');
 });
+
+test('install cria rules/deviakit e uninstall remove', async () => {
+  const home = mkHome();
+  const rules = path.join(home, '.claude', 'rules');
+  assert.equal(fs.existsSync(rules), false);
+  const a = await run(install, [], home);
+  assert.equal(a.code, 0, a.c.all());
+  assert.ok(fs.existsSync(path.join(rules, 'deviakit', 'review-focus.md')));
+  assert.ok(fs.existsSync(path.join(rules, 'deviakit', 'csharp-review.md')));
+  const u = await run(uninstall, [], home);
+  assert.equal(u.code, 0, u.c.all());
+  assert.equal(fs.existsSync(rules), false);
+});
