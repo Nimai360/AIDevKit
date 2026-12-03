@@ -1,0 +1,14 @@
+# Somente leitura de schema. A DSN vem do ambiente; nunca escreva a DSN aqui.
+# Garantia forte = usuario de banco so com SELECT em catalogo (o modo readonly e guardrail).
+[[sources]]
+id = "main"
+dsn = "${DEVIAKIT_DB_DSN}"
+
+[[tools]]
+name = "execute_sql"
+source = "main"
+readonly = true
+
+[[tools]]
+name = "search_objects"
+source = "main"

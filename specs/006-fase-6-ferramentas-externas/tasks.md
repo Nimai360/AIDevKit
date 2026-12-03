@@ -215,7 +215,7 @@ existente; não usar grep/Read para achar símbolo em `.mjs`. Antes de editar ar
     - invariantes gerais continuam verdes (a entrada tem `type`)
   - **VALIDATE**: `node --test cli/test/mcp-config.test.mjs`
 
-- [ ] T014 Plugin `deviakit-db` (opt-in, DBHub read-only)
+- [x] T014 Plugin `deviakit-db` (opt-in, DBHub read-only)
   - **MODELO**: Sonnet (médio)
   - **Depende de**: T013
   - **FILES**: criar `plugins/deviakit-db/.claude-plugin/plugin.json`, `plugins/deviakit-db/.mcp.json`, `plugins/deviakit-db/dbhub.toml` (conteúdos **exatos** de `contracts/mcp-servers.md`); editar `.claude-plugin/marketplace.json` (acrescentar a entrada `deviakit-db` ao fim de `plugins`), `cli/test/mcp-config.test.mjs` (acrescentar casos)

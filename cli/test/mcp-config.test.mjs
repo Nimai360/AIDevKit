@@ -70,3 +70,79 @@ test('dotnet declara microsoft-learn http', () => {
   const { mcpServers } = readMcp('deviakit-dotnet');
   assert.deepEqual(mcpServers['microsoft-learn'], { type: 'http', url: 'https://learn.microsoft.com/api/mcp' });
 });
+
+// Invariante 6 de contracts/mcp-servers.md: parse mínimo dos blocos [[sources]]/[[tools]] do dbhub.toml.
+export function validateDbhubToml(text) {
+  const errors = [];
+  const blocks = [];
+  let cur = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/#.*$/, '').trim();
+    if (!line) continue;
+    const head = line.match(/^\[\[(\w+)\]\]$/);
+    if (head) { cur = { kind: head[1], keys: {} }; blocks.push(cur); continue; }
+    const kv = line.match(/^(\w+)\s*=\s*(.+)$/);
+    if (kv && cur) cur.keys[kv[1]] = kv[2].trim();
+  }
+  const unq = (v) => v?.replace(/^"(.*)"$/, '$1');
+  for (const b of blocks.filter((x) => x.kind === 'tools')) {
+    const name = unq(b.keys.name);
+    if (name === 'execute_sql' && b.keys.readonly !== 'true') errors.push('execute_sql sem readonly');
+    if (['explain_sql', 'health_check'].includes(name)) errors.push(`ferramenta proibida: ${name}`);
+    if ('statement' in b.keys) errors.push(`custom tool com statement: ${name}`);
+  }
+  const sources = blocks.filter((x) => x.kind === 'sources');
+  if (sources.length === 0) errors.push('sem [[sources]]');
+  for (const s of sources) if (s.keys.dsn !== '"${DEVIAKIT_DB_DSN}"') errors.push(`dsn deve ser "\${DEVIAKIT_DB_DSN}" (fonte ${unq(s.keys.id)})`);
+  return errors;
+}
+
+const DB = path.join(PLUGINS, 'deviakit-db');
+const DSN_LITERAL = /:\/\/[^$\s"]*@/;
+
+test('db: .mcp.json', () => {
+  const { mcpServers } = readMcp('deviakit-db');
+  assert.deepEqual(mcpServers.dbhub, {
+    command: 'npx',
+    args: ['-y', '@bytebase/dbhub@2.1.0', '--config', '${CLAUDE_PLUGIN_ROOT}/dbhub.toml'],
+    env: { DEVIAKIT_DB_DSN: '${DEVIAKIT_DB_DSN}' },
+  });
+});
+
+test('db: toml somente leitura', () => {
+  const text = fs.readFileSync(path.join(DB, 'dbhub.toml'), 'utf8');
+  assert.deepEqual(validateDbhubToml(text), []);
+  assert.match(text, /^\[\[tools\]\]\s*\nname = "execute_sql"\s*\nsource = "main"\s*\nreadonly = true/m);
+});
+
+test('db: sem DSN literal', () => {
+  for (const f of ['dbhub.toml', '.mcp.json']) assert.doesNotMatch(fs.readFileSync(path.join(DB, f), 'utf8'), DSN_LITERAL, f);
+});
+
+test('marketplace lista deviakit-db', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(KIT, '.claude-plugin', 'marketplace.json'), 'utf8'));
+  const p = m.plugins.find((x) => x.name === 'deviakit-db');
+  assert.ok(p, 'deviakit-db ausente do marketplace');
+  assert.ok(fs.existsSync(path.join(KIT, p.source)), p.source);
+  const pj = JSON.parse(fs.readFileSync(path.join(KIT, p.source, '.claude-plugin', 'plugin.json'), 'utf8'));
+  assert.equal(pj.name, 'deviakit-db');
+  assert.equal(pj.license, 'MIT');
+});
+
+test('manifest: deviakit-db opt-in', () => {
+  const man = JSON.parse(fs.readFileSync(path.join(KIT, 'deviakit.manifest.json'), 'utf8'));
+  const db = man.plugins.find((p) => p.id === 'deviakit-db@deviakit');
+  assert.equal(db.default, false);
+  assert.ok(!('enableWhen' in db));
+});
+
+test('teste do toml detecta violação (não é vácuo)', () => {
+  const ok = '[[sources]]\nid = "main"\ndsn = "${DEVIAKIT_DB_DSN}"\n';
+  assert.ok(validateDbhubToml(`${ok}[[tools]]\nname = "execute_sql"\nsource = "main"\n`).includes('execute_sql sem readonly'));
+  assert.ok(validateDbhubToml(`${ok}[[tools]]\nname = "execute_sql"\nreadonly = false\n`).includes('execute_sql sem readonly'));
+  assert.ok(validateDbhubToml(`${ok}[[tools]]\nname = "health_check"\n`).some((e) => e.includes('health_check')));
+  assert.ok(validateDbhubToml(`${ok}[[tools]]\nname = "x"\nstatement = "DELETE FROM t"\n`).some((e) => e.includes('statement')));
+  assert.ok(validateDbhubToml('[[sources]]\nid = "main"\ndsn = "postgres://u:p@h/d"\n').some((e) => e.includes('dsn')));
+  assert.match('postgres://acme:s3cr3t@h/db', DSN_LITERAL);
+  assert.doesNotMatch('${DEVIAKIT_DB_DSN}', DSN_LITERAL);
+});
