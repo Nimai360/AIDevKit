@@ -85,7 +85,12 @@ npm ci --prefix adapters/ts   # deps do adapter TS (uma vez)
 npm test
 ```
 
-Sem CI remoto: rode `npm test` antes de push. Para segredo em commit, `gitleaks git` local é recomendado.
+Sem CI remoto: rode `npm test` antes de push. Contra segredo em commit, ative o pre-commit com gitleaks (uma vez por clone):
+
+```bash
+winget install Gitleaks.Gitleaks          # ou: brew install gitleaks
+git config core.hooksPath .githooks       # .githooks/pre-commit barra commit com segredo (e sem gitleaks)
+```
 
 CI (GitHub Actions): `node --test` em Windows e Ubuntu, Node 20 e 22, mais `install --dry-run` e gitleaks. O teste `cli/test/repo-hygiene.test.mjs` impede caminhos de usuário e e-mails no repositório; fixtures usam `Acme`.
 
