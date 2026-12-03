@@ -60,6 +60,6 @@ deviakit mcp sync --from ~/.claude-acme --to ~/.claude-acme-alt [--only <nome>] 
 
 Roda os checks de cada conta e fecha com o bloco `contas:` (sempre `warn`, nunca `fail`):
 
-- `shared-drift:<item>`: o item difere entre contas em realpath e em conteúdo (hash; `projects` e `plugins` só por realpath). Mesmo conteúdo em caminhos diferentes aparece como `cópia, não link`.
+- `shared-drift:<item>`: o item difere entre contas em realpath e em conteúdo (hash; `projects` só por realpath). `plugins/` não entra: cada conta tem o seu (veja acima) e a comparação é por nome, em `plugin-drift`. Mesmo conteúdo em caminhos diferentes aparece como `cópia, não link`.
 - `plugin-drift:<id>`: plugin habilitado numa conta e ausente em outra.
 - `mcp-drift:<nome>`: MCP de escopo user numa conta e ausente em outra (dica: `deviakit mcp sync`).

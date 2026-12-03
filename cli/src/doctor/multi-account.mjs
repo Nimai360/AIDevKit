@@ -4,9 +4,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const SHARE_LIST = ['CLAUDE.md', 'RTK.md', 'settings.json', 'output-styles', 'statusline', 'hooks', 'skills', 'rules', 'agents', 'commands', 'projects', 'plugins'];
-// Comparados só por realpath: transcripts mudam a cada sessão e plugins têm o próprio `plugin list`.
-const REALPATH_ONLY = new Set(['projects', 'plugins']);
+export const SHARE_LIST = ['CLAUDE.md', 'RTK.md', 'settings.json', 'output-styles', 'statusline', 'hooks', 'skills', 'rules', 'agents', 'commands', 'projects'];
+// plugins/ fica fora: com CLAUDE_CODE_PLUGIN_CACHE_DIR cada conta mantém o próprio plugins/ (synced/), e plugin-drift compara por nome.
+// Comparado só por realpath: transcripts mudam a cada sessão.
+const REALPATH_ONLY = new Set(['projects']);
 const DEFAULT_MAX = 2000;
 
 const ok = (id, message) => ({ id, status: 'ok', message });

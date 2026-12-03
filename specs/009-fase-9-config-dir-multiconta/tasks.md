@@ -301,6 +301,14 @@ relações entre módulos. Pontos P1–P23 = research.md R4. `[P]` só quando FI
     `CLAUDE.md` diferente do kit = conflito avisado e mantido; após montar os links do adendo, sem `shared-drift`/`plugin-drift`; `mcp sync` de um
     MCP de teste; `<conta>/.claude.json` conferido com `claude auth status` (R2); `hooks.log` por conta; statusline aparece nas duas
   - **VALIDATE**: relato do usuário
+  - **Resultado 2026-12-03 (parcial)**: install com as duas contas OK. Compartilhados gravados uma vez: a personal gravou terse.md e
+    statusline.mjs; na alt, home (5 arquivos) e settings.json ficaram inalterados. CLAUDE.md: conflito avisado e mantido nas duas.
+    `.claude.json` da personal existe. Doctor multi: drift ok em todos os itens linkados.
+    Achados: (1) `shared-drift:plugins` dava falso warn com CLAUDE_CODE_PLUGIN_CACHE_DIR e mandava linkar plugins/, o que contradiz
+    a doc; plugins/ saiu do SHARE_LIST (branch fix/fase-9-plugins-drift). (2) `tool:uv` ✗ por causa da máquina: um uv 0.11.15
+    standalone em ~/.local/bin vem antes no PATH que o winget 0.13.12. (3) `mcp-drift:serena` (só na alt) → falta
+    `mcp sync --from alt --to personal`.
+    Falta conferir: mcp sync, `claude auth status`, hooks.log por conta, statusline nas duas.
 
 ## Dependências
 

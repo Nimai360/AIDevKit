@@ -60,8 +60,9 @@ async function run(home, dirs, { args = ['--json'], runner = machine() } = {}) {
 const driftOf = (j) => j.drift.filter((c) => /-drift/.test(c.id));
 const warns = (j) => j.drift.filter((c) => c.status === 'warn');
 
-test('SHARE_LIST traz os itens do FR-025', () => {
-  assert.deepEqual(SHARE_LIST, ['CLAUDE.md', 'RTK.md', 'settings.json', 'output-styles', 'statusline', 'hooks', 'skills', 'rules', 'agents', 'commands', 'projects', 'plugins']);
+// plugins/ fica fora: o padrão é CLAUDE_CODE_PLUGIN_CACHE_DIR com plugins/ por conta (synced/); plugin-drift compara por nome.
+test('SHARE_LIST traz os itens do FR-025, sem plugins/', () => {
+  assert.deepEqual(SHARE_LIST, ['CLAUDE.md', 'RTK.md', 'settings.json', 'output-styles', 'statusline', 'hooks', 'skills', 'rules', 'agents', 'commands', 'projects']);
 });
 
 test('SC-004b: tudo linkado → 0 warn de drift', async () => {
