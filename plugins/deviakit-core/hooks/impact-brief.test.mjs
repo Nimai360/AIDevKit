@@ -166,7 +166,7 @@ test('cache válido evita graphify', async () => {
 
 function p95(ms) { const s = [...ms].sort((a, b) => a - b); return s[Math.ceil(s.length * 0.95) - 1]; }
 
-test('latência', { timeout: 120000 }, async () => {
+test('latência', { skip: process.env.DEVIAKIT_PERF_TESTS !== '1' && 'benchmark de tempo de parede: rode com DEVIAKIT_PERF_TESTS=1 (instável com a suíte em paralelo)', timeout: 120000 }, async () => {
   const N = 20;
   const base = [];
   const hook = [];

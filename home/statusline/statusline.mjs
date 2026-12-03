@@ -10,11 +10,12 @@ const RED = '\x1b[31m';
 const RESET = '\x1b[0m';
 
 // Uma única chamada git: branch e alteração rastreada. Falha/timeout → null.
-export function defaultGit(dir) {
+// timeoutMs: orçamento da statusline (§6.3); estourou → null e a linha sai sem git, em vez de travar o Claude Code
+export function defaultGit(dir, { timeoutMs = 120 } = {}) {
   try {
     const r = spawnSync('git', ['-C', dir, 'status', '--porcelain=v2', '--branch', '--untracked-files=no'], {
       encoding: 'utf8',
-      timeout: 120,
+      timeout: timeoutMs,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'ignore'],
       env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' },

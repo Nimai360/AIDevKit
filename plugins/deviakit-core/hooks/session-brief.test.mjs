@@ -90,7 +90,7 @@ test('hooks.json: SessionStart registrado, demais entradas por inclusão', () =>
   }
 });
 
-test('latência: p95 de 20 execuções', () => {
+test('latência: p95 de 20 execuções', { skip: process.env.DEVIAKIT_PERF_TESTS !== '1' && 'benchmark de tempo de parede: rode com DEVIAKIT_PERF_TESTS=1 (instável com a suíte em paralelo)' }, () => {
   const root = repo(500);
   const home = tmp('acme-h-');
   const ms = [];

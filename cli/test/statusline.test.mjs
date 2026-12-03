@@ -110,6 +110,6 @@ test('git real: repo temporário sujo → branch + "*"', (t) => {
   g('add', 'a.txt');
   assert.equal(g('commit', '-m', 'init').status, 0);
   fs.writeFileSync(path.join(dir, 'a.txt'), 'dois\n');
-  const out = render({ workspace: { current_dir: dir } }, { env: NC, git: defaultGit, readFile: () => { throw new Error('x'); } });
+  const out = render({ workspace: { current_dir: dir } }, { env: NC, git: (d) => defaultGit(d, { timeoutMs: 10000 }), readFile: () => { throw new Error('x'); } });
   assert.equal(out, 'main*');
 });
