@@ -1,0 +1,7 @@
+{
+  "lang": "rust",
+  "detect": ["**/*.rs"],
+  "inputs": ["**/Cargo.toml", "**/*.rs", ".aidevkit/config.json"],
+  "exclude": ["**/node_modules/**", ".git/**", "**/target/**"],
+  "run": { "cmd": "node", "args": ["${ADAPTER_DIR}/../lexical/bin/boundaries.mjs", "--lang", "rust"] }
+}

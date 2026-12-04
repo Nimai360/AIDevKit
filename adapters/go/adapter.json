@@ -1,0 +1,7 @@
+{
+  "lang": "go",
+  "detect": ["**/*.go"],
+  "inputs": ["**/go.mod", "**/*.go", ".aidevkit/config.json"],
+  "exclude": ["**/node_modules/**", ".git/**", "**/vendor/**"],
+  "run": { "cmd": "node", "args": ["${ADAPTER_DIR}/../lexical/bin/boundaries.mjs", "--lang", "go"] }
+}

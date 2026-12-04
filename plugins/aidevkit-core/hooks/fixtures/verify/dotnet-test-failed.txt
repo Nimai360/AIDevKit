@@ -1,0 +1,19 @@
+  Determinando os projetos a serem restaurados...
+  <root>\src\Acme.Calc\Acme.Calc.csproj restaurado (em 98 ms).
+  <root>\tests\Acme.Calc.Tests\Acme.Calc.Tests.csproj restaurado (em 5,92 seg).
+  Acme.Calc -> <artifacts>\bin\Acme.Calc\debug\Acme.Calc.dll
+  Acme.Calc.Tests -> <artifacts>\bin\Acme.Calc.Tests\debug\Acme.Calc.Tests.dll
+Execução de teste para <artifacts>\bin\Acme.Calc.Tests\debug\Acme.Calc.Tests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:00.28]     Acme.Calc.Tests.CalcTests.Add_TwoAndTwo_ReturnsFour [FAIL]
+  Com falha Acme.Calc.Tests.CalcTests.Add_TwoAndTwo_ReturnsFour [9 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 4
+Actual:   0
+  Rastreamento de pilha:
+     at Acme.Calc.Tests.CalcTests.Add_TwoAndTwo_ReturnsFour() in <root>\tests\Acme.Calc.Tests\CalcTests.cs:line 8
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Com falha! – Com falha:     1, Aprovado:     1, Ignorado:     0, Total:     2, Duração: 51 ms - Acme.Calc.Tests.dll (net10.0)

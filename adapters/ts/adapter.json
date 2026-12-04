@@ -1,0 +1,8 @@
+{
+  "lang": "ts",
+  "detect": ["**/tsconfig.json", "**/*.ts", "**/*.tsx"],
+  "inputs": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs", "**/tsconfig.json", ".aidevkit/config.json"],
+  "exclude": ["**/node_modules/**", "**/dist/**", "**/build/**", ".git/**"],
+  "requires": { "path": "${ADAPTER_DIR}/node_modules/ts-morph" },
+  "run": { "cmd": "node", "args": ["${ADAPTER_DIR}/bin/boundaries-ts.mjs"] }
+}

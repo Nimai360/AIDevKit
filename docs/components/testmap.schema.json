@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AIDevKit testmap v1",
+  "type": "object",
+  "required": ["version", "generatedAt", "projects", "tests", "sources"],
+  "properties": {
+    "version": { "const": 1 },
+    "generatedAt": { "type": "string" },
+    "commit": { "type": ["string", "null"] },
+    "tools": { "type": "object", "additionalProperties": { "type": "string" } },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "stack", "root", "manifest"],
+        "properties": {
+          "id": { "type": "string" },
+          "stack": { "enum": ["dotnet", "ts", "python", "go", "rust", "java", "php", "ruby"] },
+          "root": { "type": "string" },
+          "manifest": { "type": "string" },
+          "references": { "type": "array", "items": { "type": "string" } },
+          "sourceRoots": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "project", "file", "filter", "source", "covers"],
+        "properties": {
+          "id": { "type": "string" },
+          "project": { "type": "string" },
+          "file": { "type": "string" },
+          "files": { "type": "array", "items": { "type": "string" } },
+          "filter": { "type": "string" },
+          "source": { "enum": ["coverage", "heuristic"] },
+          "durationMs": { "type": "integer", "minimum": 0 },
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["file"],
+              "properties": {
+                "file": { "type": "string" },
+                "methods": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["hash"],
+        "properties": { "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+      }
+    }
+  }
+}

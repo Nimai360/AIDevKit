@@ -1,0 +1,7 @@
+{
+  "name": "aidevkit-core",
+  "version": "2.0.0",
+  "description": "Hooks de economia de tokens e guardas de qualidade para Claude Code (rtk, Serena, graphify).",
+  "author": { "name": "AIDevKit contributors" },
+  "license": "MIT"
+}

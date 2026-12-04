@@ -1,0 +1,7 @@
+{
+  "lang": "php",
+  "detect": ["**/*.php"],
+  "inputs": ["**/composer.json", "**/*.php", ".aidevkit/config.json"],
+  "exclude": ["**/node_modules/**", ".git/**", "**/vendor/**"],
+  "run": { "cmd": "node", "args": ["${ADAPTER_DIR}/../lexical/bin/boundaries.mjs", "--lang", "php"] }
+}

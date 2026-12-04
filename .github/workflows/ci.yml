@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - name: git identity for tests that commit
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@localhost
+      - name: ts adapter dependencies (ts-morph)
+        run: npm ci --prefix adapters/ts
+      - name: npm test
+        shell: bash
+        run: |
+          set +e
+          npm test > test-output.txt 2>&1
+          status=$?
+          tail -n 5 test-output.txt
+          if [ $status -ne 0 ]; then
+            # Falhas viram uma anotação (visível sem login na aba Checks e na API pública).
+            msg=$(grep -E -A14 '^\s*not ok' test-output.txt | grep -v '^\s*at ' | head -n 120 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=npm test failed::${msg}"
+          fi
+          exit $status

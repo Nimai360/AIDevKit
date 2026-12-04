@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AIDevKit boundaries",
+  "description": "Fronteiras extraídas por adapter (boundaries.<lang>.json) ou mescladas (.aidevkit/boundaries.json). Validado em código por cli/src/index/schema.mjs.",
+  "type": "object",
+  "required": ["version", "nodes", "edges"],
+  "definitions": {
+    "confidence": { "type": "string", "enum": ["exact", "template", "guess"] },
+    "lifetime": { "type": "string", "enum": ["Singleton", "Scoped", "Transient"] }
+  },
+  "properties": {
+    "version": { "const": 1 },
+    "generatedAt": { "type": "string" },
+    "commit": { "type": ["string", "null"] },
+    "lang": { "type": "string", "minLength": 1 },
+    "adapters": { "type": "array", "items": { "type": "string" } },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["type", "method", "route", "topic", "config"] },
+          "name": { "type": "string" },
+          "owner": { "type": "string" },
+          "file": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "lang": { "type": "string" },
+          "method": { "type": "string" },
+          "path": { "type": "string" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "kind"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "enum": ["di_binds", "http_serves", "http_calls", "publishes", "consumes", "reads_config"] },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "confidence": { "$ref": "#/definitions/confidence" },
+              "lifetime": { "$ref": "#/definitions/lifetime" },
+              "at": { "type": "string" }
+            }
+          }
+        },
+        "if": { "properties": { "kind": { "const": "http_calls" } } },
+        "then": { "required": ["meta"], "properties": { "meta": { "required": ["confidence"] } } }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "files": { "type": "integer", "minimum": 0 },
+        "unresolved": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

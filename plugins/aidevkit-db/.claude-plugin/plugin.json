@@ -1,0 +1,2 @@
+{ "name": "aidevkit-db", "version": "2.0.0", "description": "Schema de banco somente leitura via MCP (DBHub). Opt-in por projeto.",
+  "author": { "name": "AIDevKit contributors" }, "license": "MIT" }

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Barra commit com segredo (repo público, sem CI remoto). Ativar uma vez por clone:
+#   git config core.hooksPath .githooks
+# Sem gitleaks o commit é barrado: proteção que some em silêncio não protege.
+# AIDEVKIT_GITLEAKS: caminho alternativo do binário (usado pelos testes).
+GL=${AIDEVKIT_GITLEAKS:-gitleaks}
+if ! command -v "$GL" >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks não encontrado. Instale: winget install Gitleaks.Gitleaks (Windows) | brew install gitleaks | https://github.com/gitleaks/gitleaks/releases" >&2
+  exit 1
+fi
+exec "$GL" git --pre-commit --staged --redact --no-banner

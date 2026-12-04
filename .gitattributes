@@ -1,0 +1,4 @@
+* text=auto eol=lf
+cli/test/fixtures/** -text
+plugins/**/fixtures/** -text
+home/** -text

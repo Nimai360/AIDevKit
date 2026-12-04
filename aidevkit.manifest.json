@@ -1,0 +1,68 @@
+{
+  "kitVersion": "2.0.0",
+  "prereqs": {
+    "node": ">=20",
+    "git": ">=2.22",
+    "python": { "version": ">=3.11", "optional": true },
+    "claudeCode": ">=2.1.278",
+    "dotnet": { "version": ">=8", "requiredBy": ["aidevkit-dotnet"] }
+  },
+  "tools": [
+    { "name": "rtk", "check": "rtk --version", "pin": "0.42.3",
+      "install": { "win": "winget install -e --id rtk-ai.rtk --accept-source-agreements --accept-package-agreements --disable-interactivity", "unix": "curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/v0.42.3/install.sh | RTK_VERSION=v0.42.3 sh" } },
+    { "name": "uv", "check": "uv --version", "pin": "0.11.21",
+      "install": { "win": "winget install -e --id astral-sh.uv --accept-source-agreements --accept-package-agreements --disable-interactivity", "unix": "curl -LsSf https://astral.sh/uv/install.sh | sh" },
+      "postInstall": { "win": "uv tool update-shell" } },
+    { "name": "serena", "check": "serena --version", "pin": "2.1.0",
+      "install": { "any": "uv tool install --python 3.13 serena-agent==2.1.0" } },
+    { "name": "graphify", "check": "graphify --version", "pin": "0.9.65",
+      "install": { "any": "uv tool install graphifyy==0.9.65" } },
+    { "name": "codex", "check": "codex --version", "pin": "0.149.1", "optional": true,
+      "install": { "any": "npm i -g @openai/codex@0.149.1" } },
+    { "name": "ccusage", "check": "npx -y ccusage@20.0.51 --version", "pin": "20.0.51", "optional": true, "install": null,
+      "note": "referência cruzada do aidevkit metrics; usar `ccusage claude daily` (o default soma Codex e outros agentes)" },
+    { "name": "specify", "check": "specify --version", "pin": "1.4.3", "optional": true,
+      "install": { "any": "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.4.3" } },
+    { "name": "markitdown", "check": "markitdown --version", "pin": "0.1.9", "optional": true,
+      "install": { "any": "uv tool install \"markitdown[docx,pdf,pptx,xlsx]==0.1.9\"" } },
+    { "name": "ast-grep", "check": "ast-grep --version", "pin": "0.51.3", "optional": true,
+      "install": { "any": "npm i -g @ast-grep/cli@0.51.3" } },
+    { "name": "dotnet-coverage", "check": "dotnet-coverage --version", "pin": "18.12.0", "optional": true,
+      "install": { "any": "dotnet tool install -g dotnet-coverage --version 18.12.0" } }
+  ],
+  "marketplaces": [
+    { "name": "claude-plugins-official", "source": "github:anthropics/claude-plugins-official" },
+    { "name": "openai-codex", "source": "github:openai/codex-plugin-cc" },
+    { "name": "aidevkit", "source": "local:${KIT_ROOT}" }
+  ],
+  "plugins": [
+    { "id": "superpowers@claude-plugins-official", "default": true },
+    { "id": "claude-md-management@claude-plugins-official", "default": true },
+    { "id": "claude-code-setup@claude-plugins-official", "default": false },
+    { "id": "codex@openai-codex", "default": true },
+    { "id": "aidevkit-core@aidevkit", "default": true },
+    { "id": "aidevkit-dotnet@aidevkit", "default": false, "enableWhen": "stack:dotnet" },
+    { "id": "aidevkit-ts@aidevkit", "default": false, "enableWhen": "stack:ts" },
+    { "id": "aidevkit-python@aidevkit", "default": false, "enableWhen": "stack:python" },
+    { "id": "aidevkit-go@aidevkit", "default": false, "enableWhen": "stack:go" },
+    { "id": "aidevkit-rust@aidevkit", "default": false, "enableWhen": "stack:rust" },
+    { "id": "aidevkit-java@aidevkit", "default": false, "enableWhen": "stack:java" },
+    { "id": "aidevkit-php@aidevkit", "default": false, "enableWhen": "stack:php" },
+    { "id": "aidevkit-ruby@aidevkit", "default": false, "enableWhen": "stack:ruby" },
+    { "id": "aidevkit-db@aidevkit", "default": false }
+  ],
+  "retire": ["prompt-caching@ercan-ermis", "deviakit-core@deviakit", "deviakit-dotnet@deviakit", "deviakit-ts@deviakit", "deviakit-python@deviakit", "deviakit-go@deviakit", "deviakit-rust@deviakit", "deviakit-java@deviakit", "deviakit-php@deviakit", "deviakit-ruby@deviakit", "deviakit-db@deviakit"],
+  "envVars": [
+    { "name": "GEMINI_API_KEY", "usedBy": "llm-bridge", "required": false },
+    { "name": "CONTEXT7_API_KEY", "usedBy": "context7", "required": false },
+    { "name": "AIDEVKIT_DB_DSN", "usedBy": "aidevkit-db", "required": false, "onlyWhenPlugin": "aidevkit-db@aidevkit" }
+  ],
+  "skillsMigrated": ["codex-collaboration", "codex-review-gate", "parallel-worktrees", "pentest-protection"],
+  "legacyHooks": [
+    { "id": "H1", "event": "PreToolUse", "matcher": "Bash", "command": "rtk hook claude" },
+    { "id": "H3", "event": "PreToolUse", "matcher": "Bash|PowerShell", "command": "node \"$HOME/.claude/hooks/guard-shell-grep-serena.js\"" },
+    { "id": "H5", "event": "PreToolUse", "matcher": "Write", "command": "bash \"$HOME/.claude/hooks/guard-throwaway-script.sh\"" },
+    { "id": "H2", "event": "PreToolUse", "matcher": "Grep", "command": "node \"$HOME/.claude/hooks/guard-grep-serena.js\"" },
+    { "id": "H4", "event": "PreToolUse", "matcher": "Read", "command": "node \"$HOME/.claude/hooks/guard-read-large-code.js\"" }
+  ]
+}

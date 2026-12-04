@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "He5M1cb05+k=",
+  "success": true,
+  "projectFilePath": "B:\\Dev\\AIDevKit\\cli\\test\\fixtures\\testmap\\dotnet\\src\\Acme.Calc\\Acme.Calc.csproj",
+  "expectedPackageFiles": [
+    "B:\\DevCache\\nuget\\packages\\microsoft.netcore.app.ref\\8.0.32\\microsoft.netcore.app.ref.8.0.32.nupkg.sha512",
+    "B:\\DevCache\\nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.32\\microsoft.windowsdesktop.app.ref.8.0.32.nupkg.sha512",
+    "B:\\DevCache\\nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.32\\microsoft.aspnetcore.app.ref.8.0.32.nupkg.sha512"
+  ],
+  "logs": []
+}

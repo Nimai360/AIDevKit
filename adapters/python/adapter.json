@@ -1,0 +1,7 @@
+{
+  "lang": "python",
+  "detect": ["**/*.py"],
+  "inputs": ["**/pyproject.toml", "**/*.py", ".aidevkit/config.json"],
+  "exclude": ["**/node_modules/**", ".git/**", "**/.venv/**", "**/venv/**", "**/__pycache__/**", "**/build/**", "**/dist/**"],
+  "run": { "cmd": "node", "args": ["${ADAPTER_DIR}/../lexical/bin/boundaries.mjs", "--lang", "python"] }
+}

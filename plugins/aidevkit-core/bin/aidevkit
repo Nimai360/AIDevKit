@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+// Shim: encaminha `aidevkit <args>` ao CLI do kit. Sem import/require estáticos para rodar
+// igual como ESM (clone do kit) ou CommonJS (cópia do plugin sem package.json).
+(async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { spawn } = await import('node:child_process');
+
+  const home = process.env.AIDEVKIT_HOME || os.homedir();
+  let cli = process.env.AIDEVKIT_CLI;
+  if (!cli) {
+    try {
+      const state = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'aidevkit', 'install-state.json'), 'utf8'));
+      if (typeof state.kitRoot === 'string' && state.kitRoot) cli = path.join(state.kitRoot, 'cli', 'bin', 'aidevkit.mjs');
+    } catch { /* sem estado: cai na mensagem abaixo */ }
+  }
+  if (!cli || !fs.existsSync(cli)) {
+    console.error(`CLI do AIDevKit não encontrado${cli ? `: ${cli}` : ''}. Rode \`aidevkit install\` no clone do kit (node cli/bin/aidevkit.mjs install).`);
+    process.exit(1);
+  }
+  const child = spawn(process.execPath, [cli, ...process.argv.slice(2)], { stdio: 'inherit' });
+  child.on('exit', (code) => process.exit(code ?? 1));
+  child.on('error', (e) => { console.error(`falha ao iniciar o CLI: ${e.message}`); process.exit(1); });
+})();

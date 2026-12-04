@@ -1,0 +1,7 @@
+{
+  "lang": "fake",
+  "detect": ["*.fake"],
+  "inputs": ["**/*.fake"],
+  "exclude": ["ignored/**"],
+  "run": { "cmd": "node", "args": ["${ADAPTER_DIR}/fake-adapter.mjs"] }
+}

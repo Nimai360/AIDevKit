@@ -1,0 +1,7 @@
+{
+  "name": "aidevkit-ts",
+  "version": "2.0.0",
+  "description": "Stack TypeScript do AIDevKit: adapter ts-morph de chamadas HTTP de cliente usado por aidevkit index.",
+  "author": { "name": "AIDevKit contributors" },
+  "license": "MIT"
+}

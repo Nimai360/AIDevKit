@@ -1,0 +1,7 @@
+{
+  "lang": "ruby",
+  "detect": ["**/*.rb"],
+  "inputs": ["**/Gemfile", "**/*.rb", ".aidevkit/config.json"],
+  "exclude": ["**/node_modules/**", ".git/**", "**/vendor/**"],
+  "run": { "cmd": "node", "args": ["${ADAPTER_DIR}/../lexical/bin/boundaries.mjs", "--lang", "ruby"] }
+}

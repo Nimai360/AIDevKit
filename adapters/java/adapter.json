@@ -1,0 +1,7 @@
+{
+  "lang": "java",
+  "detect": ["**/*.java", "**/*.kt", "**/*.kts"],
+  "inputs": ["**/pom.xml", "**/build.gradle", "**/build.gradle.kts", "**/*.java", "**/*.kt", "**/*.kts", ".aidevkit/config.json"],
+  "exclude": ["**/node_modules/**", ".git/**", "**/target/**", "**/build/**", "**/.gradle/**"],
+  "run": { "cmd": "node", "args": ["${ADAPTER_DIR}/../lexical/bin/boundaries.mjs", "--lang", "java"] }
+}

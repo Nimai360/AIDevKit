@@ -1,0 +1,11 @@
+{"type":"queue-operation","operation":"enqueue","sessionId":"s1","timestamp":"2026-01-01T09:59:59.000Z"}
+{"type":"user","sessionId":"s1","timestamp":"2026-01-01T10:00:00.000Z","message":{"role":"user","content":"Add a Acme widget"}}
+{"type":"assistant","requestId":"req_1","sessionId":"s1","timestamp":"2026-01-01T10:00:01.000Z","message":{"id":"msg_1","model":"claude-acme-1","usage":{"input_tokens":2,"cache_creation_input_tokens":100,"cache_read_input_tokens":1000,"output_tokens":50},"content":[{"type":"text","text":"Sure."}]}}
+{"type":"assistant","requestId":"req_1","sessionId":"s1","timestamp":"2026-01-01T10:00:02.000Z","message":{"id":"msg_1","model":"claude-acme-1","usage":{"input_tokens":2,"cache_creation_input_tokens":100,"cache_read_input_tokens":1000,"output_tokens":50},"content":[{"type":"tool_use","id":"toolu_1","name":"Read","input":{"file_path":"/acme/app.js"}}]}}
+{"type":"assistant","requestId":"req_1","sessionId":"s1","timestamp":"2026-01-01T10:00:03.000Z","message":{"id":"msg_1","model":"claude-acme-1","usage":{"input_tokens":2,"cache_creation_input_tokens":100,"cache_read_input_tokens":1000,"output_tokens":50},"content":[{"type":"tool_use","id":"toolu_2","name":"Bash","input":{"command":"ls"}}]}}
+{"type":"user","sessionId":"s1","timestamp":"2026-01-01T10:00:04.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"hello world"},{"type":"tool_result","tool_use_id":"toolu_2","content":[{"type":"text","text":"a.js"},{"type":"text","text":"b.js"}]}]}}
+{"type":"attachment","sessionId":"s1","timestamp":"2026-01-01T10:00:05.000Z","attachment":{"type":"note"}}
+{"type":"assistant","requestId":"req_2","sessionId":"s1","timestamp":"2026-01-01T10:00:06.000Z","message":{"id":"msg_2","model":"claude-acme-1","usage":{"input_tokens":10,"cache_creation_input_tokens":0,"cache_read_input_tokens":2000,"output_tokens":20},"content":[{"type":"text","text":"Done."}]}}
+{"type":"user","isMeta":true,"sessionId":"s1","timestamp":"2026-01-01T10:00:07.000Z","message":{"role":"user","content":"meta caveat"}}
+{"type":"user","sessionId":"s1","timestamp":"2026-01-01T10:00:08.000Z","message":{"role":"user","content":[{"type":"text","text":"Thanks, array prompt"}]}}
+{"type":"assistant","requestId":"req_3","sessionId":"s1","timest

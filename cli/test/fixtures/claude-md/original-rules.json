@@ -1,0 +1,527 @@
+[
+  {
+    "id": "imports-1",
+    "section": "imports",
+    "summary": "@RTK.md"
+  },
+  {
+    "id": "verif-1",
+    "section": "verif",
+    "summary": "Para provar comportamento, escreva TESTE no projeto, não script manual descartável. Script roda..."
+  },
+  {
+    "id": "verif-2",
+    "section": "verif",
+    "summary": "Só use verificação manual (curl, script, subir a app) para o que teste não alcança: integração ..."
+  },
+  {
+    "id": "verif-3",
+    "section": "verif",
+    "summary": "O teste deve exercitar o caminho de PRODUÇÃO, não uma cópia da lógica. Se para testar for preci..."
+  },
+  {
+    "id": "verif-4",
+    "section": "verif",
+    "summary": "Antes de dizer que está pronto: build, teste e lint executados, com a saída na mão."
+  },
+  {
+    "id": "gdrive-1",
+    "section": "gdrive",
+    "summary": "NUNCA compile/teste com `obj`/`bin` dentro do Drive: o sync trava `obj\\...\\apphost.exe` (Unauth..."
+  },
+  {
+    "id": "gdrive-2",
+    "section": "gdrive",
+    "summary": "Use sempre `--artifacts-path` no scratchpad/temp, ex.: `dotnet build X.csproj --artifacts-path ..."
+  },
+  {
+    "id": "gdrive-3",
+    "section": "gdrive",
+    "summary": "Não diagnostique esse erro de novo: é ambiente, não código."
+  },
+  {
+    "id": "diag-1",
+    "section": "diag",
+    "summary": "Antes de mudar código para corrigir bug: escreva a hipótese e como ela será refutada. \"Vou tent..."
+  },
+  {
+    "id": "diag-2",
+    "section": "diag",
+    "summary": "Duas tentativas sem hipótese nova = pare. Colete evidência (log, repro mínimo, estado real) ant..."
+  },
+  {
+    "id": "diag-3",
+    "section": "diag",
+    "summary": "Quando o bug reproduz, escreva o teste que falha ANTES do fix. O teste que passa depois é a pro..."
+  },
+  {
+    "id": "diag-4",
+    "section": "diag",
+    "summary": "Não conserte sintoma com o root cause desconhecido. Se for conserto de sintoma por decisão cons..."
+  },
+  {
+    "id": "codex-1",
+    "section": "codex",
+    "summary": "Você PODE invocar o Codex (`codex:rescue`, `/codex:review`) sem eu pedir. Siga a skill `codex-c..."
+  },
+  {
+    "id": "codex-2",
+    "section": "codex",
+    "summary": "Delegue implementação delimitada e o ciclo testar-corrigir-repetir: é o Codex que paga o custo ..."
+  },
+  {
+    "id": "codex-3",
+    "section": "codex",
+    "summary": "Review de diff: no máximo UMA vez, depois dos testes passarem, e só em mudança de alto risco (s..."
+  },
+  {
+    "id": "codex-4",
+    "section": "codex",
+    "summary": "NÃO delegue mudança óbvia de <= 3 arquivos, review de rotina, nem o que compilador, lint ou tes..."
+  },
+  {
+    "id": "codex-5",
+    "section": "codex",
+    "summary": "Todo prompt de tarefa declara `MODE: READ_ONLY` ou `MODE: WRITE`. Codex só edita em `MODE: WRIT..."
+  },
+  {
+    "id": "codex-6",
+    "section": "codex",
+    "summary": "Achados do Codex são consultivos: verifique antes de agir. Em divergência arquitetural não reso..."
+  },
+  {
+    "id": "contrato-1",
+    "section": "contrato",
+    "summary": "Todo prompt de tarefa declara, além do MODE, quatro campos. Sem eles a entrega chega correta is..."
+  },
+  {
+    "id": "contrato-2",
+    "section": "contrato",
+    "summary": "Eu escrevo as asserções de aceite ANTES de delegar. Se o Codex escreve o teste e o código, o te..."
+  },
+  {
+    "id": "contrato-3",
+    "section": "contrato",
+    "summary": "Quando o critério de aceite for difícil de escrever, isso é sinal de que o requisito ainda não ..."
+  },
+  {
+    "id": "contrato-4",
+    "section": "contrato",
+    "summary": "Na volta: confiro o diff contra `FILES` e `DO_NOT_CHANGE` primeiro, e só depois leio o relatóri..."
+  },
+  {
+    "id": "gemini-1",
+    "section": "gemini",
+    "summary": "A tool `ask_gemini` existe para UM uso: raciocinar sobre entrada grande demais para eu ler dire..."
+  },
+  {
+    "id": "gemini-2",
+    "section": "gemini",
+    "summary": "NÃO use para code review, diagnóstico ou segunda opinião. Codex é melhor nisso, e o Gemini erra..."
+  },
+  {
+    "id": "gemini-3",
+    "section": "gemini",
+    "summary": "Free tier devolve 503 sob carga, de forma correlacionada entre os modelos flash. Não é erro de ..."
+  },
+  {
+    "id": "gemini-4",
+    "section": "gemini",
+    "summary": "Passe o conteúdo em `context` e a pergunta em `prompt`, sempre com pergunta fechada."
+  },
+  {
+    "id": "comm-1",
+    "section": "comm",
+    "summary": "Respond caveman-style: extremely short, direct, no pleasantries, filler, repetition, or unneces..."
+  },
+  {
+    "id": "comm-2",
+    "section": "comm",
+    "summary": "Preserve technical clarity; do not intentionally make explanations ambiguous or grammatically b..."
+  },
+  {
+    "id": "comm-3",
+    "section": "comm",
+    "summary": "Prefer code/diffs over prose and bullets over paragraphs."
+  },
+  {
+    "id": "comm-4",
+    "section": "comm",
+    "summary": "Explain logic only when explicitly asked or when needed to expose a risk, blocker, tradeoff, or..."
+  },
+  {
+    "id": "ctx-1",
+    "section": "ctx",
+    "summary": "CRITICAL: Before modifying or generating project code, fetch relevant project context first."
+  },
+  {
+    "id": "ctx-2",
+    "section": "ctx",
+    "summary": "Do not fetch repository context for generic questions unrelated to project state."
+  },
+  {
+    "id": "ctx-3",
+    "section": "ctx",
+    "summary": "Consult `.serena/memories/` before architectural or convention-sensitive changes."
+  },
+  {
+    "id": "serena-1",
+    "section": "serena",
+    "summary": "PROIBIDO usar grep/Read/Glob para achar SÍMBOLO em arquivo de código (`.cs`, `.ts`, `.tsx`,..."
+  },
+  {
+    "id": "serena-2",
+    "section": "serena",
+    "summary": "Serena fora do ar: PARE e peça autorização. Não caia no grep automaticamente. Diga que ela ..."
+  },
+  {
+    "id": "serena-3",
+    "section": "serena",
+    "summary": "Não vale para o que a Serena não indexa — ali grep/Read são a ferramenta certa e não precis..."
+  },
+  {
+    "id": "serena-4",
+    "section": "serena",
+    "summary": "Reindexe depois de criar, mover ou renomear arquivos."
+  },
+  {
+    "id": "serena-5",
+    "section": "serena",
+    "summary": "Por quê: o ponto não é preferir a Serena, é não ter a opção de não usar. Na hora de agir eu s..."
+  },
+  {
+    "id": "graphify-1",
+    "section": "graphify",
+    "summary": "Grafo AST local (`graphifyy`). Onde há `graphify-out/graph.json`, vale a divisão:"
+  },
+  {
+    "id": "graphify-2",
+    "section": "graphify",
+    "summary": "\"onde está X\" | Serena `find_symbol`"
+  },
+  {
+    "id": "graphify-3",
+    "section": "graphify",
+    "summary": "\"quem chama / referencia X\" | Serena `find_referencing_symbols`"
+  },
+  {
+    "id": "graphify-4",
+    "section": "graphify",
+    "summary": "interface → implementação | Serena `find_implementations`"
+  },
+  {
+    "id": "graphify-5",
+    "section": "graphify",
+    "summary": "\"como A chega até B\" | `graphify path \"A\" \"B\"`"
+  },
+  {
+    "id": "graphify-6",
+    "section": "graphify",
+    "summary": "visão ampla de arquitetura | `graphify-out/GRAPH_REPORT.md`"
+  },
+  {
+    "id": "graphify-7",
+    "section": "graphify",
+    "summary": "`graphify path` é o que vale a pena. Devolve a cadeia com `[EXTRACTED]` (explícito no códig..."
+  },
+  {
+    "id": "graphify-8",
+    "section": "graphify",
+    "summary": "`graphify query` (linguagem natural) decepcionou na medição: pergunta sobre concorrência tr..."
+  },
+  {
+    "id": "graphify-9",
+    "section": "graphify",
+    "summary": "DI não vira aresta. A ligação interface→implementação é feita pelo contêiner, que o AST não..."
+  },
+  {
+    "id": "graphify-10",
+    "section": "graphify",
+    "summary": "Depois de mudar código: `graphify update .` (AST local, sem custo de API)."
+  },
+  {
+    "id": "graphify-11",
+    "section": "graphify",
+    "summary": "Instalar em projeto novo:"
+  },
+  {
+    "id": "graphify-12",
+    "section": "graphify",
+    "summary": "cd <projeto> graphify install --project # CLAUDE.md do projeto + hooks PreToolUse graphify . --co..."
+  },
+  {
+    "id": "graphify-13",
+    "section": "graphify",
+    "summary": "Por quê: Serena responde ONDE está um símbolo; o grafo responde COMO um ponto chega ao outro...."
+  },
+  {
+    "id": "rtk-1",
+    "section": "rtk",
+    "summary": "CRITICAL: Prefer RTK-wrapped shell commands whenever supported to minimize output/token usage."
+  },
+  {
+    "id": "rtk-2",
+    "section": "rtk",
+    "summary": "Prefix every command in chains independently."
+  },
+  {
+    "id": "rtk-3",
+    "section": "rtk",
+    "summary": "rtk git status rtk git diff rtk git log rtk git show rtk git add . && rtk git commit -m \"msg\" && ..."
+  },
+  {
+    "id": "rtk-4",
+    "section": "rtk",
+    "summary": "Use raw commands only if RTK does not support them, hides required information, or exact raw ou..."
+  },
+  {
+    "id": "rtk-5",
+    "section": "rtk",
+    "summary": "Do not dump large command outputs when RTK can filter or summarize them."
+  },
+  {
+    "id": "eng-1",
+    "section": "eng",
+    "summary": "Apply pragmatically: SOLID, DRY, KISS, YAGNI, SoC, encapsulation, Tell Don't Ask, Law of Demete..."
+  },
+  {
+    "id": "eng-2",
+    "section": "eng",
+    "summary": "KISS and YAGNI override speculative abstractions and overengineering."
+  },
+  {
+    "id": "eng-3",
+    "section": "eng",
+    "summary": "Prefer enums/constrained types for closed value sets; avoid magic strings/numbers."
+  },
+  {
+    "id": "eng-4",
+    "section": "eng",
+    "summary": "Before implementing non-trivial generic functionality, check for a mature, maintained, trusted ..."
+  },
+  {
+    "id": "eng-5",
+    "section": "eng",
+    "summary": "Do not add dependencies when their cost exceeds the implementation benefit."
+  },
+  {
+    "id": "arch-1",
+    "section": "arch",
+    "summary": "Prefer modular domains with clear boundaries and independently evolvable, plug-and-play modules."
+  },
+  {
+    "id": "arch-2",
+    "section": "arch",
+    "summary": "External systems must be isolated behind explicit interfaces/ports with provider-specific adapt..."
+  },
+  {
+    "id": "arch-3",
+    "section": "arch",
+    "summary": "Keep provider details outside domain/application logic."
+  },
+  {
+    "id": "arch-4",
+    "section": "arch",
+    "summary": "Use factories only when runtime implementation selection is useful."
+  },
+  {
+    "id": "arch-5",
+    "section": "arch",
+    "summary": "Use repositories when persistence abstraction provides real domain isolation."
+  },
+  {
+    "id": "arch-6",
+    "section": "arch",
+    "summary": "Use Clean/Hexagonal Architecture, DDD, CQRS, Event-Driven Architecture, Event Sourcing, Saga, S..."
+  },
+  {
+    "id": "arch-7",
+    "section": "arch",
+    "summary": "Never introduce a pattern merely because it is listed here."
+  },
+  {
+    "id": "arch-8",
+    "section": "arch",
+    "summary": "Design for graceful degradation where external dependencies can fail independently."
+  },
+  {
+    "id": "config-1",
+    "section": "config",
+    "summary": "Never hardcode environment-, infrastructure-, or operational-specific configuration."
+  },
+  {
+    "id": "config-2",
+    "section": "config",
+    "summary": "Access runtime configuration through an explicit interface so the backing source can change wit..."
+  },
+  {
+    "id": "config-3",
+    "section": "config",
+    "summary": "Preferred precedence: 1. runtime configuration provider via interface (database, remote config ..."
+  },
+  {
+    "id": "config-4",
+    "section": "config",
+    "summary": "Runtime-tunable values (timeouts, retries, batch sizes, limits, feature parameters) should pref..."
+  },
+  {
+    "id": "config-5",
+    "section": "config",
+    "summary": "Avoid `.env` when a more manageable mechanism exists."
+  },
+  {
+    "id": "secrets-1",
+    "section": "secrets",
+    "summary": "Secrets are not normal configuration."
+  },
+  {
+    "id": "secrets-2",
+    "section": "secrets",
+    "summary": "API keys, passwords, tokens, certificates, and credentials must use the platform's secret-manag..."
+  },
+  {
+    "id": "secrets-3",
+    "section": "secrets",
+    "summary": "Never store secrets in source code, committed config, normal runtime-config tables, or reposito..."
+  },
+  {
+    "id": "secrets-4",
+    "section": "secrets",
+    "summary": "Support secret rotation when applicable."
+  },
+  {
+    "id": "integr-1",
+    "section": "integr",
+    "summary": "Use explicit interfaces/ports for significant external integrations: databases, payment gateway..."
+  },
+  {
+    "id": "integr-2",
+    "section": "integr",
+    "summary": "Implement provider-specific adapters behind those contracts."
+  },
+  {
+    "id": "integr-3",
+    "section": "integr",
+    "summary": "Replacing a provider should require minimal domain/application changes."
+  },
+  {
+    "id": "security-1",
+    "section": "security",
+    "summary": "When relevant, verify:"
+  },
+  {
+    "id": "security-2",
+    "section": "security",
+    "summary": "server-side validation/sanitization; authentication/authorization; IDOR/resource ownership;"
+  },
+  {
+    "id": "security-3",
+    "section": "security",
+    "summary": "mass-assignment protection; CSRF for cookie/automatically-sent credentials; XSS/output encoding..."
+  },
+  {
+    "id": "security-4",
+    "section": "security",
+    "summary": "secure uploads; session security; JWT practices; rate limiting on critical endpoints;"
+  },
+  {
+    "id": "security-5",
+    "section": "security",
+    "summary": "security headers/CSP; dependency scanning; secret management/rotation."
+  },
+  {
+    "id": "security-6",
+    "section": "security",
+    "summary": "Never trust frontend validation as a security boundary."
+  },
+  {
+    "id": "perf-1",
+    "section": "perf",
+    "summary": "When relevant, verify:"
+  },
+  {
+    "id": "perf-2",
+    "section": "perf",
+    "summary": "N+1 queries and missing indexes;"
+  },
+  {
+    "id": "perf-3",
+    "section": "perf",
+    "summary": "blocking calls in hot paths and unnecessary network round-trips;"
+  },
+  {
+    "id": "perf-4",
+    "section": "perf",
+    "summary": "connection pooling, pagination, and justified caching;"
+  },
+  {
+    "id": "perf-5",
+    "section": "perf",
+    "summary": "asset compression/minification and appropriate lazy loading."
+  },
+  {
+    "id": "perf-6",
+    "section": "perf",
+    "summary": "Use `EXPLAIN ANALYZE` or equivalent for meaningful query-performance work."
+  },
+  {
+    "id": "perf-7",
+    "section": "perf",
+    "summary": "Measure before adding optimization complexity."
+  },
+  {
+    "id": "ui-1",
+    "section": "ui",
+    "summary": "Handle/normalize inputs; use masks when useful; provide clear error/status feedback."
+  },
+  {
+    "id": "ui-2",
+    "section": "ui",
+    "summary": "Support desktop/mobile and adequate light/dark contrast; target WCAG 2.1 AA when applicable."
+  },
+  {
+    "id": "ui-3",
+    "section": "ui",
+    "summary": "Prefer simple interfaces and meaningful icons, but never replace clear text with ambiguous icons."
+  },
+  {
+    "id": "ui-4",
+    "section": "ui",
+    "summary": "Prefer safe optimistic UI and layout-matching skeletons over generic spinners."
+  },
+  {
+    "id": "seo-1",
+    "section": "seo",
+    "summary": "SEO applies only to public pages. Authenticated/private panels must be `noindex`."
+  },
+  {
+    "id": "seo-2",
+    "section": "seo",
+    "summary": "Public pages: review unique title/meta description, one clear H1, logical headings, alt text, c..."
+  },
+  {
+    "id": "seo-3",
+    "section": "seo",
+    "summary": "Do not add SEO complexity to authenticated application screens."
+  },
+  {
+    "id": "delivery-1",
+    "section": "delivery",
+    "summary": "Follow the repository's existing branching strategy; do not impose Git Flow/Trunk-Based Develop..."
+  },
+  {
+    "id": "delivery-2",
+    "section": "delivery",
+    "summary": "Prefer automated tests, CI/CD, observability, Shift Left Security, contract testing when useful..."
+  },
+  {
+    "id": "delivery-3",
+    "section": "delivery",
+    "summary": "Before finishing a code change: 1. inspect the diff; 2. run the smallest relevant test/validati..."
+  },
+  {
+    "id": "delivery-4",
+    "section": "delivery",
+    "summary": "Use RTK for validation commands whenever supported."
+  }
+]

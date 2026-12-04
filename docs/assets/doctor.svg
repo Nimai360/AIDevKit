@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="404" viewBox="0 0 760 404" role="img" aria-label="aidevkit doctor output and the kit statusline">
+  <title>aidevkit doctor and statusline</title>
+  <rect width="760" height="404" rx="8" fill="#1e1e2e"/>
+  <circle cx="20" cy="18" r="6" fill="#f38ba8"/><circle cx="40" cy="18" r="6" fill="#f9e2af"/><circle cx="60" cy="18" r="6" fill="#a6e3a1"/>
+  <g font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace" font-size="14" fill="#cdd6f4">
+    <text x="20" y="56"><tspan fill="#89b4fa">$</tspan> aidevkit doctor --config-dir ~/.claude-acme --config-dir ~/.claude-acme-alt</text>
+    <text x="20" y="82" fill="#9399b2">conta: ~/.claude-acme</text>
+    <text x="20" y="104"><tspan fill="#a6e3a1">✓</tspan> tool:rtk — 0.42.4</text>
+    <text x="20" y="126"><tspan fill="#a6e3a1">✓</tspan> tool:serena — 2.1.0</text>
+    <text x="20" y="148"><tspan fill="#a6e3a1">✓</tspan> tool:graphify — 0.9.65</text>
+    <text x="20" y="170"><tspan fill="#a6e3a1">✓</tspan> plugin:aidevkit-core@aidevkit — habilitado</text>
+    <text x="20" y="192"><tspan fill="#a6e3a1">✓</tspan> mcp:core — llm-bridge, context7 responde</text>
+    <text x="20" y="214"><tspan fill="#f9e2af">⚠</tspan> env:CONTEXT7_API_KEY — ausente, usada por context7 → setx CONTEXT7_API_KEY "&lt;valor&gt;"</text>
+    <text x="20" y="236"><tspan fill="#a6e3a1">✓</tspan> dup-hook:H1 — sem duplicata</text>
+    <text x="20" y="258"><tspan fill="#a6e3a1">✓</tspan> output-style — terse</text>
+    <text x="20" y="280" fill="#9399b2">contas:</text>
+    <text x="20" y="302"><tspan fill="#a6e3a1">✓</tspan> shared-drift:settings.json — settings.json compartilhado (mesmo link)</text>
+    <text x="20" y="324"><tspan fill="#a6e3a1">✓</tspan> shared-drift:skills — skills compartilhado (mesmo link)</text>
+  </g>
+  <rect x="0" y="354" width="760" height="50" fill="#181825"/>
+  <text x="20" y="372" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#6c7086">statusline</text>
+  <text x="20" y="392" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace" font-size="14" fill="#cdd6f4">ctx 42% | $0.42 | Opus</text>
+</svg>

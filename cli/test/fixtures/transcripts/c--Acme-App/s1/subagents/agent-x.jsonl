@@ -1,0 +1,1 @@
+{"type":"assistant","requestId":"req_s","sessionId":"s1","timestamp":"2026-01-01T10:00:02.500Z","message":{"id":"msg_s1","model":"claude-acme-1","usage":{"input_tokens":1,"cache_creation_input_tokens":0,"cache_read_input_tokens":500,"output_tokens":5},"content":[{"type":"text","text":"sub"}]}}

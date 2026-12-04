@@ -1,0 +1,47 @@
+{
+  "deny": [
+    "grep -rn \"class AuditService\" --include=*.cs .",
+    "grep -rn AuditService src/",
+    "rg AuditService",
+    "rg -n \"getUserById\\(\" -t ts",
+    "rg -tcs IFaceRepository",
+    "rg -e AuditService src",
+    "rtk grep AuditService",
+    "rtk proxy grep -rn AuditService .",
+    "git grep -n IFaceRepository",
+    "find . -name '*.cs' | xargs grep -n \"class Foo\"",
+    "cd src && grep -rn \"AuditService\" .",
+    "grep -n DoSearch Web/Controllers/ReportController.cs",
+    "grep -rnE 'IFaceRepository|FaceRepository' .",
+    "grep -rn AuditService . 2>&1 | head -5",
+    "git status; rg \"this\\.auditService\" --glob \"*.ts\"",
+    "/usr/bin/grep -rn skip_audited src"
+  ],
+  "allow": [
+    "git log --oneline | grep ReportController.cs",
+    "node --test x.test.js 2>&1 | grep -E '^(not ok|# (tests|pass|fail))'",
+    "ls | grep AuditService",
+    "grep -n -i -A12 'god nodes' graphify-out/GRAPH_REPORT.md",
+    "grep -rn AuditService --include=*.json .",
+    "rg PackageReference -g '*.csproj'",
+    "grep -rn \"Falha ao carregar\" .",
+    "grep -rn timeout src/",
+    "find . -name \"*.cs\"",
+    "echo \"grep AuditService\"",
+    "git status",
+    "git commit -m \"refactor: grep AuditService usages\"",
+    "graphify path \"ReportController\" \"AuditService\""
+  ],
+  "psDeny": [
+    "Select-String -Pattern \"AuditService\" -Path *.cs",
+    "Get-ChildItem -Recurse -Filter *.cs | Select-String AuditService",
+    "gci -Recurse | sls \"class AuditService\"",
+    "rg AuditService"
+  ],
+  "psAllow": [
+    "Select-String -Pattern \"ConnectionStrings\" -Path appsettings.json",
+    "git log | Select-String AuditService",
+    "Get-ChildItem -Recurse -Filter *.json | Select-String AuditService",
+    "Get-ChildItem -Recurse -Filter *.cs"
+  ]
+}

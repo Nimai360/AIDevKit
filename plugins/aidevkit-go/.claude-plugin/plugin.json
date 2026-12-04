@@ -1,0 +1,7 @@
+{
+  "name": "aidevkit-go",
+  "version": "2.0.0",
+  "description": "Stack Go do AIDevKit: skill de verificação (build, teste, lint, tipos) e armadilhas da linguagem.",
+  "author": { "name": "AIDevKit contributors" },
+  "license": "MIT"
+}

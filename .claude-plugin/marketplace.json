@@ -1,0 +1,17 @@
+{
+  "name": "aidevkit",
+  "description": "Kit de economia de tokens e guardas para Claude Code.",
+  "owner": { "name": "AIDevKit contributors" },
+  "plugins": [
+    { "name": "aidevkit-core", "source": "./plugins/aidevkit-core", "description": "Hooks de economia de tokens e guardas de qualidade para Claude Code." },
+    { "name": "aidevkit-dotnet", "source": "./plugins/aidevkit-dotnet", "description": "Stack .NET: adapter Roslyn de fronteiras (DI, HTTP, mensageria, config)." },
+    { "name": "aidevkit-ts", "source": "./plugins/aidevkit-ts", "description": "Stack TypeScript: adapter ts-morph de chamadas HTTP de cliente." },
+    { "name": "aidevkit-python", "source": "./plugins/aidevkit-python", "description": "Stack Python: skill de verificação (build, teste, lint) e armadilhas da linguagem." },
+    { "name": "aidevkit-go", "source": "./plugins/aidevkit-go", "description": "Stack Go: skill de verificação (build, teste, lint) e armadilhas da linguagem." },
+    { "name": "aidevkit-rust", "source": "./plugins/aidevkit-rust", "description": "Stack Rust: skill de verificação (build, teste, lint) e armadilhas da linguagem." },
+    { "name": "aidevkit-java", "source": "./plugins/aidevkit-java", "description": "Stack Java/Kotlin (Maven, Gradle): skill de verificação (build, teste, lint) e armadilhas da linguagem." },
+    { "name": "aidevkit-php", "source": "./plugins/aidevkit-php", "description": "Stack PHP: skill de verificação (build, teste, lint) e armadilhas da linguagem." },
+    { "name": "aidevkit-ruby", "source": "./plugins/aidevkit-ruby", "description": "Stack Ruby: skill de verificação (build, teste, lint) e armadilhas da linguagem." },
+    { "name": "aidevkit-db", "source": "./plugins/aidevkit-db", "description": "Schema de banco somente leitura (opt-in)." }
+  ]
+}

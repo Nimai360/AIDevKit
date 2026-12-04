@@ -1,0 +1,1981 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "id": "acme_receive_controllers_acme_receive_controllers_filescontroller",
+      "label": "FilesController",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Controllers",
+        "scope_chain": [
+          "s62"
+        ]
+      },
+      "norm_label": "filescontroller",
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L20"
+    },
+    {
+      "id": "acme_receive_controllers_acme_receive_controllers_receivecontroller",
+      "label": "ReceiveController",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Controllers",
+        "scope_chain": [
+          "s62"
+        ]
+      },
+      "norm_label": "receivecontroller",
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L8"
+    },
+    {
+      "id": "acme_receive_controllers_acme_receive_controllers_receiverequest",
+      "label": "ReceiveRequest",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Controllers",
+        "scope_chain": [
+          "s62"
+        ]
+      },
+      "norm_label": "receiverequest",
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L6"
+    },
+    {
+      "id": "acme_receive_messaging_acme_receive_messaging_convertedhandler",
+      "label": "ConvertedHandler",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Messaging",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": "convertedhandler",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L23"
+    },
+    {
+      "id": "acme_receive_messaging_acme_receive_messaging_fileconverted",
+      "label": "FileConverted",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Messaging",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": "fileconverted",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L21"
+    },
+    {
+      "id": "acme_receive_messaging_acme_receive_messaging_iacmebus",
+      "label": "IAcmeBus",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Messaging",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": "iacmebus",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L3"
+    },
+    {
+      "id": "acme_receive_messaging_acme_receive_messaging_iacmehandler",
+      "label": "IAcmeHandler",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Messaging",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": "iacmehandler",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L16"
+    },
+    {
+      "id": "acme_receive_messaging_acme_receive_messaging_inmemorybus",
+      "label": "InMemoryBus",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Messaging",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": "inmemorybus",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L8"
+    },
+    {
+      "id": "acme_receive_services_acme_receive_services_fileprocessor",
+      "label": "FileProcessor",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Services",
+        "scope_chain": [
+          "s31"
+        ]
+      },
+      "norm_label": "fileprocessor",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L10"
+    },
+    {
+      "id": "acme_receive_services_acme_receive_services_ifileprocessor",
+      "label": "IFileProcessor",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Services",
+        "scope_chain": [
+          "s31"
+        ]
+      },
+      "norm_label": "ifileprocessor",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L5"
+    },
+    {
+      "id": "acme_receive_services_acme_receive_services_workerjob",
+      "label": "WorkerJob",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Services",
+        "scope_chain": [
+          "s31"
+        ]
+      },
+      "norm_label": "workerjob",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L23"
+    },
+    {
+      "id": "acme_receive_services_acme_receive_services_converteroptions",
+      "label": "ConverterOptions",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "Services.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Services",
+        "scope_chain": [
+          "s31"
+        ]
+      },
+      "norm_label": "converteroptions",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L18"
+    },
+    {
+      "id": "acme_receive_controllers_acme_receive_controllers_filescontroller_get",
+      "label": ".Get()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Controllers",
+        "scope_chain": [
+          "s62"
+        ]
+      },
+      "norm_label": ".get()",
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L24"
+    },
+    {
+      "id": "acme_receive_controllers_acme_receive_controllers_receivecontroller_post",
+      "label": ".Post()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Controllers",
+        "scope_chain": [
+          "s62"
+        ]
+      },
+      "norm_label": ".post()",
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L12"
+    },
+    {
+      "id": "acme_receive_messaging_acme_receive_messaging_convertedhandler_handle",
+      "label": ".Handle()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Messaging",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": ".handle()",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L25"
+    },
+    {
+      "id": "acme_receive_messaging_acme_receive_messaging_iacmebus_publish",
+      "label": ".Publish()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Messaging",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": ".publish()",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L5"
+    },
+    {
+      "id": "acme_receive_messaging_acme_receive_messaging_iacmehandler_handle",
+      "label": ".Handle()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Messaging",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": ".handle()",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L18"
+    },
+    {
+      "id": "acme_receive_messaging_acme_receive_messaging_inmemorybus_publish",
+      "label": ".Publish()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Messaging",
+        "scope_chain": [
+          "s0"
+        ]
+      },
+      "norm_label": ".publish()",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L10"
+    },
+    {
+      "id": "acme_receive_services_acme_receive_services_fileprocessor_processfile",
+      "label": ".ProcessFile()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Services",
+        "scope_chain": [
+          "s31"
+        ]
+      },
+      "norm_label": ".processfile()",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L12"
+    },
+    {
+      "id": "acme_receive_services_acme_receive_services_ifileprocessor_processfile",
+      "label": ".ProcessFile()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Services",
+        "scope_chain": [
+          "s31"
+        ]
+      },
+      "norm_label": ".processfile()",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L7"
+    },
+    {
+      "id": "acme_receive_services_acme_receive_services_workerjob_executeasync",
+      "label": ".ExecuteAsync()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Services",
+        "scope_chain": [
+          "s31"
+        ]
+      },
+      "norm_label": ".executeasync()",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L25"
+    },
+    {
+      "id": "acme_receive_services_acme_receive_services_workerjob_run",
+      "label": ".Run()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Services",
+        "scope_chain": [
+          "s31"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "CreateScope",
+            "receiver_type": "IServiceScopeFactory",
+            "lang": "csharp",
+            "line": "L32"
+          }
+        ]
+      },
+      "norm_label": ".run()",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L30"
+    },
+    {
+      "id": "acme_web_src_files_dynamiccall",
+      "label": "dynamicCall()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "files.ts",
+      "file_type": "code",
+      "norm_label": "dynamiccall()",
+      "source_file": "acme-web/src/files.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "acme_web_src_files_getfile",
+      "label": "getFile()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "files.ts",
+      "file_type": "code",
+      "norm_label": "getfile()",
+      "source_file": "acme-web/src/files.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_src_upload_uploadall",
+      "label": "uploadAll()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "upload.ts",
+      "file_type": "code",
+      "norm_label": "uploadall()",
+      "source_file": "acme-web/src/upload.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "acme_web_src_api_receive_sendreceive",
+      "label": "sendReceive()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "receive.ts",
+      "file_type": "code",
+      "norm_label": "sendreceive()",
+      "source_file": "acme-web/src/api/receive.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_receive_controllers",
+      "label": "Controllers.cs",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "norm_label": "controllers.cs",
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_receive_controllers_cs_cancellationtoken",
+      "label": "CancellationToken",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "norm_label": "cancellationtoken",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "acme_receive_controllers_cs_task",
+      "label": "Task",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "norm_label": "task",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "controllerbase",
+      "label": "ControllerBase",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "norm_label": "controllerbase",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "csharp_namespace:96373bc8376556db",
+      "label": "Acme.Receive.Controllers",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "metadata": {
+        "kind": "csharp_namespace",
+        "namespace": "Acme.Receive.Controllers"
+      },
+      "norm_label": "acme.receive.controllers",
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L4",
+      "type": "namespace"
+    },
+    {
+      "id": "httpget",
+      "label": "HttpGet",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "norm_label": "httpget",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "httppost",
+      "label": "HttpPost",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "norm_label": "httppost",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "iactionresult",
+      "label": "IActionResult",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": ".Post",
+      "file_type": "code",
+      "norm_label": "iactionresult",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "acme_receive_messaging",
+      "label": "Messaging.cs",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "norm_label": "messaging.cs",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_receive_messaging_cs_task",
+      "label": "Task",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "Messaging.cs",
+      "file_type": "code",
+      "norm_label": "task",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "acme_receive_services_cs_cancellationtoken",
+      "label": "CancellationToken",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "norm_label": "cancellationtoken",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "acme_receive_services_cs_task",
+      "label": "Task",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "norm_label": "task",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "backgroundservice",
+      "label": "BackgroundService",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "norm_label": "backgroundservice",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "iservicescopefactory",
+      "label": "IServiceScopeFactory",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": ".ProcessFile",
+      "file_type": "code",
+      "norm_label": "iservicescopefactory",
+      "source_file": "",
+      "source_location": ""
+    },
+    {
+      "id": "acme_receive_program",
+      "label": "Program.cs",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "Services.cs",
+      "file_type": "code",
+      "norm_label": "program.cs",
+      "source_file": "Acme.Receive/Program.cs",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_receive_services",
+      "label": "Services.cs",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "Services.cs",
+      "file_type": "code",
+      "norm_label": "services.cs",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_receive_services_acme_receive_services_converteroptions_enabled",
+      "label": "Enabled",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "Services.cs",
+      "file_type": "code",
+      "metadata": {
+        "namespace": "Acme.Receive.Services",
+        "scope_chain": [
+          "s31"
+        ]
+      },
+      "norm_label": "enabled",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L20"
+    },
+    {
+      "id": "csharp_namespace:55ce030739d95f87",
+      "label": "Acme.Receive.Messaging",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "Services.cs",
+      "file_type": "code",
+      "metadata": {
+        "kind": "csharp_namespace",
+        "namespace": "Acme.Receive.Messaging"
+      },
+      "norm_label": "acme.receive.messaging",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L1",
+      "type": "namespace"
+    },
+    {
+      "id": "csharp_namespace:7f60b3da02b03ec9",
+      "label": "Acme.Receive.Services",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "Services.cs",
+      "file_type": "code",
+      "metadata": {
+        "kind": "csharp_namespace",
+        "namespace": "Acme.Receive.Services"
+      },
+      "norm_label": "acme.receive.services",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L3",
+      "type": "namespace"
+    },
+    {
+      "id": "acme_web_tsconfig",
+      "label": "tsconfig.json",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "compilerOptions",
+      "file_type": "code",
+      "norm_label": "tsconfig.json",
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "compilerOptions",
+      "file_type": "code",
+      "norm_label": "compileroptions",
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_tsconfig_compileroptions_module",
+      "label": "module",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "compilerOptions",
+      "file_type": "code",
+      "norm_label": "module",
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_tsconfig_compileroptions_strict",
+      "label": "strict",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "compilerOptions",
+      "file_type": "code",
+      "norm_label": "strict",
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_tsconfig_compileroptions_target",
+      "label": "target",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "compilerOptions",
+      "file_type": "code",
+      "norm_label": "target",
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_tsconfig_include",
+      "label": "include",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "compilerOptions",
+      "file_type": "code",
+      "norm_label": "include",
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_package",
+      "label": "package.json",
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "package.json",
+      "source_file": "acme-web/package.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_package_name",
+      "label": "name",
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "name",
+      "source_file": "acme-web/package.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_package_private",
+      "label": "private",
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "private",
+      "source_file": "acme-web/package.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_package_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "acme-web/package.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_receive_acme_receive",
+      "label": "Acme.Receive.csproj",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "Acme.Receive.csproj",
+      "file_type": "code",
+      "norm_label": "acme.receive.csproj",
+      "source_file": "Acme.Receive/Acme.Receive.csproj",
+      "source_location": null
+    },
+    {
+      "id": "framework_net8_0",
+      "label": "net8.0",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "Acme.Receive.csproj",
+      "file_type": "concept",
+      "norm_label": "net8.0",
+      "source_file": "Acme.Receive/Acme.Receive.csproj",
+      "source_location": null
+    },
+    {
+      "id": "sdk_microsoft_net_sdk_web",
+      "label": "Microsoft.NET.Sdk.Web",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "Acme.Receive.csproj",
+      "file_type": "concept",
+      "norm_label": "microsoft.net.sdk.web",
+      "source_file": "Acme.Receive/Acme.Receive.csproj",
+      "source_location": null
+    },
+    {
+      "id": "acme_web_src_files",
+      "label": "files.ts",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "files.ts",
+      "file_type": "code",
+      "norm_label": "files.ts",
+      "source_file": "acme-web/src/files.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_src_upload",
+      "label": "upload.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "upload.ts",
+      "file_type": "code",
+      "norm_label": "upload.ts",
+      "source_file": "acme-web/src/upload.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "acme_web_src_api_receive",
+      "label": "receive.ts",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "receive.ts",
+      "file_type": "code",
+      "norm_label": "receive.ts",
+      "source_file": "acme-web/src/api/receive.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "microsoft_aspnetcore_mvc",
+      "label": "microsoft_aspnetcore_mvc",
+      "community": 0,
+      "community_name": ".Post",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "microsoft_aspnetcore_mvc",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "ref_axios",
+      "label": "ref_axios",
+      "community": 8,
+      "community_name": "upload.ts",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ref_axios",
+      "source_file": "",
+      "type": "external"
+    }
+  ],
+  "links": [
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_filescontroller_get",
+      "target": "httpget",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "attribute",
+      "metadata": {
+        "ref_token": "HttpGet"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_receivecontroller_post",
+      "target": "httppost",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "attribute",
+      "metadata": {
+        "ref_token": "HttpPost"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob_executeasync",
+      "target": "acme_receive_services_acme_receive_services_workerjob_run",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_fileprocessor",
+      "target": "acme_receive_messaging_acme_receive_messaging_iacmebus",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "metadata": {
+        "ref_token": "IAcmeBus"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_receivecontroller",
+      "target": "acme_receive_services_acme_receive_services_ifileprocessor",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "metadata": {
+        "ref_token": "IFileProcessor"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob",
+      "target": "iservicescopefactory",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "metadata": {
+        "ref_token": "IServiceScopeFactory"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_converteroptions",
+      "target": "acme_receive_services_acme_receive_services_converteroptions_enabled",
+      "relation": "defines",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "field",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_convertedhandler",
+      "target": "acme_receive_messaging_acme_receive_messaging_fileconverted",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "metadata": {
+        "ref_token": "FileConverted"
+      },
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_receivecontroller_post",
+      "target": "iactionresult",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "metadata": {
+        "ref_token": "IActionResult"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob_run",
+      "target": "acme_receive_services_acme_receive_services_ifileprocessor",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "generic_arg",
+      "metadata": {
+        "ref_token": "IFileProcessor"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_program",
+      "target": "csharp_namespace:55ce030739d95f87",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "metadata": {
+        "using_kind": "namespace",
+        "target_fqn": "Acme.Receive.Messaging",
+        "scope_kind": "file"
+      },
+      "source_file": "Acme.Receive/Program.cs",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services",
+      "target": "csharp_namespace:55ce030739d95f87",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "metadata": {
+        "using_kind": "namespace",
+        "target_fqn": "Acme.Receive.Messaging",
+        "scope_kind": "file"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers",
+      "target": "csharp_namespace:7f60b3da02b03ec9",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "metadata": {
+        "using_kind": "namespace",
+        "target_fqn": "Acme.Receive.Services",
+        "scope_kind": "file"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_program",
+      "target": "csharp_namespace:7f60b3da02b03ec9",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "metadata": {
+        "using_kind": "namespace",
+        "target_fqn": "Acme.Receive.Services",
+        "scope_kind": "file"
+      },
+      "source_file": "Acme.Receive/Program.cs",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers",
+      "target": "microsoft_aspnetcore_mvc",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "metadata": {
+        "using_kind": "namespace",
+        "target_fqn": "Microsoft.AspNetCore.Mvc",
+        "scope_kind": "file"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_src_upload",
+      "target": "ref_axios",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "acme-web/src/upload.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_receivecontroller_post",
+      "target": "acme_receive_controllers_cs_cancellationtoken",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "CancellationToken"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_fileprocessor_processfile",
+      "target": "acme_receive_services_cs_cancellationtoken",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "CancellationToken"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_ifileprocessor_processfile",
+      "target": "acme_receive_services_cs_cancellationtoken",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "CancellationToken"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob_executeasync",
+      "target": "acme_receive_services_cs_cancellationtoken",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "CancellationToken"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob_run",
+      "target": "acme_receive_services_cs_cancellationtoken",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "CancellationToken"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_convertedhandler_handle",
+      "target": "acme_receive_messaging_acme_receive_messaging_fileconverted",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "FileConverted"
+      },
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_receivecontroller_post",
+      "target": "acme_receive_controllers_acme_receive_controllers_receiverequest",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "ReceiveRequest"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_filescontroller_get",
+      "target": "iactionresult",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "IActionResult"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_receivecontroller_post",
+      "target": "acme_receive_controllers_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_convertedhandler_handle",
+      "target": "acme_receive_messaging_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_iacmebus_publish",
+      "target": "acme_receive_messaging_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_iacmehandler_handle",
+      "target": "acme_receive_messaging_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_inmemorybus_publish",
+      "target": "acme_receive_messaging_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_fileprocessor_processfile",
+      "target": "acme_receive_services_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_ifileprocessor_processfile",
+      "target": "acme_receive_services_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob_executeasync",
+      "target": "acme_receive_services_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob_run",
+      "target": "acme_receive_services_cs_task",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "return_type",
+      "metadata": {
+        "ref_token": "Task"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob",
+      "target": "backgroundservice",
+      "relation": "inherits",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "metadata": {
+        "ref_token": "BackgroundService"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_filescontroller",
+      "target": "controllerbase",
+      "relation": "inherits",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "metadata": {
+        "ref_token": "ControllerBase"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_receivecontroller",
+      "target": "controllerbase",
+      "relation": "inherits",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "metadata": {
+        "ref_token": "ControllerBase"
+      },
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_inmemorybus",
+      "target": "acme_receive_messaging_acme_receive_messaging_iacmebus",
+      "relation": "implements",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "metadata": {
+        "ref_token": "IAcmeBus"
+      },
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_convertedhandler",
+      "target": "acme_receive_messaging_acme_receive_messaging_iacmehandler",
+      "relation": "implements",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "metadata": {
+        "ref_token": "IAcmeHandler"
+      },
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_fileprocessor",
+      "target": "acme_receive_services_acme_receive_services_ifileprocessor",
+      "relation": "implements",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "metadata": {
+        "ref_token": "IFileProcessor"
+      },
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers",
+      "target": "acme_receive_controllers_acme_receive_controllers_filescontroller",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L20",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers",
+      "target": "csharp_namespace:96373bc8376556db",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers",
+      "target": "acme_receive_controllers_acme_receive_controllers_receiverequest",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers",
+      "target": "acme_receive_controllers_acme_receive_controllers_receivecontroller",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging",
+      "target": "csharp_namespace:55ce030739d95f87",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging",
+      "target": "acme_receive_messaging_acme_receive_messaging_iacmehandler",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging",
+      "target": "acme_receive_messaging_acme_receive_messaging_fileconverted",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging",
+      "target": "acme_receive_messaging_acme_receive_messaging_convertedhandler",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging",
+      "target": "acme_receive_messaging_acme_receive_messaging_iacmebus",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging",
+      "target": "acme_receive_messaging_acme_receive_messaging_inmemorybus",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services",
+      "target": "acme_receive_services_acme_receive_services_fileprocessor",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services",
+      "target": "acme_receive_services_acme_receive_services_converteroptions",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services",
+      "target": "acme_receive_services_acme_receive_services_workerjob",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services",
+      "target": "csharp_namespace:7f60b3da02b03ec9",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services",
+      "target": "acme_receive_services_acme_receive_services_ifileprocessor",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_package",
+      "target": "acme_web_package_name",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/package.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_package",
+      "target": "acme_web_package_private",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/package.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_package",
+      "target": "acme_web_package_type",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/package.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_src_api_receive",
+      "target": "acme_web_src_api_receive_sendreceive",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/src/api/receive.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_src_files",
+      "target": "acme_web_src_files_getfile",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/src/files.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_src_files",
+      "target": "acme_web_src_files_dynamiccall",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/src/files.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_src_upload",
+      "target": "acme_web_src_upload_uploadall",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/src/upload.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_tsconfig",
+      "target": "acme_web_tsconfig_compileroptions",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_tsconfig",
+      "target": "acme_web_tsconfig_include",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_tsconfig_compileroptions",
+      "target": "acme_web_tsconfig_compileroptions_module",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_tsconfig_compileroptions",
+      "target": "acme_web_tsconfig_compileroptions_strict",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_web_tsconfig_compileroptions",
+      "target": "acme_web_tsconfig_compileroptions_target",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "acme-web/tsconfig.json",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_filescontroller",
+      "target": "acme_receive_controllers_acme_receive_controllers_filescontroller_get",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_receivecontroller",
+      "target": "acme_receive_controllers_acme_receive_controllers_receivecontroller_post",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_convertedhandler",
+      "target": "acme_receive_messaging_acme_receive_messaging_convertedhandler_handle",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_iacmebus",
+      "target": "acme_receive_messaging_acme_receive_messaging_iacmebus_publish",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_iacmehandler",
+      "target": "acme_receive_messaging_acme_receive_messaging_iacmehandler_handle",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_inmemorybus",
+      "target": "acme_receive_messaging_acme_receive_messaging_inmemorybus_publish",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_fileprocessor",
+      "target": "acme_receive_services_acme_receive_services_fileprocessor_processfile",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_ifileprocessor",
+      "target": "acme_receive_services_acme_receive_services_ifileprocessor_processfile",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob",
+      "target": "acme_receive_services_acme_receive_services_workerjob_executeasync",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_workerjob",
+      "target": "acme_receive_services_acme_receive_services_workerjob_run",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_acme_receive",
+      "target": "framework_net8_0",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Acme.Receive.csproj",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_acme_receive",
+      "target": "sdk_microsoft_net_sdk_web",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Acme.Receive/Acme.Receive.csproj",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_controllers_acme_receive_controllers_receivecontroller_post",
+      "target": "acme_receive_services_acme_receive_services_ifileprocessor_processfile",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "context": "call",
+      "source_file": "Acme.Receive/Controllers.cs",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_fileprocessor_processfile",
+      "target": "acme_receive_messaging_acme_receive_messaging_iacmebus_publish",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "context": "call",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_fileprocessor_processfile",
+      "target": "acme_receive_messaging_acme_receive_messaging_fileconverted",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "call",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_iacmebus_publish",
+      "target": "acme_receive_messaging_acme_receive_messaging_inmemorybus_publish",
+      "relation": "dispatches_to",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.9,
+      "context": "call",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_messaging_acme_receive_messaging_iacmehandler_handle",
+      "target": "acme_receive_messaging_acme_receive_messaging_convertedhandler_handle",
+      "relation": "dispatches_to",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.9,
+      "context": "call",
+      "source_file": "Acme.Receive/Messaging.cs",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "acme_receive_services_acme_receive_services_ifileprocessor_processfile",
+      "target": "acme_receive_services_acme_receive_services_fileprocessor_processfile",
+      "relation": "dispatches_to",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.9,
+      "context": "call",
+      "source_file": "Acme.Receive/Services.cs",
+      "source_location": "L10",
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": []
+}

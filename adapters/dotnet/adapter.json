@@ -1,0 +1,11 @@
+{
+  "lang": "dotnet",
+  "detect": ["*.sln", "*.slnx", "**/*.csproj"],
+  "inputs": ["**/*.cs", "**/*.csproj", "**/*.sln", "**/*.slnx", ".aidevkit/config.json"],
+  "exclude": ["**/bin/**", "**/obj/**", "**/node_modules/**", ".git/**"],
+  "requires": { "cmd": "dotnet", "versionArgs": ["--version"] },
+  "run": {
+    "cmd": "dotnet",
+    "args": ["run", "--project", "${ADAPTER_DIR}/src/AIDevKit.Boundaries.Dotnet", "-c", "Release", "--artifacts-path", "${ARTIFACTS}", "--"]
+  }
+}

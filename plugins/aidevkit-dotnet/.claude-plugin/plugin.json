@@ -1,0 +1,7 @@
+{
+  "name": "aidevkit-dotnet",
+  "version": "2.0.0",
+  "description": "Stack .NET do AIDevKit: adapter Roslyn de fronteiras (DI, HTTP, mensageria, config) usado por aidevkit index.",
+  "author": { "name": "AIDevKit contributors" },
+  "license": "MIT"
+}
