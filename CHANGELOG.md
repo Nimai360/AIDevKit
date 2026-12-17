@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-17
+
+### Fixed
+- verify-gate (H10): on Windows, changed paths whose drive letter differed only in case (`B:\` vs `b:\`) split one project into two groups and ran vitest through a `b:\` path, loading two Vitest instances ("Vitest failed to find the runner") and blocking Stop by mistake. `resolveGroups` now uppercases the drive letter (new `canonPath` in `hooks/lib/paths.mjs`) and groups projects case-insensitively on Windows. Linux/macOS unchanged.
+
+### Changed
+- Build output (`bin/`, `obj/`) under test fixtures is no longer tracked.
+
 ## [2.0.0] - 2026-12-04
 
 ### Changed
@@ -59,5 +67,6 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Removed GitHub Actions; tests run locally.
 - Public release layout: English README with Portuguese translation, internal planning moved out of the main branch.
 
-[Unreleased]: https://github.com/Nimai360/AIDevKit/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/Nimai360/AIDevKit/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/Nimai360/AIDevKit/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/Nimai360/AIDevKit/releases/tag/v2.0.0
