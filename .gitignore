@@ -5,3 +5,7 @@ adapters/dotnet/**/bin/
 adapters/dotnet/**/obj/
 adapters/ts/node_modules/
 graphify-out/
+
+# Saída de build dotnet nas fixtures (regenerada pelos testes; tem caminho absoluto da máquina)
+**/fixtures/**/bin/
+**/fixtures/**/obj/
