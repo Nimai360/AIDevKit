@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { normPath } from '../paths.mjs';
+import { normPath, canonPath } from '../paths.mjs';
 import dotnet from './dotnet.mjs';
 import node from './node.mjs';
 import python from './python.mjs';
@@ -27,13 +27,15 @@ function isFile(p) {
 }
 
 export function resolveGroups(files, { root, verifiers = VERIFIERS } = {}) {
-  const rootAbs = path.resolve(root);
+  const rootAbs = canonPath(path.resolve(root));
+  const win = process.platform === 'win32';
   const groups = new Map();
   const seen = new Set();
   for (const f of files ?? []) {
     if (typeof f !== 'string' || f.length === 0) continue;
-    const abs = path.resolve(f);
-    const key = process.platform === 'win32' ? abs.toLowerCase() : abs;
+    // Canônico já na entrada: projectDir, files e argv herdam o drive em maiúscula.
+    const abs = canonPath(path.resolve(f));
+    const key = win ? abs.toLowerCase() : abs;
     if (seen.has(key)) continue;
     seen.add(key);
     if (!isInside(rootAbs, abs) || !isFile(abs)) continue;
@@ -42,7 +44,7 @@ export function resolveGroups(files, { root, verifiers = VERIFIERS } = {}) {
       if (!v.extensions.includes(ext)) continue;
       const projectDir = v.detect(abs, { root: rootAbs });
       if (!projectDir) continue;
-      const gk = `${v.id}\0${projectDir}`;
+      const gk = `${v.id}\0${win ? projectDir.toLowerCase() : projectDir}`;
       const g = groups.get(gk) ?? { verifier: v, projectDir, files: [] };
       g.files.push(abs);
       groups.set(gk, g);

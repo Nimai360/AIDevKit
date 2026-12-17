@@ -120,3 +120,39 @@ test('artifactsDirFor estável', () => {
   assert.ok(a.startsWith(os.tmpdir()));
   assert.match(path.basename(a), /^[0-9a-f]{12}$/);
 });
+
+// Drive em caixa mista no Windows (B:\ vs b:\) quebrava o grupo em dois e o argv do vitest
+// saía com b:\, carregando duas instâncias do Vitest ("failed to find the runner").
+const flipDrive = (p, up) => (up ? p[0].toUpperCase() : p[0].toLowerCase()) + p.slice(1);
+const winOnly = { skip: process.platform !== 'win32' && 'caixa do drive só existe no win32' };
+
+function nodeProject() {
+  const root = tree(['src/a.ts', 'tests/x.test.ts']);
+  fs.writeFileSync(path.join(root, 'package.json'), '{}');
+  const vt = path.join(root, 'node_modules', 'vitest');
+  fs.mkdirSync(vt, { recursive: true });
+  fs.writeFileSync(path.join(vt, 'package.json'), JSON.stringify({ bin: { vitest: 'vitest.mjs' } }));
+  return root;
+}
+
+test('win32: drive em caixa mista vira 1 grupo com projectDir em maiúscula (A1, A3)', winOnly, () => {
+  const root = nodeProject();
+  const UP = flipDrive(root, true);
+  const lo = flipDrive(root, false);
+  const files = [path.join(UP, 'src', 'a.ts'), path.join(lo, 'tests', 'x.test.ts'), path.join(lo, 'src', 'a.ts')];
+  const groups = resolveGroups(files, { root: lo });
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].verifier.id, 'node');
+  assert.equal(groups[0].projectDir, UP);
+  assert.deepEqual(groups[0].files, [path.join(UP, 'src', 'a.ts'), path.join(UP, 'tests', 'x.test.ts')]);
+});
+
+test('win32: argv do vitest sai com drive em maiúscula (A2)', winOnly, () => {
+  const root = nodeProject();
+  const UP = flipDrive(root, true);
+  const lo = flipDrive(root, false);
+  const [g] = resolveGroups([path.join(lo, 'tests', 'x.test.ts')], { root: lo });
+  const [cmd] = g.verifier.tests({ projectDir: g.projectDir, files: g.files });
+  assert.equal(cmd.argv[1], path.join(UP, 'node_modules', 'vitest', 'vitest.mjs'));
+  assert.equal(cmd.cwd, UP);
+});

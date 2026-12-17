@@ -19,6 +19,14 @@ export function normPath(p) {
   return s;
 }
 
+// Forma canônica para EXECUTAR (argv, cwd, chave de grupo): no win32 o drive vai em maiúscula,
+// como o Node resolve módulos; b:\ vs B:\ carregaria o mesmo pacote duas vezes. Fora do win32
+// a caixa importa e nada muda. Difere de normPath, que é só para comparar.
+export function canonPath(p, { platform = process.platform } = {}) {
+  const s = String(p);
+  return platform === 'win32' ? s.replace(/^([a-z]):/, (_, d) => d.toUpperCase() + ':') : s;
+}
+
 function expand(value, home) {
   const v = String(value);
   if (v === '~') return path.resolve(home);

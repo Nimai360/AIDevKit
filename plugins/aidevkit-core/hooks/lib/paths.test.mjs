@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  kitHome, kitDir, normPath, resolveConfigDir, sessionConfigDir, claudeJsonPath, claudeEnv, looksLikeConfigDir,
+  kitHome, kitDir, normPath, canonPath, resolveConfigDir, sessionConfigDir, claudeJsonPath, claudeEnv, looksLikeConfigDir,
 } from './paths.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'dk-paths-'));
@@ -110,4 +110,15 @@ test('looksLikeConfigDir', () => {
   fs.mkdirSync(path.join(base, 'projects'));
   assert.equal(looksLikeConfigDir(base), false);
   assert.equal(looksLikeConfigDir(path.join(base, 'nao-existe')), false);
+});
+
+test('canonPath: win32 põe o drive em maiúscula e preserva o resto', () => {
+  assert.equal(canonPath('b:\\Dev\\x\\a.ts', { platform: 'win32' }), 'B:\\Dev\\x\\a.ts');
+  assert.equal(canonPath('B:\\dev', { platform: 'win32' }), 'B:\\dev');
+  assert.equal(canonPath('\\\\srv\\share\\a', { platform: 'win32' }), '\\\\srv\\share\\a');
+});
+
+test('canonPath: fora do win32 preserva a caixa (A4)', () => {
+  assert.equal(canonPath('b:/Dev/a.ts', { platform: 'linux' }), 'b:/Dev/a.ts');
+  assert.equal(canonPath('/srv/Proj/a.ts', { platform: 'darwin' }), '/srv/Proj/a.ts');
 });
