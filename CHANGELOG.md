@@ -4,6 +4,8 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-22
+
 ### Added
 - verify-gate (H10): a project can declare its own test command per stack in `.aidevkit/config.json` (`verifyGate.commands.<stack>.tests`, an argv array run without a shell at the project root), e.g. tests that only run inside Docker. The declared command replaces the autodetected test command of that stack only; typecheck/lint is unchanged.
 - verify-gate (H10): a malformed declaration (not a non-empty string array) now falls back to autodetection with a warning in the hook message and in `hooks.log` (`warnings`); a declared command that cannot be executed (not found) is reported as `unverified` and keeps the changes pending instead of passing silently.
@@ -71,6 +73,7 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Removed GitHub Actions; tests run locally.
 - Public release layout: English README with Portuguese translation, internal planning moved out of the main branch.
 
-[Unreleased]: https://github.com/Nimai360/AIDevKit/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/Nimai360/AIDevKit/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/Nimai360/AIDevKit/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/Nimai360/AIDevKit/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/Nimai360/AIDevKit/releases/tag/v2.0.0
