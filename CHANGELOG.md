@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+### Added
+- verify-gate (H10): a project can declare its own test command per stack in `.aidevkit/config.json` (`verifyGate.commands.<stack>.tests`, an argv array run without a shell at the project root), e.g. tests that only run inside Docker. The declared command replaces the autodetected test command of that stack only; typecheck/lint is unchanged.
+- verify-gate (H10): a malformed declaration (not a non-empty string array) now falls back to autodetection with a warning in the hook message and in `hooks.log` (`warnings`); a declared command that cannot be executed (not found) is reported as `unverified` and keeps the changes pending instead of passing silently.
+
 ## [2.0.1] - 2026-12-17
 
 ### Fixed

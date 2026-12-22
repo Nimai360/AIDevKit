@@ -36,11 +36,18 @@ function failureLines(cmd, group, result) {
 // Devolve { timedOut } ou { blocks } (blocos de falha; vazio = aprovado).
 async function verify(groups, ctx, deadline) {
   const blocks = [];
+  let unverified = false;
   const run = async (cmd, group) => {
     const remaining = deadline - Date.now();
     if (remaining <= 0) return { timedOut: true };
     const r = await runCommand(cmd, { timeoutMs: remaining });
     if (r.timedOut) return { timedOut: true };
+    if (r.skipped && cmd.reason === 'config') {
+      // Comando declarado pelo projeto que não executa: nunca conta como aprovado.
+      ctx.warnings.push(`comando declarado em verifyGate.commands.${cmd.stack}.${cmd.kind} não foi executado (${r.stderr || cmd.argv[0]}); ${cmd.stack} ficou sem verificação`);
+      unverified = true;
+      return { ok: true };
+    }
     if (r.skipped || r.code === 0) return { ok: true };
     const rel = path.relative(ctx.root, group.projectDir).split(path.sep).join('/') || '.';
     blocks.push({ title: `[${cmd.stack} ${cmd.kind}] ${cmd.label} em ${rel}`, lines: failureLines(cmd, group, r) });
@@ -59,7 +66,7 @@ async function verify(groups, ctx, deadline) {
       if (r.timedOut) return { timedOut: true };
     }
   }
-  return { blocks };
+  return { blocks, unverified };
 }
 
 // Resultado do graph-refresh ≠ 'none' entra no log da decisão final (linha própria se ela não logaria).
@@ -99,18 +106,23 @@ async function gate(payload, { config, configDir }, root) {
   // Nova cadeia (o turno não é continuação de um bloqueio do Stop) zera a rodada (research.md D2).
   const round0 = payload.stop_hook_active === true ? state.round : 0;
   const budget = budgetMs(vg);
-  const ctx = { root, artifactsDir: artifactsDirFor(root), config, notes: [] };
+  const ctx = { root, artifactsDir: artifactsDirFor(root), config, notes: [], warnings: [] };
   const stacks = [...new Set(groups.map((g) => g.verifier.id))];
   const result = await verify(groups, ctx, t0 + budget);
-  const log = (outcome, round) => ({ ...stateLog, ...(ctx.notes.length ? { testmap: ctx.notes.join('; ') } : {}), outcome, ...(round === undefined ? {} : { round }), stacks, durationMs: Date.now() - t0 });
+  const log = (outcome, round) => ({ ...stateLog, ...(ctx.notes.length ? { testmap: ctx.notes.join('; ') } : {}), ...(ctx.warnings.length ? { warnings: ctx.warnings.join('; ') } : {}), outcome, ...(round === undefined ? {} : { round }), stacks, durationMs: Date.now() - t0 });
 
   if (result.timedOut) {
     const s = Math.round(budget / 1000);
     return { decision: 'allow', message: `verify-gate: tempo esgotado (${s}s); turno liberado sem verificar.`, log: log('timeout', state.round) };
   }
+  const warn = ctx.warnings.length ? { message: `verify-gate: ${ctx.warnings.join('; ')}.` } : {};
+  if (result.blocks.length === 0 && result.unverified) {
+    // Pendências ficam para o próximo turno: sem verificação não há aprovação.
+    return { decision: 'allow', ...warn, log: log('unverified', state.round) };
+  }
   if (result.blocks.length === 0) {
     writeVerifyState({ configDir }, sid, { verifiedLines: total, round: 0 });
-    return { decision: 'allow', log: log('pass', round0) };
+    return { decision: 'allow', ...warn, log: log('pass', round0) };
   }
   const round = round0 + 1;
   const maxRounds = vg.maxRounds;
