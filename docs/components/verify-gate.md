@@ -25,7 +25,15 @@ Hook `Stop` do plugin `aidevkit-core`. Antes de o turno terminar, roda o verific
 | `maxRounds` | `2` | falhas seguidas que bloqueiam antes de liberar com aviso |
 | `commands` | `{}` | override por stack: `{ "<stack>": { "typecheck": [argv] \| null, "tests": [argv] \| null } }`; `null` desliga o passo; marcadores `{project}`, `{files}`, `{artifacts}` |
 
-Formato inválido em `commands`: usa o passo default e loga o erro de config.
+Formato inválido em `commands` (não é array de strings não vazio nem `null`): usa o passo autodetectado e deixa aviso (`systemMessage` e campo `warnings` do `hooks.log`). JSON de config quebrado: usa os defaults e loga o erro.
+
+Comando de teste do projeto (ex.: testes que só rodam no Docker), em `.aidevkit/config.json`:
+
+```json
+{ "verifyGate": { "commands": { "php": { "tests": ["bash", "testes/rodar.sh"] } } } }
+```
+
+Substitui só o passo de testes daquele stack (typecheck/`php -l` e os outros stacks seguem como estão), roda sem shell na raiz do projeto do stack (o dir do manifesto), com prazo, resumo de saída (≤ 30 linhas), rodadas e log de sempre. Saída ≠ 0 bloqueia com a saída do comando. Comando que não executa (inexistente) não aprova: o hook libera com aviso, grava `outcome: unverified` e deixa as alterações pendentes para o próximo turno.
 
 ## Verificadores (resumo)
 

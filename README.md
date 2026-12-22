@@ -6,7 +6,7 @@
 
 All-in-one kit for Claude Code: plugins, hooks, skills, MCP servers and a CLI (`aidevkit`) that installs, diagnoses and undoes everything.
 
-**Latest release: [v2.0.1](https://github.com/Nimai360/AIDevKit/releases/tag/v2.0.1)**: fixes the verify-gate blocking Stop on Windows when a drive letter came in mixed case (`B:\` vs `b:\`). Renamed from DevIAKit to AIDevKit in 2.0.0. Full list in the [CHANGELOG](CHANGELOG.md).
+**Latest release: [v2.1.0](https://github.com/Nimai360/AIDevKit/releases/tag/v2.1.0)**: the verify-gate accepts a project-declared test command per stack (`verifyGate.commands.<stack>.tests`). Renamed from DevIAKit to AIDevKit in 2.0.0. Full list in the [CHANGELOG](CHANGELOG.md).
 
 ![aidevkit doctor and the statusline](docs/assets/doctor.svg)
 
@@ -32,7 +32,7 @@ All-in-one kit for Claude Code: plugins, hooks, skills, MCP servers and a CLI (`
 ## Install
 
 ```bash
-git clone --branch v2.0.1 https://github.com/Nimai360/AIDevKit && cd AIDevKit
+git clone --branch v2.1.0 https://github.com/Nimai360/AIDevKit && cd AIDevKit
 pwsh ./install.ps1        # Windows  (Linux/macOS: ./install.sh)
 claude login
 ```
@@ -42,7 +42,7 @@ Before any write, the installer backs up to `~/.claude/backups/aidevkit-<timesta
 
 Check the result with `node cli/bin/aidevkit.mjs doctor` (`--json` available).
 
-Omit `--branch v2.0.1` to track `main` (latest, unreleased changes).
+Omit `--branch v2.1.0` to track `main` (latest, unreleased changes).
 
 ## Update
 

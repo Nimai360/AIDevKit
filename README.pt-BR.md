@@ -6,7 +6,7 @@
 
 Kit tudo-em-um para Claude Code: plugins, hooks, skills, MCPs e CLI (`aidevkit`) que instala, diagnostica e desfaz tudo. Node >= 20 (sem dependências npm) e Git >= 2.22.
 
-**Release atual: [v2.0.1](https://github.com/Nimai360/AIDevKit/releases/tag/v2.0.1)**: corrige o verify-gate que bloqueava o fim do turno no Windows quando a letra do drive vinha em caixa diferente (`B:\` e `b:\`). O projeto passou de DevIAKit para AIDevKit na 2.0.0. Lista completa no [CHANGELOG](CHANGELOG.md).
+**Release atual: [v2.1.0](https://github.com/Nimai360/AIDevKit/releases/tag/v2.1.0)**: o verify-gate aceita o comando de teste declarado pelo projeto por stack (`verifyGate.commands.<stack>.tests`). O projeto passou de DevIAKit para AIDevKit na 2.0.0. Lista completa no [CHANGELOG](CHANGELOG.md).
 
 Stacks suportados: .NET, TypeScript/Node, Python, Go, Rust, Java/Kotlin, PHP e Ruby. O `aidevkit init` detecta o stack, configura o Serena na linguagem e habilita o plugin `aidevkit-<stack>` (skill `<stack>-stack`: ferramental do projeto, comandos de build/teste/lint, armadilhas de falha silenciosa). Todo stack tem adapter de fronteiras para o `aidevkit index` (rotas HTTP com prefixo de grupo, chamadas de cliente, leitura de config/env; DI e mensageria no .NET, Spring e Celery/Kafka): Roslyn no .NET, ts-morph no TS e um motor léxico sem dependência nos demais, então um servidor Python e um cliente Go são ligados pela rota. O verify-gate e o mapa de testes funcionam em todos os stacks (cobertura real em .NET, TS, Python e Go; heurística por símbolo nos demais). Forçar: `aidevkit init --stack python,go`.
 
@@ -15,14 +15,14 @@ Stacks suportados: .NET, TypeScript/Node, Python, Go, Rust, Java/Kotlin, PHP e R
 ## Instalação
 
 ```bash
-git clone --branch v2.0.1 https://github.com/Nimai360/AIDevKit && cd AIDevKit
+git clone --branch v2.1.0 https://github.com/Nimai360/AIDevKit && cd AIDevKit
 pwsh ./install.ps1        # Windows  (Linux/macOS: ./install.sh)
 claude login
 ```
 
 Opções do instalador: `--dry-run`, `--profile minimal|full`, `--skip-deps`, `--yes`.
 Antes de qualquer escrita o install faz backup em `~/.claude/backups/aidevkit-<timestamp>/`. Rodar duas vezes não muda nada.
-Sem `--branch v2.0.1` o clone acompanha a `main` (mudanças ainda não lançadas).
+Sem `--branch v2.1.0` o clone acompanha a `main` (mudanças ainda não lançadas).
 
 ### Atualizar
 

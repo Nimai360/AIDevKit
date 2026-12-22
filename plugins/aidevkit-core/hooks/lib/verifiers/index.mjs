@@ -86,7 +86,11 @@ function commandsFor(kind, groups, ctx) {
       out.push(normalizeCommand({ stack: id, kind, cwd: g.projectDir, argv, reason: 'config' }));
       continue;
     }
-    // Override ausente ou fora do formato → comandos do verificador.
+    // Override ausente ou fora do formato → comandos do verificador (formato inválido deixa aviso).
+    if (override !== undefined) {
+      const w = `verifyGate.commands.${id}.${kind} inválido (esperado array de strings não vazio ou null); usando o comando autodetectado`;
+      if (ctx?.warnings && !ctx.warnings.includes(w)) ctx.warnings.push(w);
+    }
     const cmds = g.verifier[kind](input) ?? [];
     for (const c of cmds) out.push(normalizeCommand({ stack: id, kind, ...c }));
   }
