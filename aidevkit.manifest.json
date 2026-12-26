@@ -1,5 +1,5 @@
 {
-  "kitVersion": "2.1.0",
+  "kitVersion": "2.1.1",
   "prereqs": {
     "node": ">=20",
     "git": ">=2.22",

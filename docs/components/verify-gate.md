@@ -16,7 +16,9 @@ Hook `Stop` do plugin `aidevkit-core`. Antes de o turno terminar, roda o verific
 5. Marcador `.aidevkit/state/graph-dirty` presente: apaga e dispara `graphify update .` em segundo plano (independe de `verifyGate.enabled`).
 6. Cada execução com efeito grava em `hooks.log` (`~/.claude/aidevkit/logs/`) uma linha com `outcome` (`pass|fail|giveup|timeout`) e `round`; a rotação (1 MiB) mantém `hooks.log.1`, e `aidevkit metrics` lê os dois.
 
-## Config (`verifyGate.*`, projeto > global > default)
+## Config (`verifyGate.*`, projeto > pastas acima > global > default)
+
+Cada projeto alterado usa a própria config. As camadas somam, da raiz da sessão (`CLAUDE_PROJECT_DIR`) até a pasta do manifesto, e a mais próxima do projeto vence. Assim, uma sessão aberta numa pasta com vários projetos respeita o `.aidevkit/config.json` de cada um, e o de um não vale para o vizinho. `maxRounds` é da raiz; o prazo é o maior `timeoutSec` entre a raiz e os projetos alterados. `enabled: false` na raiz desliga tudo; num projeto, só ele.
 
 | chave | default | efeito |
 |---|---|---|
@@ -33,7 +35,7 @@ Comando de teste do projeto (ex.: testes que só rodam no Docker), em `.aidevkit
 { "verifyGate": { "commands": { "php": { "tests": ["bash", "testes/rodar.sh"] } } } }
 ```
 
-Substitui só o passo de testes daquele stack (typecheck/`php -l` e os outros stacks seguem como estão), roda sem shell na raiz do projeto do stack (o dir do manifesto), com prazo, resumo de saída (≤ 30 linhas), rodadas e log de sempre. Saída ≠ 0 bloqueia com a saída do comando. Comando que não executa (inexistente) não aprova: o hook libera com aviso, grava `outcome: unverified` e deixa as alterações pendentes para o próximo turno.
+Substitui só o passo de testes daquele stack (typecheck/`php -l` e os outros stacks seguem como estão), roda sem shell na pasta do projeto do stack (o dir do manifesto), com prazo, resumo de saída (≤ 30 linhas), rodadas e log de sempre. Saída ≠ 0 bloqueia com a saída do comando. Comando que não executa (inexistente) não aprova: o hook libera com aviso, grava `outcome: unverified` e deixa as alterações pendentes para o próximo turno.
 
 ## Verificadores (resumo)
 

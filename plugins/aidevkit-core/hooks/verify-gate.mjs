@@ -4,22 +4,26 @@
 // `maxRounds` falhas seguidas; depois libera com aviso. Tempo esgotado → libera com aviso.
 // Contratos: specs/003-fase-3-feedback-licao/contracts/{hook-io,verifier}.md; transições em data-model.md.
 import path from 'node:path';
+import { loadProjectConfig } from './lib/config.mjs';
 import { runHook } from './lib/runtime.mjs';
 import { readChanged, readVerifyState, writeVerifyState } from './lib/session-state.mjs';
 import {
   VERIFIERS, resolveGroups, typecheckCommands, normalizeCommand, artifactsDirFor,
 } from './lib/verifiers/index.mjs';
 import { runCommand, summarize } from './lib/verifiers/run.mjs';
+import { canonPath } from './lib/paths.mjs';
 import { findProjectRoot, refreshGraphIfDirty } from './lib/graph-refresh.mjs';
 import { testCommandsFor } from './lib/gate-tests.mjs';
 
 const MAX_BUDGET_SEC = 570;
 const MAX_REASON_LINES = 30;
 
-function budgetMs(vg) {
+// Maior prazo pedido entre a raiz e os projetos alterados.
+function budgetMs(configs) {
   const env = Number(process.env.AIDEVKIT_VERIFY_TIMEOUT_MS);
   if (Number.isFinite(env) && env > 0) return env;
-  return Math.min(Number(vg.timeoutSec) || 180, MAX_BUDGET_SEC) * 1000;
+  const sec = Math.max(...configs.map((c) => Number(c.verifyGate.timeoutSec) || 180));
+  return Math.min(sec, MAX_BUDGET_SEC) * 1000;
 }
 
 function failureLines(cmd, group, result) {
@@ -54,14 +58,16 @@ async function verify(groups, ctx, deadline) {
     return { ok: false };
   };
   for (const group of groups) {
+    // Cada projeto com a config dele; `notes` e `warnings` são os mesmos arrays do contexto geral.
+    const groupCtx = { ...ctx, config: group.config };
     let typecheckOk = true;
-    for (const cmd of typecheckCommands([group], ctx)) {
+    for (const cmd of typecheckCommands([group], groupCtx)) {
       const r = await run(cmd, group);
       if (r.timedOut) return { timedOut: true };
       if (!r.ok) typecheckOk = false;
     }
     if (!typecheckOk) continue;
-    for (const raw of testCommandsFor([group], ctx)) {
+    for (const raw of testCommandsFor([group], groupCtx)) {
       const r = await run(normalizeCommand(raw), group);
       if (r.timedOut) return { timedOut: true };
     }
@@ -83,8 +89,10 @@ await runHook('verify-gate', async (payload, ctx) => {
   return withGraph(await gate(payload, ctx, root), graph);
 }, { timeoutMs: 590000 });
 
-async function gate(payload, { config, configDir }, root) {
+async function gate(payload, { configDir }, root) {
   const t0 = Date.now();
+  // Pela raiz da sessão, não pelo cwd: ele anda entre projetos e levaria a config de um para os outros.
+  const { config } = loadProjectConfig({ root, configDir });
   const vg = config.verifyGate;
   if (vg.enabled === false) return { decision: 'allow' };
 
@@ -97,7 +105,14 @@ async function gate(payload, { config, configDir }, root) {
   const pending = changed.slice(verified);
   if (pending.length === 0) return state.corrupt ? { decision: 'allow', log: stateLog } : { decision: 'allow' };
 
-  const groups = resolveGroups(pending, { root });
+  const warnings = [];
+  const groups = resolveGroups(pending, { root })
+    .map((g) => {
+      const { config: own, errors } = loadProjectConfig({ root: canonPath(root), dir: g.projectDir, configDir });
+      for (const e of errors) if (!warnings.includes(e)) warnings.push(e);
+      return { ...g, config: own };
+    })
+    .filter((g) => g.config.verifyGate.enabled !== false);
   if (groups.length === 0) {
     writeVerifyState({ configDir }, sid, { verifiedLines: total, round: state.round });
     return state.corrupt ? { decision: 'allow', log: stateLog } : { decision: 'allow' };
@@ -105,8 +120,8 @@ async function gate(payload, { config, configDir }, root) {
 
   // Nova cadeia (o turno não é continuação de um bloqueio do Stop) zera a rodada (research.md D2).
   const round0 = payload.stop_hook_active === true ? state.round : 0;
-  const budget = budgetMs(vg);
-  const ctx = { root, artifactsDir: artifactsDirFor(root), config, notes: [], warnings: [] };
+  const budget = budgetMs([config, ...groups.map((g) => g.config)]);
+  const ctx = { root, artifactsDir: artifactsDirFor(root), config, notes: [], warnings };
   const stacks = [...new Set(groups.map((g) => g.verifier.id))];
   const result = await verify(groups, ctx, t0 + budget);
   const log = (outcome, round) => ({ ...stateLog, ...(ctx.notes.length ? { testmap: ctx.notes.join('; ') } : {}), ...(ctx.warnings.length ? { warnings: ctx.warnings.join('; ') } : {}), outcome, ...(round === undefined ? {} : { round }), stacks, durationMs: Date.now() - t0 });

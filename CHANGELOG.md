@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format based on [Keep a
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-26
+
+### Fixed
+- verify-gate (H10): with a session opened in a folder that holds several projects, each changed project now uses its own `.aidevkit/config.json` (layers from the session root down to the project, closest wins). Before, only the config of the session's current directory was read and applied to every project, so declared test commands were ignored and the config of one project leaked into its siblings. The time budget is the largest `timeoutSec` among the root and the changed projects; `enabled: false` in a project turns off only that project.
+
 ## [2.1.0] - 2026-12-22
 
 ### Added
@@ -73,7 +78,8 @@ All notable changes to this project are documented here. Format based on [Keep a
 - Removed GitHub Actions; tests run locally.
 - Public release layout: English README with Portuguese translation, internal planning moved out of the main branch.
 
-[Unreleased]: https://github.com/Nimai360/AIDevKit/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/Nimai360/AIDevKit/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/Nimai360/AIDevKit/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/Nimai360/AIDevKit/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/Nimai360/AIDevKit/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/Nimai360/AIDevKit/releases/tag/v2.0.0
