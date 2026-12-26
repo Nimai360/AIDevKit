@@ -68,12 +68,30 @@ function readLayer(file, errors) {
   }
 }
 
+// Pastas de `root` até `dir`, da mais geral para a mais específica. `dir` fora de `root` → só `root`.
+function configChain(root, dir) {
+  const rel = path.relative(root, dir);
+  if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) return [root];
+  const chain = [root];
+  for (const part of rel.split(path.sep)) chain.push(path.join(chain.at(-1), part));
+  return chain;
+}
+
+// Config de um projeto dentro da raiz da sessão: projeto > pastas acima, até a raiz > global > defaults.
+export function loadProjectConfig({ root, dir = root, home, configDir }) {
+  return loadLayers(configChain(path.resolve(root), path.resolve(dir)), { home, configDir });
+}
+
 // Precedência: projeto > global > defaults.
 export function loadConfig({ cwd, home, configDir } = {}) {
+  return loadLayers(cwd ? [cwd] : [], { home, configDir });
+}
+
+function loadLayers(dirs, { home, configDir }) {
   const errors = [];
   let config = structuredClone(DEFAULTS);
   const files = [path.join(kitDir(configDir ?? path.join(home ?? os.homedir(), '.claude')), 'config.json')];
-  if (cwd) files.push(path.join(cwd, '.aidevkit', 'config.json'));
+  for (const d of dirs) files.push(path.join(d, '.aidevkit', 'config.json'));
   for (const f of files) {
     const layer = readLayer(f, errors);
     if (layer) config = merge(config, layer, '', errors);
